@@ -924,6 +924,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      * of large tiles (favourites) and all apps below. Same spirit as premium TV boxes, own design:
      * no foreign logos, fonts or layout copied.
      */
+    private TextView showcaseHeading() {
+        TextView title = Ui.text(this, 48, 0xFFF7FAFF, "sans-serif");
+        title.setLetterSpacing(-0.025f);
+        title.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+        title.setShadowLayer(Ui.dp(this, 12), 0, Ui.dp(this, 2), 0x80000000);
+        title.setSingleLine(true);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        return title;
+    }
+
     private void buildShowcaseHome(Skin skin, int screenW, int padH, int padV, int anim, int ringColor, String focusPkg) {
         final Set<String> hidden = prefs.hidden();
         final int screenH = getResources().getDisplayMetrics().heightPixels;
@@ -983,12 +993,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // Big title of the focused app (can be switched off: «only takes room», owners said);
         // the old «ОК — открыть · …» hint line is gone for the same reason.
         final boolean showTitle = prefs.heroTitle();
-        heroTitle = Ui.text(this, 48, 0xFFF7FAFF, "sans-serif");
-        heroTitle.setLetterSpacing(-0.025f);
-        heroTitle.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
-        heroTitle.setShadowLayer(Ui.dp(this, 12), 0, Ui.dp(this, 2), 0x80000000);
-        heroTitle.setSingleLine(true);
-        heroTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        heroTitle = showcaseHeading();
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
                 Math.round(contentW * 0.7f), ViewGroup.LayoutParams.WRAP_CONTENT);
         // Close under the clock: two full rows of tiles fit on the first screen (owners' wish:
@@ -1017,7 +1022,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             hs.setPadding(zoomPad, zoomPad, zoomPad, zoomPad);
             LinearLayout row = row();
             for (int i = 0; i < favorites.size(); i++) {
-                AppTile t = tile(favorites.get(i), tw, th, skin, prefs.labelsAlways(), 15, 1.15f, anim, ringColor); // 0.92: 15 % lift in «Витрина»
+                AppTile t = tile(favorites.get(i), tw, th, skin, prefs.labelsAlways(), 16, 1.10f, anim, ringColor);
                 t.showcaseGlass(skin, prefs);
                 t.hook = hook;
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -1044,8 +1049,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         gridOrder = rest;
         gridCols = perRow;
         if (!rest.isEmpty()) {
-            TextView appsTitle = sectionTitle(T.t("Приложения"), Ui.dp(this, 20));
-            page.addView(appsTitle);
+            TextView appsTitle = showcaseHeading();
+            appsTitle.setText(T.t("Приложения"));
+            if (android.os.Build.VERSION.SDK_INT >= 28) appsTitle.setAccessibilityHeading(true);
+            LinearLayout.LayoutParams titleLayout = new LinearLayout.LayoutParams(-1, -2);
+            titleLayout.topMargin = Ui.dp(this, 24);
+            page.addView(appsTitle, titleLayout);
+            showcaseScroll.appsHeading = appsTitle;
             LinearLayout row = null;
             View firstRow = null;
             for (int i = 0; i < rest.size(); i++) {
@@ -1053,9 +1063,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     row = row();
                     row.setPadding(0, Ui.dp(this, 12) + Math.round(th * 0.06f), 0, Ui.dp(this, 4));
                     page.addView(row);
-                    if (firstRow == null) { firstRow = row; firstGridRow = row; }
+                    if (firstRow == null) {
+                        firstRow = row;
+                        firstGridRow = row;
+                        showcaseScroll.firstAppsRow = row;
+                    }
                 }
-                AppTile t = tile(rest.get(i), tw, th, skin, prefs.labelsAlways(), 14, 1.15f, anim, ringColor);
+                AppTile t = tile(rest.get(i), tw, th, skin, prefs.labelsAlways(), 16, 1.10f, anim, ringColor);
                 t.showcaseGlass(skin, prefs);
                 t.hook = hook;
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -1079,7 +1093,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             LinearLayout footer = new LinearLayout(this);
             footer.setOrientation(LinearLayout.VERTICAL);
             footer.setPadding(padH, 0, padH, padV / 2);
-            footer.setBackgroundColor(0xED141414);
             addInputs(footer, Ui.dp(this, 6));
             layout.addView(footer, new LinearLayout.LayoutParams(-1, -2));
             content = layout;
@@ -1392,8 +1405,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             if (best != null && best.requestFocus()) {
                 // the whole row in view with room for the lift and the dot below
-                best.requestRectangleOnScreen(new android.graphics.Rect(0, 0, best.getWidth(),
-                        best.getHeight() + Ui.dp(this, 36)));
+                if (!(scroll instanceof ShowcaseScroll)) {
+                    best.requestRectangleOnScreen(new android.graphics.Rect(0, 0, best.getWidth(),
+                            best.getHeight() + Ui.dp(this, 36)));
+                }
                 Ui.navSound(before, best, View.FOCUS_DOWN);
                 return true;
             }

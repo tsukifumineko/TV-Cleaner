@@ -12,6 +12,9 @@ import android.widget.ScrollView;
 /** Keeps remote focus immediate while the viewport glides to its new row. */
 final class ShowcaseScroll extends ScrollView {
     View favorites;
+    View appsHeading;
+    View firstAppsRow;
+    private final Rect headingBounds = new Rect();
     private final boolean motion;
     private final Rect bounds = new Rect();
     private ValueAnimator pan;
@@ -51,6 +54,13 @@ final class ShowcaseScroll extends ScrollView {
         bounds.inset(0, -margin);
         int target = inside(focused, favorites) ? 0
                 : getScrollY() + super.computeScrollDeltaToGetChildRectOnScreen(bounds);
+        if (appsHeading != null && inside(focused, firstAppsRow)) {
+            appsHeading.getDrawingRect(headingBounds);
+            offsetDescendantRectToMyCoords(appsHeading, headingBounds);
+            int top = Math.max(0, headingBounds.top - margin);
+            if ((top < getScrollY() || bounds.bottom > getScrollY() + getHeight())
+                    && bounds.bottom - top <= getHeight()) target = top;
+        }
         if (pan != null) pan.cancel();
         if (!motion || target == getScrollY()) {
             scrollTo(0, target);
