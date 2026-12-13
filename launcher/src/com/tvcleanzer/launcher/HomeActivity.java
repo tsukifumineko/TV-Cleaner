@@ -945,6 +945,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int th = tw * 3 / 5;
         final int favoriteGap = Ui.dp(this, 6);
         final int favoriteWidth = (contentW - favoriteGap * (perRow - 1)) / perRow;
+        // Mirror AppTile's reserved focus room so headings align with the card, not its cell.
+        final int firstTileWidth = !showGrid && !favorites.isEmpty() ? favoriteWidth : tw;
+        final float requestedFocusScale = ringColor == 0 || ringColor == 1 ? 1.15f : 1.10f;
+        final float effectiveFocusScale = anim == Prefs.ANIM_OFF ? 1f
+                : anim == Prefs.ANIM_SOFT ? 1f + (requestedFocusScale - 1f) * 0.5f
+                : requestedFocusScale;
+        final int estimatedTileInset = Math.round(firstTileWidth * (effectiveFocusScale - 1f) / 2f)
+                + 2 * Ui.dp(this, 3);
 
         // The colour wash: two layers that cross-fade when the focus moves.
         heroAlpha = wallBitmap != null ? 0.35f : 0.85f;
@@ -990,7 +998,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         page.addView(topBar(skin));
         cornerTop = -1;
         final int inputsPos = prefs.inputsPos();
-        if (inputsPos == Prefs.INPUTS_TOP) addInputs(page);
+        if (inputsPos == Prefs.INPUTS_TOP) addInputs(page, Ui.dp(this, 26), estimatedTileInset);
 
         // Big title of the focused app (can be switched off: «only takes room», owners said);
         // the old «ОК — открыть · …» hint line is gone for the same reason.
@@ -1092,8 +1100,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // 1.81: every other app hidden — no apps to push, the favourites still go low
             pushBelow(favShelf, favShelf, null, true);
         }
+        final int contentInset = tiles.isEmpty() ? estimatedTileInset : tiles.get(0).getPaddingStart();
         if (!tiles.isEmpty()) {
-            hlp.setMarginStart(tiles.get(0).getPaddingStart());
+            hlp.setMarginStart(contentInset);
             heroTitle.setLayoutParams(hlp);
         }
         View content = scroll;
@@ -1104,7 +1113,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             LinearLayout footer = new LinearLayout(this);
             footer.setOrientation(LinearLayout.VERTICAL);
             footer.setPadding(padH, 0, padH, padV / 2);
-            addInputs(footer, Ui.dp(this, 6));
+            addInputs(footer, Ui.dp(this, 6), contentInset);
             layout.addView(footer, new LinearLayout.LayoutParams(-1, -2));
             content = layout;
         }
@@ -3168,10 +3177,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void addInputs(LinearLayout page) {
-        addInputs(page, Ui.dp(this, 26));
+        addInputs(page, Ui.dp(this, 26), 0);
     }
 
     private void addInputs(LinearLayout page, int headingMargin) {
+        addInputs(page, headingMargin, 0);
+    }
+
+    private void addInputs(LinearLayout page, int headingMargin, int headingInset) {
         if (inputs.isEmpty()) return;
         {
             LinearLayout strip = new LinearLayout(this);
@@ -3180,7 +3193,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             stripLayout.topMargin = headingMargin;
             page.addView(strip, stripLayout);
             TextView heading = sectionTitle(T.t("Источники"), 0);
-            strip.addView(heading);
+            LinearLayout.LayoutParams headingLayout = (LinearLayout.LayoutParams) heading.getLayoutParams();
+            headingLayout.setMarginStart(headingInset);
+            strip.addView(heading, headingLayout);
             HorizontalScrollView ins = new HorizontalScrollView(this);
             ins.setHorizontalScrollBarEnabled(false);
             ins.setClipChildren(false);
