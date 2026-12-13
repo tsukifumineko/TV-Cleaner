@@ -4,7 +4,13 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
 import android.media.session.MediaSessionManager;
@@ -16,6 +22,9 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewOutlineProvider;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -23,16 +32,18 @@ import android.widget.TextView;
 import java.util.List;
 
 /**
- * 1.46 «Сейчас играет» (an idea from couch-tv): a small card on the home screen with what plays
+ * 1.46 «Сейчас играет»: a small glass card on the home screen with what plays
  * (music in the background, a podcast, a paused video), its cover from the session, and
- * ⏮ ⏯ ⏭; OK on the words opens the app. Shown only while something plays or is paused.
- * Off by default; needs the notification listener the phone allows (NowPlayingListener).
+ * circular previous / play / next controls. Off by default; needs the notification listener
+ * the phone allows (NowPlayingListener).
  */
 final class NowPlaying extends LinearLayout {
+    private static final int PREVIOUS = 0, PLAY_PAUSE = 1, NEXT = 2;
+
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ImageView art;
     private final TextView title, sub;
-    private final TextView playBtn;
+    private final TransportButton playBtn;
     private MediaSessionManager msm;
     private MediaController ctl;
     private MediaSessionManager.OnActiveSessionsChangedListener sessions;
@@ -58,62 +69,192 @@ final class NowPlaying extends LinearLayout {
         setGravity(Gravity.CENTER_VERTICAL);
         int p = Ui.dp(c, 10);
         setPadding(p, p, p, p);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xD9141A24);
-        bg.setCornerRadius(Ui.dp(c, 18));
-        bg.setStroke(Math.max(1, Ui.dp(c, 1)), 0x26FFFFFF);
-        setBackground(bg);
+        setBackground(liquidGlass(c));
+        setElevation(Ui.dp(c, 7));
         setVisibility(GONE);
 
+        // Album art (or the playing app's icon) is clipped to a true circle, with its own fine rim.
+        int as = Ui.dp(c, 52);
+        FrameLayout cover = new FrameLayout(c);
         art = new ImageView(c);
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        GradientDrawable clip = new GradientDrawable();
+        clip.setShape(GradientDrawable.OVAL);
+        clip.setColor(0x33202A38);
+        art.setBackground(clip);
+        art.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         art.setClipToOutline(true);
-        GradientDrawable ab = new GradientDrawable();
-        ab.setColor(0x33FFFFFF);
-        ab.setCornerRadius(Ui.dp(c, 10));
-        art.setBackground(ab);
-        int as = Ui.dp(c, 52);
-        addView(art, new LayoutParams(as, as));
+        cover.addView(art, new FrameLayout.LayoutParams(as, as));
+        View artRim = new View(c);
+        artRim.setBackground(circleRim(c, 0x8AFFFFFF));
+        artRim.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        cover.addView(artRim, new FrameLayout.LayoutParams(as, as));
+        addView(cover, new LayoutParams(as, as));
 
         LinearLayout words = new LinearLayout(c);
         words.setOrientation(VERTICAL);
+        words.setGravity(Gravity.CENTER_VERTICAL);
         words.setPadding(Ui.dp(c, 12), 0, Ui.dp(c, 8), 0);
         title = Ui.text(c, 15, 0xFFFFFFFF, "sans-serif-medium");
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
-        sub = Ui.text(c, 13, 0xB3FFFFFF, "sans-serif");
+        title.setShadowLayer(Ui.dp(c, 4), 0, Ui.dp(c, 1), 0xAA000000);
+        sub = Ui.text(c, 13, 0xD9FFFFFF, "sans-serif");
         sub.setSingleLine(true);
+        sub.setShadowLayer(Ui.dp(c, 3), 0, Ui.dp(c, 1), 0x88000000);
         sub.setEllipsize(TextUtils.TruncateAt.END);
         words.addView(title);
         words.addView(sub);
         words.setFocusable(true);
         words.setClickable(true);
+        if (android.os.Build.VERSION.SDK_INT >= 26) words.setDefaultFocusHighlightEnabled(false);
         plate(words);
         words.setOnClickListener(v -> openApp());
         addView(words, new LayoutParams(Ui.dp(c, 220), LayoutParams.WRAP_CONTENT));
 
-        addView(button("⏮", KeyEvent.KEYCODE_MEDIA_PREVIOUS));
-        playBtn = button("⏯", KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
-        addView(playBtn);
-        addView(button("⏭", KeyEvent.KEYCODE_MEDIA_NEXT));
+        addAction(new TransportButton(c, PREVIOUS, KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+                T.t("Предыдущий трек")));
+        playBtn = new TransportButton(c, PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+                T.t("Воспроизвести"));
+        addAction(playBtn);
+        addAction(new TransportButton(c, NEXT, KeyEvent.KEYCODE_MEDIA_NEXT,
+                T.t("Следующий трек")));
     }
 
-    private TextView button(String glyph, final int key) {
-        TextView b = Ui.text(getContext(), 20, 0xFFFFFFFF, "sans-serif");
-        b.setText(glyph);
-        b.setGravity(Gravity.CENTER);
-        int s = Ui.dp(getContext(), 44);
-        b.setLayoutParams(new LayoutParams(s, s));
-        b.setFocusable(true);
-        b.setClickable(true);
-        plate(b);
-        b.setOnClickListener(v -> press(key));
-        return b;
+    /** Low-opacity white layers let the moving wallpaper show through like liquid glass. */
+    private static Drawable liquidGlass(Context c) {
+        float radius = Ui.dp(c, 22);
+        int inset = Ui.dp(c, 1);
+        GradientDrawable base = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0x38FFFFFF, 0x1EFFFFFF, 0x12FFFFFF});
+        base.setCornerRadius(radius);
+
+        GradientDrawable sheen = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0x1CFFFFFF, 0x06FFFFFF, 0x00000000});
+        sheen.setCornerRadius(radius - inset);
+
+        GradientDrawable edge = new GradientDrawable();
+        edge.setColor(0x00000000);
+        edge.setCornerRadius(radius - inset);
+        edge.setStroke(Math.max(1, Ui.dp(c, 1)), 0x78FFFFFF);
+
+        LayerDrawable glass = new LayerDrawable(new Drawable[]{base, sheen, edge});
+        glass.setLayerInset(1, inset, inset, inset, inset);
+        glass.setLayerInset(2, inset, inset, inset, inset);
+        return glass;
+    }
+
+    private static GradientDrawable circleRim(Context c, int color) {
+        GradientDrawable ring = new GradientDrawable();
+        ring.setShape(GradientDrawable.OVAL);
+        ring.setColor(0x00000000);
+        ring.setStroke(Math.max(1, Ui.dp(c, 1)), color);
+        return ring;
+    }
+
+    private static GradientDrawable focusPlate(Context c) {
+        float radius = Ui.dp(c, 12);
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0x2AFFFFFF, 0x12FFFFFF});
+        g.setCornerRadius(radius);
+        g.setStroke(Math.max(1, Ui.dp(c, 1)), 0x8CFFFFFF);
+        return g;
+    }
+
+    private void addAction(TransportButton action) {
+        LayoutParams lp = new LayoutParams(Ui.dp(getContext(), 44), Ui.dp(getContext(), 44));
+        lp.leftMargin = Ui.dp(getContext(), 5);
+        addView(action, lp);
     }
 
     private void plate(final View v) {
-        final float r = Ui.dp(getContext(), 12);
-        v.setOnFocusChangeListener((x, has) -> x.setBackground(has ? Ui.round(0x40FFFFFF, r) : null));
+        v.setOnFocusChangeListener((x, has) -> x.setBackground(has ? focusPlate(getContext()) : null));
+    }
+
+    /** An outlined circular transport button with a crisp vector-drawn media symbol. */
+    private final class TransportButton extends View {
+        private final int action, key;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path icon = new Path();
+        private boolean playing;
+
+        TransportButton(Context c, int action, int key, String description) {
+            super(c);
+            this.action = action;
+            this.key = key;
+            setFocusable(true);
+            setClickable(true);
+            setContentDescription(description);
+            if (android.os.Build.VERSION.SDK_INT >= 26) setDefaultFocusHighlightEnabled(false);
+            setOnClickListener(v -> press(this.key));
+            setOnFocusChangeListener((v, has) -> {
+                invalidate();
+                float scale = has ? 1.08f : 1f;
+                v.animate().scaleX(scale).scaleY(scale)
+                        .translationZ(has ? Ui.dp(c, 7) : 0)
+                        .setInterpolator(new DecelerateInterpolator(1.5f))
+                        .setDuration(150).start();
+            });
+        }
+
+        void setPlaying(boolean value) {
+            if (playing == value) return;
+            playing = value;
+            setContentDescription(T.t(playing ? "Пауза" : "Воспроизвести"));
+            invalidate();
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float side = Math.min(getWidth(), getHeight());
+            float cx = getWidth() / 2f, cy = getHeight() / 2f;
+            float radius = side * 0.5f - Ui.dp(getContext(), 1);
+            boolean focused = isFocused();
+
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(focused ? 0x3AFFFFFF : 0x14FFFFFF);
+            canvas.drawCircle(cx, cy, radius, paint);
+
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Ui.dp(getContext(), focused ? 1.7f : 1f));
+            paint.setColor(focused ? 0xF0FFFFFF : 0x72FFFFFF);
+            canvas.drawCircle(cx, cy, radius, paint);
+
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0xF5FFFFFF);
+            float s = radius * 0.72f;
+            if (action == PREVIOUS) {
+                icon.reset();
+                icon.moveTo(cx + s * 0.48f, cy - s * 0.74f);
+                icon.lineTo(cx - s * 0.38f, cy);
+                icon.lineTo(cx + s * 0.48f, cy + s * 0.74f);
+                icon.close();
+                canvas.drawPath(icon, paint);
+                canvas.drawRoundRect(new RectF(cx - s * 0.78f, cy - s * 0.74f,
+                        cx - s * 0.58f, cy + s * 0.74f), s * 0.1f, s * 0.1f, paint);
+            } else if (action == NEXT) {
+                icon.reset();
+                icon.moveTo(cx - s * 0.48f, cy - s * 0.74f);
+                icon.lineTo(cx + s * 0.38f, cy);
+                icon.lineTo(cx - s * 0.48f, cy + s * 0.74f);
+                icon.close();
+                canvas.drawPath(icon, paint);
+                canvas.drawRoundRect(new RectF(cx + s * 0.58f, cy - s * 0.74f,
+                        cx + s * 0.78f, cy + s * 0.74f), s * 0.1f, s * 0.1f, paint);
+            } else if (playing) {
+                canvas.drawRoundRect(new RectF(cx - s * 0.52f, cy - s * 0.72f,
+                        cx - s * 0.16f, cy + s * 0.72f), s * 0.12f, s * 0.12f, paint);
+                canvas.drawRoundRect(new RectF(cx + s * 0.16f, cy - s * 0.72f,
+                        cx + s * 0.52f, cy + s * 0.72f), s * 0.12f, s * 0.12f, paint);
+            } else {
+                icon.reset();
+                icon.moveTo(cx - s * 0.52f, cy - s * 0.78f);
+                icon.lineTo(cx + s * 0.72f, cy);
+                icon.lineTo(cx - s * 0.52f, cy + s * 0.78f);
+                icon.close();
+                canvas.drawPath(icon, paint);
+            }
+        }
     }
 
     private void press(int key) {
@@ -216,9 +357,16 @@ final class NowPlaying extends LinearLayout {
         Bitmap b = m.getBitmap(MediaMetadata.METADATA_KEY_ART);
         if (b == null) b = m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
         if (b == null) b = m.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON);
-        art.setImageBitmap(b);
-        art.setVisibility(b == null ? GONE : VISIBLE);
-        playBtn.setText(st == PlaybackState.STATE_PLAYING ? "⏸" : "▶");
+        if (b != null) {
+            art.setImageBitmap(b);
+        } else {
+            Drawable appIcon = null;
+            try { appIcon = getContext().getPackageManager().getApplicationIcon(c.getPackageName()); }
+            catch (Throwable ignored) {}
+            art.setImageDrawable(appIcon);
+        }
+        art.setVisibility(art.getDrawable() == null ? GONE : VISIBLE);
+        playBtn.setPlaying(st == PlaybackState.STATE_PLAYING);
         setVisibility(VISIBLE);
     }
 
