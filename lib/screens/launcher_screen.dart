@@ -524,17 +524,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     return [
       _group('home', Icons.dashboard_rounded, tr('Главный экран'),
           join([tr('Витрина'), 'HDMI: ${inputsL[look.inputs]}']), [
-        _pills(tr('Приложения на главном'), [
-          tr('Сразу под избранным'),
-          tr('На втором экране (кнопка ▼)'),
-          tr('На втором экране, избранное внизу'),
-        ], !look.appsBelow ? 0 : look.favBottom ? 2 : 1,
-            (v) => _setLook(look.copyWith(appsBelow: v > 0, favBottom: v == 2))),
-        _sw(tr('Название приложения над плитками'), null, look.heroTitle,
-            (v) => _setLook(look.copyWith(heroTitle: v))),
-        if (look.heroTitle)
-          _pills(tr('Размер названия'), const ['36', '48', '60'], look.titleSize,
-              (v) => _setLook(look.copyWith(titleSize: v)), need: 204),
+        _pills(tr('Размер названия'), const ['14', '17', '20'], look.titleSize,
+            (v) => _setLook(look.copyWith(titleSize: v)), need: 207),
         _pills(tr('Источники (HDMI)'), inputsL, look.inputs, (v) => _setLook(look.copyWith(inputs: v))),
       ]),
       _group('bar', Icons.view_day_rounded, tr('Верхняя панель'),
@@ -1153,6 +1144,16 @@ class _SkinPreview extends StatelessWidget {
                 statusIcon(Icons.memory_rounded),
               ]);
 
+    final sources = Row(children: [
+              Text(tr('Источники'), style: const TextStyle(fontSize: 10, color: Colors.white60)),
+              const Spacer(),
+              sourcePill('HDMI 1'),
+              const Gap(4),
+              sourcePill('HDMI 2'),
+              const Gap(4),
+              sourcePill('AV'),
+            ]);
+
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: AnimatedContainer(
@@ -1182,6 +1183,7 @@ class _SkinPreview extends StatelessWidget {
               const Spacer(),
               statusBar,
             ]),
+            if (look.inputs == 0) ...[const Gap(9), sources],
             const Spacer(),
             Text(tr('Избранное'), style: const TextStyle(fontSize: 10, color: Colors.white60)),
             const Gap(5),
@@ -1196,16 +1198,7 @@ class _SkinPreview extends StatelessWidget {
                 ],
               ]),
             ),
-            const Gap(9),
-            Row(children: [
-              Text(tr('Источники'), style: const TextStyle(fontSize: 9, color: Colors.white60)),
-              const Spacer(),
-              sourcePill('HDMI 1'),
-              const Gap(4),
-              sourcePill('HDMI 2'),
-              const Gap(4),
-              sourcePill('AV'),
-            ]),
+            if (look.inputs == 1) ...[const Gap(9), sources],
           ]),
         ]),
       ),

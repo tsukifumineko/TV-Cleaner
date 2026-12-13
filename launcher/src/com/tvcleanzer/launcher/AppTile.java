@@ -194,6 +194,9 @@ final class AppTile extends LinearLayout {
     }
 
     void showcaseGlass(Skin skin, Prefs prefs) {
+        noLabel = false;
+        label.setVisibility(VISIBLE);
+        setPadding(getPaddingLeft(), getPaddingTop(), getPaddingRight(), 0);
         card.setBackground(Ui.showcaseGlass(cardRadius, skin.accent, prefs.lightGlass(),
                 prefs.glassTransparency(), 0, false));
     }

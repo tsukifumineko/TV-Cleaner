@@ -294,16 +294,8 @@ public class SettingsActivity extends Activity {
             addChoice(skin, T.t("Форма значков"), new String[]{T.t("Скруглённые"), T.t("Круглые")},
                     prefs.iconShape(), prefs::setIconShape);
         }
-        addToggle(skin, T.t("Название приложения над плитками"), prefs.heroTitle(), T.t("Показывать"), T.t("Скрыто"),
-                prefs::setHeroTitle);
-        if (prefs.heroTitle()) addChoice(skin, T.t("Размер названия"), new String[]{"36", "48", "60"},
+        addChoice(skin, T.t("Размер названия"), new String[]{"14", "17", "20"},
                 prefs.titleSize(), prefs::setTitleSize);
-        int place = !prefs.appsBelow() ? 0 : prefs.favBottom() ? 2 : 1;
-        addChoice(skin, T.t("Приложения на главном"), new String[]{T.t("Сразу под избранным"),
-                T.t("На втором экране (кнопка ▼)"), T.t("На втором экране, избранное внизу")}, place, i -> {
-            prefs.setAppsBelow(i > 0);
-            prefs.setFavBottom(i == 2);
-        });
         addChoice(skin, T.t("Источники (ТВ, HDMI)"), new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")},
                 prefs.inputsPos(), prefs::setInputsPos);
         addRow(skin, T.t("Скрытые приложения"), hidden == 0 ? T.t("Нет") : T.f("Скрыто: {0}", hidden), this::pickHidden);
