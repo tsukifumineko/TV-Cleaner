@@ -80,6 +80,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private boolean appsLoaded;
     private ScrollView scroll;
     private View favTitle, favShelf;   // the favourites block of the tiles home (null without one)
+    private ViewGroup showcaseBottomPanel;
+    private HorizontalScrollView inputsScroll;
     /** The first row of apps under the favourites (0.96: ▼ from the favourites lands there at once). */
     private LinearLayout firstGridRow;
     private boolean focusHooked;
@@ -944,7 +946,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int tw = (contentW - gap * (perRow - 1)) / perRow;
         final int th = tw * 3 / 5;
         final int favoriteGap = Ui.dp(this, 6);
-        final int favoriteWidth = (contentW - favoriteGap * (perRow - 1)) / perRow;
+        // Fill the available row when there are only a few favourites (the common TV setup),
+        // while keeping the scrollable five-column width when there are more than fit.
+        final int favPerRow = Math.max(1, Math.min(perRow, favorites.size()));
+        final int favoriteWidth = (contentW - favoriteGap * (favPerRow - 1)) / favPerRow;
         // Mirror AppTile's reserved focus room so headings align with the card, not its cell.
         final int firstTileWidth = !showGrid && !favorites.isEmpty() ? favoriteWidth : tw;
         final float requestedFocusScale = ringColor == 0 || ringColor == 1 ? 1.15f : 1.10f;
@@ -998,6 +1003,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         page.addView(topBar(skin));
         cornerTop = -1;
         final int inputsPos = prefs.inputsPos();
+        final boolean dockFavorites = !showGrid && prefs.favBottom() && !favorites.isEmpty();
+        final boolean dockInputs = !showGrid && inputsPos == Prefs.INPUTS_BOTTOM && !inputs.isEmpty();
+        final boolean fixedDock = dockFavorites || dockInputs;
+        // A small gap above Sources makes the two rows read as one bottom dock.
+        final int favBottomGapDp = inputsPos == Prefs.INPUTS_BOTTOM && !inputs.isEmpty() ? 12 : 20;
+        LinearLayout dockPanel = null;
+        if (fixedDock) {
+            dockPanel = new LinearLayout(this);
+            dockPanel.setOrientation(LinearLayout.VERTICAL);
+            dockPanel.setClipChildren(false);
+            dockPanel.setClipToPadding(false);
+            dockPanel.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
+            dockPanel.setBackground(showcaseGlass(skin, Ui.dp(this, 24), false));
+            showcaseBottomPanel = dockPanel;
+        }
         if (inputsPos == Prefs.INPUTS_TOP) addInputs(page, Ui.dp(this, 26), estimatedTileInset);
 
         // Big title of the focused app (can be switched off: «only takes room», owners said);
@@ -1046,10 +1066,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             showcaseScroll.favorites = hs;
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            slp.topMargin = Ui.dp(this, 24) - zoomPad;
             slp.leftMargin = -zoomPad;
             slp.rightMargin = -zoomPad;
-            page.addView(hs, slp);
+            if (dockFavorites) {
+                favTitle = sectionTitle(T.t("Избранное"), Ui.dp(this, 2));
+                if (!prefs.sectionTitles()) favTitle.setVisibility(View.GONE);
+                AppTile firstFavorite = firstTile(hs);
+                if (firstFavorite != null) {
+                    LinearLayout.LayoutParams titleLp = (LinearLayout.LayoutParams) favTitle.getLayoutParams();
+                    titleLp.setMarginStart(firstFavorite.getPaddingStart());
+                    favTitle.setLayoutParams(titleLp);
+                }
+                dockPanel.addView(favTitle);
+                slp.topMargin = Ui.dp(this, 6) - zoomPad;
+                dockPanel.addView(hs, slp);
+            } else {
+                slp.topMargin = Ui.dp(this, 24) - zoomPad;
+                page.addView(hs, slp);
+            }
         }
 
         // All other apps, same tiles, a grid below
@@ -1095,10 +1129,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             // «Витрина» with only the favourites on the first screen; ▼ brings the rest (a
             // Grundig owner: the other apps crowded the showcase)
-            if (prefs.appsBelow() && favShelf != null) pushBelow(favShelf, favShelf, appsTitle, prefs.favBottom());
-        } else if (prefs.appsBelow() && prefs.favBottom() && favShelf != null) {
+            if (prefs.appsBelow()) {
+                if (dockFavorites) pushShowcaseAppsBelow(appsTitle);
+                else if (favShelf != null) pushBelow(favShelf, favShelf, appsTitle,
+                        prefs.favBottom(), favBottomGapDp);
+            }
+        } else if (prefs.appsBelow() && prefs.favBottom() && favShelf != null && !dockFavorites) {
             // 1.81: every other app hidden — no apps to push, the favourites still go low
-            pushBelow(favShelf, favShelf, null, true);
+            pushBelow(favShelf, favShelf, null, true, favBottomGapDp);
         }
         final int contentInset = tiles.isEmpty() ? estimatedTileInset : tiles.get(0).getPaddingStart();
         if (!tiles.isEmpty()) {
@@ -1106,16 +1144,23 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             heroTitle.setLayoutParams(hlp);
         }
         View content = scroll;
-        if (inputsPos == Prefs.INPUTS_BOTTOM && !inputs.isEmpty()) {
+        if (fixedDock) {
+            if (dockInputs) addInputs(dockPanel, Ui.dp(this, 6), contentInset);
             LinearLayout layout = new LinearLayout(this);
             layout.setOrientation(LinearLayout.VERTICAL);
+            layout.setClipChildren(false);
+            layout.setClipToPadding(false);
             layout.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
-            LinearLayout footer = new LinearLayout(this);
-            footer.setOrientation(LinearLayout.VERTICAL);
-            footer.setPadding(padH, 0, padH, padV / 2);
-            addInputs(footer, Ui.dp(this, 6), contentInset);
-            layout.addView(footer, new LinearLayout.LayoutParams(-1, -2));
+            LinearLayout.LayoutParams dockLp = new LinearLayout.LayoutParams(-1, -2);
+            dockLp.leftMargin = padH / 2;
+            dockLp.rightMargin = padH / 2;
+            dockLp.bottomMargin = Math.max(Ui.dp(this, 8), padV / 2);
+            layout.addView(dockPanel, dockLp);
             content = layout;
+        } else if (inputsPos == Prefs.INPUTS_BOTTOM && !inputs.isEmpty()) {
+            // «Все приложения» keeps the established scrollable layout; the Showcase home uses
+            // the combined fixed dock above instead.
+            addInputs(page, Ui.dp(this, 6), contentInset);
         }
         root.addView(content, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
@@ -1398,6 +1443,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // the second screen» it took two presses — the first only scrolled the page)
         if (code == KeyEvent.KEYCODE_DPAD_DOWN && e.getAction() == KeyEvent.ACTION_DOWN && favGridCols == 0
                 && before instanceof AppTile && favShelf != null && inside(before, favShelf)) {
+            // In the bottom dock the source chips are visibly the next row below the favourites.
+            if (bottomDockHasInputs()) {
+                View source = nearestFocusable(inputsScroll, before);
+                if (source != null && source.requestFocus()) {
+                    Ui.navSound(before, source, View.FOCUS_DOWN);
+                    return true;
+                }
+            }
+            if (prefs.appsBelow() && showcaseBottomPanel != null && inside(favShelf, showcaseBottomPanel)) {
+                AppTile app = nearestTile(firstGridRow, before);
+                if (app != null && app.requestFocus()) {
+                    Ui.navSound(before, app, View.FOCUS_DOWN);
+                    return true;
+                }
+            }
             // 1.12: the first row of apps below the shelf is looked up now, among the tiles that
             // are on the page at this moment (a kept row could be an old one: scrolled to the right
             // end of the favourites, ▼ did nothing — UMID's video; at the left end the system's
@@ -1433,9 +1493,70 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 return true;
             }
         }
+        if (e.getAction() == KeyEvent.ACTION_DOWN && before != null && bottomDockHasInputs()) {
+            if (code == KeyEvent.KEYCODE_DPAD_UP && inside(before, inputsScroll)) {
+                AppTile favorite = nearestTile(favShelf, before);
+                if (favorite != null && favorite.requestFocus()) {
+                    Ui.navSound(before, favorite, View.FOCUS_UP);
+                    return true;
+                }
+            } else if (code == KeyEvent.KEYCODE_DPAD_DOWN && prefs.appsBelow()
+                    && inside(before, inputsScroll)) {
+                AppTile app = nearestTile(firstGridRow, before);
+                if (app != null && app.requestFocus()) {
+                    Ui.navSound(before, app, View.FOCUS_DOWN);
+                    return true;
+                }
+            }
+        }
+        if (e.getAction() == KeyEvent.ACTION_DOWN && code == KeyEvent.KEYCODE_DPAD_UP && prefs.appsBelow()
+                && before instanceof AppTile && firstGridRow != null && inside(before, firstGridRow)
+                && favShelf != null && showcaseBottomPanel != null && inside(favShelf, showcaseBottomPanel)) {
+            AppTile favorite = nearestTile(favShelf, before);
+            if (favorite != null && favorite.requestFocus()) {
+                Ui.navSound(before, favorite, View.FOCUS_UP);
+                return true;
+            }
+        }
         boolean handled = super.dispatchKeyEvent(e);
         if (handled && dir != 0) Ui.navSound(before, getCurrentFocus(), dir);
         return handled;
+    }
+
+    private boolean bottomDockHasInputs() {
+        return showcaseBottomPanel != null && inputsScroll != null && inside(inputsScroll, showcaseBottomPanel);
+    }
+
+    private View nearestFocusable(ViewGroup group, View from) {
+        if (group == null || from == null) return null;
+        int[] p = new int[2];
+        from.getLocationOnScreen(p);
+        int x = p[0] + from.getWidth() / 2;
+        View best = null;
+        int distance = Integer.MAX_VALUE;
+        for (View candidate : group.getFocusables(View.FOCUS_DOWN)) {
+            if (candidate == group || candidate == from || !candidate.isShown()) continue;
+            candidate.getLocationOnScreen(p);
+            int d = Math.abs(p[0] + candidate.getWidth() / 2 - x);
+            if (d < distance) { distance = d; best = candidate; }
+        }
+        return best;
+    }
+
+    private AppTile nearestTile(View container, View from) {
+        if (!(container instanceof ViewGroup) || from == null) return null;
+        int[] p = new int[2];
+        from.getLocationOnScreen(p);
+        int x = p[0] + from.getWidth() / 2;
+        AppTile best = null;
+        int distance = Integer.MAX_VALUE;
+        for (View candidate : ((ViewGroup) container).getFocusables(View.FOCUS_DOWN)) {
+            if (!(candidate instanceof AppTile) || !candidate.isShown()) continue;
+            candidate.getLocationOnScreen(p);
+            int d = Math.abs(p[0] + candidate.getWidth() / 2 - x);
+            if (d < distance) { distance = d; best = (AppTile) candidate; }
+        }
+        return best;
     }
 
     private static boolean inside(View v, View parent) {
@@ -1770,6 +1891,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ambientGlows.clear();
         root.removeAllViews();
         firstGridRow = null;
+        showcaseBottomPanel = null;
+        inputsScroll = null;
         root.setBackground(live ? null : Ui.background(skin));
 
         if (live) {
@@ -3216,12 +3339,40 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 pill.enter(i);
             }
             ins.setFillViewport(true);
+            inputsScroll = ins;
             irow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
             ins.addView(irow);
             LinearLayout.LayoutParams buttons = new LinearLayout.LayoutParams(0, -2, 1f);
             buttons.setMarginStart(Ui.dp(this, 16));
             strip.addView(ins, buttons);
         }
+    }
+
+    /** Keep the apps grid below the first viewport when favourites are fixed in the bottom dock. */
+    private void pushShowcaseAppsBelow(final View appsTop) {
+        if (appsTop == null) return;
+        final int[] extra = {0};
+        appsTop.getViewTreeObserver().addOnGlobalLayoutListener(
+                new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override public void onGlobalLayout() {
+                if (!appsTop.isAttachedToWindow()) {
+                    appsTop.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                    return;
+                }
+                ScrollView sc = scroll;
+                int viewportH = sc != null && sc.getHeight() > 0 ? sc.getHeight()
+                        : getResources().getDisplayMetrics().heightPixels;
+                if (appsTop.getHeight() == 0) return;
+                int baseTop = appsTop.getTop() - extra[0];
+                int next = Math.max(0, viewportH + Ui.dp(HomeActivity.this, 26) - baseTop);
+                if (Math.abs(next - extra[0]) > 1) {
+                    LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) appsTop.getLayoutParams();
+                    lp.topMargin += next - extra[0];
+                    extra[0] = next;
+                    appsTop.setLayoutParams(lp);
+                }
+            }
+        });
     }
 
     /**
@@ -3232,6 +3383,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      * art came in later) and the shelf sometimes jumped down «for no reason» (an owner's report).
      */
     private void pushBelow(final View favTop, final View favShelf, final View appsTop, final boolean favBottom) {
+        // Keep the existing spacing in the other home styles.
+        pushBelow(favTop, favShelf, appsTop, favBottom, 40);
+    }
+
+    private void pushBelow(final View favTop, final View favShelf, final View appsTop,
+                           final boolean favBottom, final int favBottomGapDp) {
         // 1.81: no apps below (all hidden) — only the favourites go low, watched on the shelf
         final View anchor = appsTop != null ? appsTop : favShelf;
         if (anchor == null) return;
@@ -3250,7 +3407,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 int fe = 0;
                 if (favBottom && favTop != null && favShelf != null && favShelf.getHeight() > 0) {
                     int baseBottom = favShelf.getBottom() - extra[0];
-                    fe = Math.max(0, screenH - Ui.dp(HomeActivity.this, 40) - baseBottom);
+                    fe = Math.max(0, screenH - Ui.dp(HomeActivity.this, favBottomGapDp) - baseBottom);
                 }
                 if (favBottom && told[0] < 4) {
                     told[0]++;
