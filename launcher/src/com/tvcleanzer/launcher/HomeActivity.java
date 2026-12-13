@@ -998,7 +998,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (inputsPos == Prefs.INPUTS_TOP) addInputs(front, Ui.dp(this, 26), showcaseTextInset());
         if (separatePage) {
             front.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
-            front.setPadding(0, 0, 0, padV / 2);
+            front.setPadding(0, 0, 0, padV / 2 + (inputsPos == Prefs.INPUTS_BOTTOM && !inputs.isEmpty() ? 0 : Ui.dp(this, 14)));
         }
         final int captionSize = new int[]{14, 17, 20}[prefs.titleSize()];
         final AppTile.Hook hook = this::showcaseFocused;
@@ -1026,7 +1026,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 t.hook = hook;
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                if (i > 0) lp.leftMargin = favoriteGap;
+                if (i == 0) t.alignBannerStart(lp, showcaseTextInset());
+                else lp.setMarginStart(favoriteGap);
                 row.addView(t, lp);
                 tiles.add(t);
             }
@@ -1042,8 +1043,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             front.addView(hs, slp);
         }
 
-        if (separatePage && inputsPos == Prefs.INPUTS_BOTTOM) {
-            addInputs(front, Ui.dp(this, 4), showcaseTextInset());
+        if (!showGrid && inputsPos == Prefs.INPUTS_BOTTOM) {
+            addInputs(front, Ui.dp(this, 18), showcaseTextInset());
         }
 
         // All other apps, same tiles, a grid below
@@ -1053,11 +1054,23 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         gridOrder = rest;
         gridCols = perRow;
         if (!rest.isEmpty()) {
+            LinearLayout appsPage = new LinearLayout(this);
+            appsPage.setOrientation(LinearLayout.VERTICAL);
+            appsPage.setClipChildren(false);
+            appsPage.setClipToPadding(false);
+            page.addView(appsPage, new LinearLayout.LayoutParams(-1, -2));
+            if (separatePage) {
+                showcaseScroll.appsPage = appsPage;
+                showcaseScroll.addOnLayoutChangeListener((v, l, t, r, bottom, ol, ot, or, ob) -> {
+                    int height = bottom - t;
+                    if (appsPage.getMinimumHeight() != height) appsPage.setMinimumHeight(height);
+                });
+            }
             TextView appsTitle = sectionTitle(T.t("Приложения"), Ui.dp(this, 24));
             if (android.os.Build.VERSION.SDK_INT >= 28) appsTitle.setAccessibilityHeading(true);
             LinearLayout.LayoutParams titleLayout = new LinearLayout.LayoutParams(-1, -2);
             titleLayout.topMargin = Ui.dp(this, 24);
-            page.addView(appsTitle, titleLayout);
+            appsPage.addView(appsTitle, titleLayout);
             showcaseScroll.appsHeading = appsTitle;
             LinearLayout row = null;
             View firstRow = null;
@@ -1065,7 +1078,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 if (i % perRow == 0) {
                     row = row();
                     row.setPadding(0, Ui.dp(this, 12) + Math.round(th * 0.06f), 0, Ui.dp(this, 4));
-                    page.addView(row);
+                    appsPage.addView(row);
                     if (firstRow == null) {
                         firstRow = row;
                         firstGridRow = row;
@@ -1081,26 +1094,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 t.hook = hook;
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                if (i % perRow > 0) lp.leftMargin = gap;
+                if (i % perRow == 0) t.alignBannerStart(lp, showcaseTextInset());
+                else lp.setMarginStart(gap);
                 row.addView(t, lp);
                 tiles.add(t);
             }
         }
-        View content = scroll;
-        if (!separatePage && inputsPos == Prefs.INPUTS_BOTTOM && !inputs.isEmpty()) {
-            LinearLayout layout = new LinearLayout(this);
-            layout.setOrientation(LinearLayout.VERTICAL);
-            scroll.setVerticalFadingEdgeEnabled(true);
-            scroll.setFadingEdgeLength(Ui.dp(this, 22));
-            layout.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
-            LinearLayout footer = new LinearLayout(this);
-            footer.setOrientation(LinearLayout.VERTICAL);
-            footer.setPadding(padH, 0, padH, padV / 2);
-            addInputs(footer, Ui.dp(this, 6), showcaseTextInset());
-            layout.addView(footer, new LinearLayout.LayoutParams(-1, -2));
-            content = layout;
-        }
-        root.addView(content, new FrameLayout.LayoutParams(
+        root.addView(scroll, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
         AppTile target = null;

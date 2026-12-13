@@ -13,6 +13,7 @@ import android.widget.ScrollView;
 final class ShowcaseScroll extends ScrollView {
     View favorites;
     View appsHeading;
+    View appsPage;
     View firstAppsRow;
     private final Rect headingBounds = new Rect();
     private final boolean motion;
@@ -60,6 +61,12 @@ final class ShowcaseScroll extends ScrollView {
             int top = Math.max(0, headingBounds.top - margin);
             if ((top < getScrollY() || bounds.bottom > getScrollY() + getHeight())
                     && bounds.bottom - top <= getHeight()) target = top;
+        }
+        // A short grid still has a full viewport of its own. Never settle above its boundary.
+        if (appsPage != null && inside(focused, appsPage)) {
+            appsPage.getDrawingRect(headingBounds);
+            offsetDescendantRectToMyCoords(appsPage, headingBounds);
+            target = Math.max(target, headingBounds.top);
         }
         if (pan != null) pan.cancel();
         if (!motion || target == getScrollY()) {

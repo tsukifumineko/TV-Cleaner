@@ -1,11 +1,11 @@
 | Компонент | Версия | Файл |
 | --- | --- | --- |
-| Приложение для Windows x64 | `1.3.230` (сборка `252`) | `TVCleanzer-1.3.230-windows-x64.zip` |
-| Лаунчер для Android TV | `2.07-win` (`versionCode 207`) | `TVCleanzer-Launcher.apk` |
+| Приложение для Windows x64 | `1.3.231` (сборка `253`) | `TVCleanzer-1.3.231-windows-x64.zip` |
+| Лаунчер для Android TV | `2.08-win` (`versionCode 208`) | `TVCleanzer-Launcher.apk` |
 
 ## Скачать и установить
 
-Файлы для скачивания находятся в [релизе v1.3.230](https://github.com/tsukifumineko/tvcleanzer/releases/tag/v1.3.230). Сборки из ветки `main` доступны в [GitHub Actions](https://github.com/tsukifumineko/tvcleanzer/actions/workflows/windows.yml). Откройте успешный запуск и скачайте артефакт **TVCleanzer-Windows-x64**. Для скачивания артефакта войдите в GitHub.
+Файлы для скачивания находятся в [релизе v1.3.231](https://github.com/tsukifumineko/tvcleanzer/releases/tag/v1.3.231). Сборки из ветки `main` доступны в [GitHub Actions](https://github.com/tsukifumineko/tvcleanzer/actions/workflows/windows.yml). Откройте успешный запуск и скачайте артефакт **TVCleanzer-Windows-x64**. Для скачивания артефакта войдите в GitHub.
 
 - **Windows x64.** Распакуйте весь архив и запустите `TVCleanzer.exe` из папки `TVCleanzer`. Оставьте DLL и папку `data` рядом с EXE.
 - **Android TV.** Установите `TVCleanzer-Launcher.apk` на ТВ с Android 5.0 (API 21) или новее. Нажмите «Домой» и, если система предложит выбор, назначьте **TVCleanzer Launcher** домашним экраном.
@@ -17,7 +17,7 @@ Android проверяет подпись при обновлении пакет
 
 ## Сборка из исходников
 
-Исходники версии зафиксированы [тегом `v1.3.230`](https://github.com/tsukifumineko/tvcleanzer/tree/v1.3.230). Разработка ведётся в `main`. Выполняйте команды из корня репозитория.
+Исходники версии зафиксированы [тегом `v1.3.231`](https://github.com/tsukifumineko/tvcleanzer/tree/v1.3.231). Разработка ведётся в `main`. Выполняйте команды из корня репозитория.
 
 Для Windows-сборки нужны Flutter stable, Visual Studio 2022 с компонентом «Разработка классических приложений на C++», JDK 17+ и Android SDK. Параметр `-Bootstrap` устанавливает компоненты Android SDK, если их ещё нет.
 
