@@ -165,6 +165,8 @@ jobs:
           $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
           "ZIP=$zip" >> $env:GITHUB_ENV
           $publishMain = $env:GITHUB_REF -eq 'refs/heads/main' -and '${{ inputs.publish }}' -eq 'true'
+          $releasePush = $env:GITHUB_REF -eq 'refs/heads/main' -and '${{ startsWith(github.event.head_commit.message, 'Release v') }}' -eq 'true'
+          $publishMain = $publishMain -or $releasePush
           if ($publishMain -or $env:GITHUB_REF -like 'refs/tags/v*') {
             $tag = "v$ver"
             if (-not $publishMain -and $env:GITHUB_REF_NAME -ne $tag) {
@@ -195,7 +197,7 @@ jobs:
             ${{ env.ZIP }}
             dist/TVCleanzer-Launcher.apk
           body: |
-            Крупный заголовок «Приложения», единый размер подписей плиток и прозрачная нижняя панель источников.
+            Компактный ряд избранного, источники в одну строку, подписи при выборе приложения, круглый фокус верхних значков и мягкий фон из цветов выбранной плитки.
 
             **Windows x64** — распакуйте ZIP и запустите TVCleanzer.exe. SHA-256: ${{ env.SHA }}
 

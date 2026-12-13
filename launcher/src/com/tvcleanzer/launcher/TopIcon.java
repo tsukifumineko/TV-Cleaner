@@ -3,7 +3,6 @@ package com.tvcleanzer.launcher;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.RectF;
 import android.view.View;
 
 /**
@@ -69,7 +68,7 @@ final class TopIcon extends View {
         boolean f = isFocused();
         fill.setStyle(Paint.Style.FILL);
         fill.setColor(f ? 0xFFFFFFFF : 0x26FFFFFF);
-        c.drawCircle(cx, cy, w / 2f, fill);
+        c.drawCircle(cx, cy, Math.min(w, h) / 2f, fill);
         // the glyph itself in the status colour (white when there is no status)
         int col = status != 0 ? status : (f ? 0xFF111111 : 0xE6FFFFFF);
         if (f && status != 0) col = darker(status);
@@ -81,15 +80,14 @@ final class TopIcon extends View {
         if (isFocused()) {
             // the pack's remote focus: a white frame, a light fill, the symbol stays white
             float sw = Math.max(2f, h * 0.035f);
-            RectF r = new RectF(sw / 2, sw / 2, w - sw / 2, h - sw / 2);
-            float rad = h * 0.31f;
+            float rad = (Math.min(w, h) - sw) / 2f;
             fill.setStyle(Paint.Style.FILL);
             fill.setColor(0x21FFFFFF);
-            c.drawRoundRect(r, rad, rad, fill);
+            c.drawCircle(cx, cy, rad, fill);
             fill.setStyle(Paint.Style.STROKE);
             fill.setStrokeWidth(sw);
             fill.setColor(0xE6FFFFFF);
-            c.drawRoundRect(r, rad, rad, fill);
+            c.drawCircle(cx, cy, rad, fill);
         }
         // a traffic light (0.75, the owner: «главное, чтобы был светофор»): green all right,
         // orange trouble, red down, blue a device / VPN, grey off; white where there is no state

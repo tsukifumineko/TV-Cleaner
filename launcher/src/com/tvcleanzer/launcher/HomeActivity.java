@@ -943,6 +943,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int gap = Ui.dp(this, 20);
         final int tw = (contentW - gap * (perRow - 1)) / perRow;
         final int th = tw * 3 / 5;
+        final int favoriteGap = Ui.dp(this, 6);
+        final int favoriteWidth = (contentW - favoriteGap * (perRow - 1)) / perRow;
 
         // The colour wash: two layers that cross-fade when the focus moves.
         heroAlpha = wallBitmap != null ? 0.35f : 0.85f;
@@ -998,7 +1000,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 Math.round(contentW * 0.7f), ViewGroup.LayoutParams.WRAP_CONTENT);
         // Close under the clock: two full rows of tiles fit on the first screen (owners' wish:
         // «minimalism», nothing between the clock and the apps but the colours).
-        hlp.topMargin = Math.round(screenH * 0.07f);
+        hlp.topMargin = Math.round(screenH * 0.085f);
         page.addView(heroTitle, hlp);
         if (!showTitle) {
             heroTitle.setVisibility(View.GONE);
@@ -1022,12 +1024,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             hs.setPadding(zoomPad, zoomPad, zoomPad, zoomPad);
             LinearLayout row = row();
             for (int i = 0; i < favorites.size(); i++) {
-                AppTile t = tile(favorites.get(i), tw, th, skin, prefs.labelsAlways(), 16, 1.10f, anim, ringColor);
+                AppTile t = tile(favorites.get(i), favoriteWidth, th, skin, prefs.labelsAlways(), 16, 1.10f, anim, ringColor);
                 t.showcaseGlass(skin, prefs);
                 t.hook = hook;
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                if (i > 0) lp.leftMargin = gap;
+                if (i > 0) lp.leftMargin = favoriteGap;
                 row.addView(t, lp);
                 tiles.add(t);
             }
@@ -1036,7 +1038,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             showcaseScroll.favorites = hs;
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            slp.topMargin = Ui.dp(this, 18) - zoomPad;
+            slp.topMargin = Ui.dp(this, 24) - zoomPad;
             slp.leftMargin = -zoomPad;
             slp.rightMargin = -zoomPad;
             page.addView(hs, slp);
@@ -1071,6 +1073,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 }
                 AppTile t = tile(rest.get(i), tw, th, skin, prefs.labelsAlways(), 16, 1.10f, anim, ringColor);
                 t.showcaseGlass(skin, prefs);
+                if (prefs.heroTitle() && prefs.noLabels()) t.enableFocusCaption();
+                if (i == 0) {
+                    titleLayout.setMarginStart(t.getPaddingStart());
+                    appsTitle.setLayoutParams(titleLayout);
+                }
                 t.hook = hook;
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -1084,6 +1091,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } else if (prefs.appsBelow() && prefs.favBottom() && favShelf != null) {
             // 1.81: every other app hidden — no apps to push, the favourites still go low
             pushBelow(favShelf, favShelf, null, true);
+        }
+        if (!tiles.isEmpty()) {
+            hlp.setMarginStart(tiles.get(0).getPaddingStart());
+            heroTitle.setLayoutParams(hlp);
         }
         View content = scroll;
         if (inputsPos == Prefs.INPUTS_BOTTOM && !inputs.isEmpty()) {
@@ -3163,7 +3174,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void addInputs(LinearLayout page, int headingMargin) {
         if (inputs.isEmpty()) return;
         {
-            page.addView(sectionTitle(T.t("Источники"), headingMargin));
+            LinearLayout strip = new LinearLayout(this);
+            strip.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams stripLayout = new LinearLayout.LayoutParams(-1, -2);
+            stripLayout.topMargin = headingMargin;
+            page.addView(strip, stripLayout);
+            TextView heading = sectionTitle(T.t("Источники"), 0);
+            strip.addView(heading);
             HorizontalScrollView ins = new HorizontalScrollView(this);
             ins.setHorizontalScrollBarEnabled(false);
             ins.setClipChildren(false);
@@ -3183,8 +3200,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 irow.addView(pill, ip);
                 pill.enter(i);
             }
+            ins.setFillViewport(true);
+            irow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
             ins.addView(irow);
-            page.addView(ins);
+            LinearLayout.LayoutParams buttons = new LinearLayout.LayoutParams(0, -2, 1f);
+            buttons.setMarginStart(Ui.dp(this, 16));
+            strip.addView(ins, buttons);
         }
     }
 

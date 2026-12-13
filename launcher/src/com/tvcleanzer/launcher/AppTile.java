@@ -26,7 +26,7 @@ final class AppTile extends LinearLayout {
     private final GradientDrawable ring;
     /** Thin theme-accent hairline on idle tiles; hidden while the separate focus ring is active. */
     private int ringStroke, ringC;
-    private final boolean labelsAlways;
+    private boolean labelsAlways;
     private boolean noLabel;
     private final int w, h;
     /** Soft light across the top of the card while it is selected (a lifted, glossy card). */
@@ -355,6 +355,14 @@ final class AppTile extends LinearLayout {
         label.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
         return lp.topMargin + label.getMeasuredHeight();
+    }
+
+    void enableFocusCaption() {
+        noLabel = false;
+        labelsAlways = false;
+        label.setVisibility(VISIBLE);
+        label.setAlpha(isFocused() ? 1f : 0f);
+        setPadding(getPaddingLeft(), getPaddingTop(), getPaddingRight(), 0);
     }
 
     void hideLabel() {
