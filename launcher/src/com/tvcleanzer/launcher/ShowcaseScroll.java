@@ -14,6 +14,8 @@ final class ShowcaseScroll extends ScrollView {
     View favorites;
     View appsHeading;
     View firstAppsRow;
+    View pinnedHeading;
+    Runnable updatePinnedHeading;
     private final Rect headingBounds = new Rect();
     private final boolean motion;
     private final Rect bounds = new Rect();
@@ -52,12 +54,13 @@ final class ShowcaseScroll extends ScrollView {
         offsetDescendantRectToMyCoords(focused, bounds);
         int margin = Ui.dp(getContext(), 14);
         bounds.inset(0, -margin);
+        if (pinnedHeading != null && !inside(focused, favorites)) bounds.top -= pinnedHeading.getHeight();
         int target = inside(focused, favorites) ? 0
                 : getScrollY() + super.computeScrollDeltaToGetChildRectOnScreen(bounds);
         if (appsHeading != null && inside(focused, firstAppsRow)) {
             appsHeading.getDrawingRect(headingBounds);
             offsetDescendantRectToMyCoords(appsHeading, headingBounds);
-            int top = Math.max(0, headingBounds.top - margin);
+            int top = Math.max(0, headingBounds.top - margin - (pinnedHeading == null ? 0 : pinnedHeading.getHeight()));
             if ((top < getScrollY() || bounds.bottom > getScrollY() + getHeight())
                     && bounds.bottom - top <= getHeight()) target = top;
         }
@@ -74,7 +77,20 @@ final class ShowcaseScroll extends ScrollView {
     }
 
     @Override protected int computeScrollDeltaToGetChildRectOnScreen(Rect rect) {
-        return choosingFocus ? 0 : super.computeScrollDeltaToGetChildRectOnScreen(rect);
+        View focus = findFocus();
+        if (choosingFocus || (focus != null && inside(focus, favorites))) return 0;
+        return super.computeScrollDeltaToGetChildRectOnScreen(rect);
+    }
+
+    @Override public boolean requestChildRectangleOnScreen(View child, Rect rectangle, boolean immediate) {
+        View focus = findFocus();
+        if (focus != null && inside(focus, favorites)) return false;
+        return super.requestChildRectangleOnScreen(child, rectangle, immediate);
+    }
+
+    @Override protected void onScrollChanged(int x, int y, int oldX, int oldY) {
+        super.onScrollChanged(x, y, oldX, oldY);
+        if (updatePinnedHeading != null) updatePinnedHeading.run();
     }
 
     @Override public boolean dispatchTouchEvent(MotionEvent event) {

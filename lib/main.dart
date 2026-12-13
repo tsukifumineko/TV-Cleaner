@@ -7,7 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'l10n/l10n.dart';
 import 'services/app_log.dart';
 import 'services/tv_names.dart';
-import 'screens/splash_screen.dart';
+import 'screens/onboarding_screen.dart';
+import 'screens/root_shell.dart';
+import 'services/package_db.dart';
+import 'services/adb_package_manager.dart';
+import 'state/current_tv.dart';
+import 'state/history.dart';
+import 'state/launcher_skin_state.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -62,15 +68,22 @@ Future<void> main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // Store builds: listen for tip purchases from the start (the store may finish one later).
-
-  runApp(
-    const ProviderScope(child: TvCleanzerApp()),
-  );
+  final container = ProviderContainer();
+  await Future.wait([
+    container.read(historyProvider.notifier).load(),
+    container.read(currentTvProvider.notifier).load(),
+    container.read(selectedSkinProvider.notifier).load(),
+  ]);
+  final first = await OnboardingScreen.needed(hasTv: container.read(currentTvProvider) != null);
+  runApp(UncontrolledProviderScope(container: container, child: TvCleanzerApp(firstRun: first)));
+  PackageDb.refresh().then((changed) {
+    if (changed) AdbPackageManager.resetDb();
+  });
 }
 
 class TvCleanzerApp extends StatelessWidget {
-  const TvCleanzerApp({super.key});
+  final bool firstRun;
+  const TvCleanzerApp({super.key, this.firstRun = false});
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +91,7 @@ class TvCleanzerApp extends StatelessWidget {
       title: 'TVCleanzer',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.buildTheme(),
-      home: const SplashScreen(),
+      home: firstRun ? const OnboardingScreen(firstRun: true) : const RootShell(),
       locale: Locale(appLanguage),
       supportedLocales: [for (final l in supportedLanguages) Locale(l)],
       localizationsDelegates: const [

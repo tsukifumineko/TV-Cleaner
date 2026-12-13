@@ -252,6 +252,9 @@ final class Prefs {
     /** Showcase defaults to the Favorites screen first and the remaining apps below. */
     boolean appsBelow()      { return sp.getBoolean(APPS_BELOW, style() == STYLE_SHOWCASE); }
     /** «Витрина»: the focused app's name in large letters above the tiles (0.33+). */
+    int titleSize() { return clamp(sp.getInt("titleSize", 1), 0, 2); }
+    void setTitleSize(int size) { sp.edit().putInt("titleSize", clamp(size, 0, 2)).apply(); }
+
     boolean heroTitle()      { return sp.getBoolean(HERO_TITLE, true); }
     /** Top bar (0.61+): the greeting line, the clock size (0 large, 1 medium, 2 small), date and
      *  weather on one line beside the clock. */

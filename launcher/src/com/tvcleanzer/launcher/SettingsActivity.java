@@ -227,7 +227,7 @@ public class SettingsActivity extends Activity {
                         + " · " + T.t("Погода") + ": " + (prefs.hasWeather() ? prefs.weatherCity() : T.t("Выключена"));
             case "bg": {
                 int n = Photos.count(this);
-                return T.t("Обои") + ": " + (Wallpaper.exists(this) ? T.t("Своё фото") : T.t("Тема"))
+                return T.t("Обои") + ": " + (Wallpaper.exists(this) ? T.t("Своё фото") : T.t("Стандартный фон"))
                         + (n > 0 ? " · " + T.f("Фото: {0}", n) : "");
             }
             case "remote":
@@ -269,7 +269,7 @@ public class SettingsActivity extends Activity {
                 new String[]{T.t("Авто"), T.t("Быстро"), T.t("Медленно"), T.t("Очень медленно")},
                 indexOf(speeds, prefs.ambientSec()), i -> prefs.setAmbientSec(speeds[i]));
         addChoice(skin, T.t("Подсветка выбора"),
-                new String[]{T.t("Белая"), T.t("Цвет темы"), T.t("Без рамки"), T.t("Свечение"), T.t("Точка")},
+                new String[]{T.t("Белая"), T.t("Серебристая"), T.t("Без рамки"), T.t("Свечение"), T.t("Точка")},
                 prefs.ringDot() ? 4 : prefs.ringGlow() ? 3 : prefs.ringOff() ? 2 : prefs.ringAccent() ? 1 : 0, v -> {
                     prefs.setRingDot(v == 4);
                     prefs.setRingGlow(v == 3);
@@ -294,14 +294,10 @@ public class SettingsActivity extends Activity {
             addChoice(skin, T.t("Форма значков"), new String[]{T.t("Скруглённые"), T.t("Круглые")},
                     prefs.iconShape(), prefs::setIconShape);
         }
-        addChoice(skin, T.t("Названия приложений"),
-                new String[]{T.t("Всегда"), T.t("При наведении"), T.t("Скрыто")},
-                prefs.noLabels() ? 2 : prefs.labelsAlways() ? 0 : 1, v -> {
-                    prefs.setNoLabels(v == 2);
-                    if (v != 2) prefs.setLabelsAlways(v == 0);
-                });
         addToggle(skin, T.t("Название приложения над плитками"), prefs.heroTitle(), T.t("Показывать"), T.t("Скрыто"),
                 prefs::setHeroTitle);
+        if (prefs.heroTitle()) addChoice(skin, T.t("Размер названия"), new String[]{"36", "48", "60"},
+                prefs.titleSize(), prefs::setTitleSize);
         int place = !prefs.appsBelow() ? 0 : prefs.favBottom() ? 2 : 1;
         addChoice(skin, T.t("Приложения на главном"), new String[]{T.t("Сразу под избранным"),
                 T.t("На втором экране (кнопка ▼)"), T.t("На втором экране, избранное внизу")}, place, i -> {
@@ -398,7 +394,7 @@ public class SettingsActivity extends Activity {
 
     private void rowsBg(Skin skin) {
         boolean hasWall = Wallpaper.exists(this);
-        addRow(skin, T.t("Обои"), hasWall ? T.t("Своё фото") : T.t("Тема"), () -> startActivity(
+        addRow(skin, T.t("Обои"), hasWall ? T.t("Своё фото") : T.t("Стандартный фон"), () -> startActivity(
                 new Intent(this, FilesActivity.class).putExtra(FilesActivity.MODE, FilesActivity.WALLPAPER)));
         if (hasWall) {
             final int[] dims = {0, 20, 40, 60, 80};
@@ -429,7 +425,7 @@ public class SettingsActivity extends Activity {
         addRow(skin, T.t("Фоторамка"), nPhotos == 0 ? T.t("Добавить фото") : T.f("Фото: {0}", nPhotos), () -> startActivity(
                 new Intent(this, FilesActivity.class).putExtra(FilesActivity.MODE, FilesActivity.PHOTOS)));
         if (nPhotos > 0) {
-            addToggle(skin, T.t("Фон главного экрана"), prefs.homePhotos(), T.t("Меняется по фото"), T.t("Одно фото / тема"),
+            addToggle(skin, T.t("Фон главного экрана"), prefs.homePhotos(), T.t("Меняется по фото"), T.t("Одно фото"),
                     prefs::setHomePhotos);
             final int[] secs = {10, 30, 60, 300};
             String[] secNames = {T.f("{0} с", 10), T.f("{0} с", 30), T.f("{0} мин", 1), T.f("{0} мин", 5)};

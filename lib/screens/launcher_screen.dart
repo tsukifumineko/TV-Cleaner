@@ -532,6 +532,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             (v) => _setLook(look.copyWith(appsBelow: v > 0, favBottom: v == 2))),
         _sw(tr('Название приложения над плитками'), null, look.heroTitle,
             (v) => _setLook(look.copyWith(heroTitle: v))),
+        if (look.heroTitle)
+          _pills(tr('Размер названия'), const ['36', '48', '60'], look.titleSize,
+              (v) => _setLook(look.copyWith(titleSize: v)), need: 204),
         _pills(tr('Источники (HDMI)'), inputsL, look.inputs, (v) => _setLook(look.copyWith(inputs: v))),
       ]),
       _group('bar', Icons.view_day_rounded, tr('Верхняя панель'),
@@ -612,16 +615,12 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         _pills(
             tr('Подсветка выбора'),
             [
-              tr('Белая'), tr('Цвет темы'), tr('Без рамки'), tr('Свечение'),
+              tr('Белая'), tr('Серебристая'), tr('Без рамки'), tr('Свечение'),
               // «Точка» from launcher 1.23 on
               if (!(_installed == true && _version != null && _version! < 123) || look.ringDot) tr('Точка'),
             ],
             look.ringDot ? 4 : (look.ringGlow ? 3 : (look.ringOff ? 2 : (look.ringAccent ? 1 : 0))),
             (v) => _setLook(look.copyWith(ringAccent: v == 1, ringOff: v == 2, ringGlow: v == 3, ringDot: v == 4))),
-        _sw(tr('Названия под всеми плитками'), tr('Иначе — только у выбранной'), look.labels,
-            (v) => _setLook(look.copyWith(labels: v))),
-        _sw(tr('Без названий приложений'), tr('Только значки: док и ряды станут ниже'), look.noLabels,
-            (v) => _setLook(look.copyWith(noLabels: v)), need: 83),
       ]),
       _group('motion', Icons.auto_awesome_rounded, tr('Фон и анимация'),
           join([
@@ -638,9 +637,6 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           _pills(tr('Скорость живого фона'), speedL, const [0, 8, 30, 90].indexOf(look.ambientSec).clamp(0, 3),
               (v) => _setLook(look.copyWith(ambientSec: const [0, 8, 30, 90][v])), need: 48),
         _pills(tr('Анимации'), animL, look.anim, (v) => _setLook(look.copyWith(anim: v))),
-        const Gap(4),
-        Text(tr('Слабый телевизор подтормаживает? Выключите анимации и живой фон.'),
-            style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
       ]),
       // 1.3.168: extras, all off by default (ideas from couch-tv), and the look as a code
       _group('extra', Icons.extension_rounded, tr('Дополнительно'),
@@ -692,7 +688,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(tr('Вернуть вид по умолчанию?')),
-        content: Text(tr('Все настройки в группах выше, кроме темы и погоды, станут как после установки лаунчера.')),
+        content: Text(tr('Все настройки в группах выше, кроме погоды, станут как после установки лаунчера.')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Отмена'))),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Вернуть'))),
@@ -795,7 +791,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ]),
         if (!installed && _installed != null) ...[
           const Gap(8),
-          Text(tr('Лёгкий красивый лаунчер: часы, избранное, все приложения, темы. Меньше 100 КБ, работает даже на слабых телевизорах (Android 7+; на Android 5–6 — пробная поддержка).'),
+          Text(tr('Домашний экран Android TV с избранным, списком приложений и входами HDMI.'),
               style: const TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.5)),
         ],
         if (_outdated)

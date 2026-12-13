@@ -58,6 +58,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** «Витрина»: the blurred colour wash behind the focused app, per package. */
     private final Map<String, android.graphics.Bitmap> heroCache = new HashMap<>();
     private TextView heroTitle;
+    private TextView pinnedTitle;
     private final android.widget.ImageView[] heroViews = new android.widget.ImageView[2];
     private int heroFront;
     private String heroPkg;
@@ -946,18 +947,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int tw = (contentW - gap * (perRow - 1)) / perRow;
         final int th = tw * 3 / 5;
         final int favoriteGap = Ui.dp(this, 6);
-        // Fill the available row when there are only a few favourites (the common TV setup),
-        // while keeping the scrollable five-column width when there are more than fit.
         final int favPerRow = Math.max(1, Math.min(perRow, favorites.size()));
         final int favoriteWidth = (contentW - favoriteGap * (favPerRow - 1)) / favPerRow;
-        // Mirror AppTile's reserved focus room so headings align with the card, not its cell.
-        final int firstTileWidth = !showGrid && !favorites.isEmpty() ? favoriteWidth : tw;
-        final float requestedFocusScale = ringColor == 0 || ringColor == 1 ? 1.15f : 1.10f;
-        final float effectiveFocusScale = anim == Prefs.ANIM_OFF ? 1f
-                : anim == Prefs.ANIM_SOFT ? 1f + (requestedFocusScale - 1f) * 0.5f
-                : requestedFocusScale;
-        final int estimatedTileInset = Math.round(firstTileWidth * (effectiveFocusScale - 1f) / 2f)
-                + 2 * Ui.dp(this, 3);
 
         // The colour wash: two layers that cross-fade when the focus moves.
         heroAlpha = wallBitmap != null ? 0.35f : 0.85f;
@@ -1000,40 +991,40 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         page.setPadding(padH, padV, padH, padV * 3);
         scroll.addView(page);
         cornerTop = padV; // 1.65: «Витрина» too — the corner level with the clock's glass, the bar clear of it
-        page.addView(topBar(skin));
+        boolean separatePage = prefs.appsBelow() && !showGrid && !favorites.isEmpty();
+        LinearLayout front = new LinearLayout(this);
+        front.setOrientation(LinearLayout.VERTICAL);
+        front.setClipChildren(false);
+        front.setClipToPadding(false);
+        page.addView(front, new LinearLayout.LayoutParams(-1, -2));
+        if (separatePage) {
+            showcaseBottomPanel = front;
+            showcaseScroll.addOnLayoutChangeListener((v, l, t, r, bottom, ol, ot, or, ob) -> {
+                int available = Math.max(0, bottom - t - page.getPaddingTop());
+                if (front.getMinimumHeight() != available) front.setMinimumHeight(available);
+            });
+        }
+        front.addView(topBar(skin));
         cornerTop = -1;
         final int inputsPos = prefs.inputsPos();
-        final boolean dockFavorites = !showGrid && prefs.favBottom() && !favorites.isEmpty();
-        final boolean dockInputs = !showGrid && inputsPos == Prefs.INPUTS_BOTTOM && !inputs.isEmpty();
-        final boolean fixedDock = dockFavorites || dockInputs;
-        // A small gap above Sources makes the two rows read as one bottom dock.
-        final int favBottomGapDp = inputsPos == Prefs.INPUTS_BOTTOM && !inputs.isEmpty() ? 12 : 20;
-        LinearLayout dockPanel = null;
-        if (fixedDock) {
-            dockPanel = new LinearLayout(this);
-            dockPanel.setOrientation(LinearLayout.VERTICAL);
-            dockPanel.setClipChildren(false);
-            dockPanel.setClipToPadding(false);
-            dockPanel.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
-            dockPanel.setBackground(showcaseGlass(skin, Ui.dp(this, 24), false));
-            showcaseBottomPanel = dockPanel;
-        }
-        if (inputsPos == Prefs.INPUTS_TOP) addInputs(page, Ui.dp(this, 26), estimatedTileInset);
+        if (inputsPos == Prefs.INPUTS_TOP) addInputs(front, Ui.dp(this, 26), showcaseTextInset());
+        if (separatePage && prefs.favBottom()) front.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
 
         // Big title of the focused app (can be switched off: «only takes room», owners said);
         // the old «ОК — открыть · …» hint line is gone for the same reason.
         final boolean showTitle = prefs.heroTitle();
         heroTitle = showcaseHeading();
+        heroTitle.setTextSize(new int[]{36, 48, 60}[prefs.titleSize()]);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
                 Math.round(contentW * 0.7f), ViewGroup.LayoutParams.WRAP_CONTENT);
         // Close under the clock: two full rows of tiles fit on the first screen (owners' wish:
         // «minimalism», nothing between the clock and the apps but the colours).
         hlp.topMargin = Math.round(screenH * 0.085f);
-        page.addView(heroTitle, hlp);
+        front.addView(heroTitle, hlp);
         if (!showTitle) {
             heroTitle.setVisibility(View.GONE);
             View air = new View(this);
-            page.addView(air, new LinearLayout.LayoutParams(1, Ui.dp(this, 10)));
+            front.addView(air, new LinearLayout.LayoutParams(1, Ui.dp(this, 10)));
         }
 
         final AppTile.Hook hook = this::showcaseFocused;
@@ -1054,6 +1045,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             for (int i = 0; i < favorites.size(); i++) {
                 AppTile t = tile(favorites.get(i), favoriteWidth, th, skin, prefs.labelsAlways(), 16, 1.10f, anim, ringColor);
                 t.showcaseGlass(skin, prefs);
+                t.hideLabel();
                 t.hook = hook;
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -1066,24 +1058,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             showcaseScroll.favorites = hs;
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            slp.topMargin = Ui.dp(this, 24) - zoomPad;
             slp.leftMargin = -zoomPad;
             slp.rightMargin = -zoomPad;
-            if (dockFavorites) {
-                favTitle = sectionTitle(T.t("Избранное"), Ui.dp(this, 2));
-                if (!prefs.sectionTitles()) favTitle.setVisibility(View.GONE);
-                AppTile firstFavorite = firstTile(hs);
-                if (firstFavorite != null) {
-                    LinearLayout.LayoutParams titleLp = (LinearLayout.LayoutParams) favTitle.getLayoutParams();
-                    titleLp.setMarginStart(firstFavorite.getPaddingStart());
-                    favTitle.setLayoutParams(titleLp);
-                }
-                dockPanel.addView(favTitle);
-                slp.topMargin = Ui.dp(this, 6) - zoomPad;
-                dockPanel.addView(hs, slp);
-            } else {
-                slp.topMargin = Ui.dp(this, 24) - zoomPad;
-                page.addView(hs, slp);
-            }
+            front.addView(hs, slp);
+        }
+
+        if (separatePage && inputsPos == Prefs.INPUTS_BOTTOM) {
+            if (!prefs.favBottom()) front.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
+            addInputs(front, Ui.dp(this, 6), showcaseTextInset());
+            front.setPadding(0, 0, 0, padV / 2);
         }
 
         // All other apps, same tiles, a grid below
@@ -1115,9 +1099,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 }
                 AppTile t = tile(rest.get(i), tw, th, skin, prefs.labelsAlways(), 16, 1.10f, anim, ringColor);
                 t.showcaseGlass(skin, prefs);
-                if (prefs.heroTitle() && prefs.noLabels()) t.enableFocusCaption();
+                t.hideLabel();
                 if (i == 0) {
-                    titleLayout.setMarginStart(t.getPaddingStart());
+                    titleLayout.setMarginStart(showcaseTextInset());
                     appsTitle.setLayoutParams(titleLayout);
                 }
                 t.hook = hook;
@@ -1127,40 +1111,46 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 row.addView(t, lp);
                 tiles.add(t);
             }
-            // «Витрина» with only the favourites on the first screen; ▼ brings the rest (a
-            // Grundig owner: the other apps crowded the showcase)
-            if (prefs.appsBelow()) {
-                if (dockFavorites) pushShowcaseAppsBelow(appsTitle);
-                else if (favShelf != null) pushBelow(favShelf, favShelf, appsTitle,
-                        prefs.favBottom(), favBottomGapDp);
-            }
-        } else if (prefs.appsBelow() && prefs.favBottom() && favShelf != null && !dockFavorites) {
-            // 1.81: every other app hidden — no apps to push, the favourites still go low
-            pushBelow(favShelf, favShelf, null, true, favBottomGapDp);
         }
-        final int contentInset = tiles.isEmpty() ? estimatedTileInset : tiles.get(0).getPaddingStart();
         if (!tiles.isEmpty()) {
-            hlp.setMarginStart(contentInset);
+            hlp.setMarginStart(showcaseTextInset());
             heroTitle.setLayoutParams(hlp);
         }
-        View content = scroll;
-        if (fixedDock) {
-            if (dockInputs) addInputs(dockPanel, Ui.dp(this, 6), contentInset);
+        FrameLayout viewport = new FrameLayout(this);
+        viewport.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+        if (showTitle) {
+            final TextView inline = heroTitle;
+            final TextView pinned = showcaseHeading();
+            pinnedTitle = pinned;
+            pinned.setTextSize(new int[]{36, 48, 60}[prefs.titleSize()]);
+            pinned.setPaddingRelative(padH + showcaseTextInset(), Ui.dp(this, 4), padH, Ui.dp(this, 4));
+            pinned.setVisibility(View.INVISIBLE);
+            viewport.addView(pinned, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
+            android.graphics.Rect visible = new android.graphics.Rect();
+            android.graphics.Rect clip = new android.graphics.Rect();
+            showcaseScroll.updatePinnedHeading = () -> {
+                inline.getDrawingRect(visible);
+                showcaseScroll.offsetDescendantRectToMyCoords(inline, visible);
+                boolean pin = showcaseScroll.getScrollY() >= visible.bottom && pinned.getHeight() > 0;
+                pinned.setVisibility(pin ? View.VISIBLE : View.INVISIBLE);
+                clip.set(0, pinned.getHeight(), showcaseScroll.getWidth(), showcaseScroll.getHeight());
+                showcaseScroll.setClipBounds(pin ? clip : null);
+            };
+            showcaseScroll.pinnedHeading = pinned;
+        }
+        View content = viewport;
+        if (!separatePage && inputsPos == Prefs.INPUTS_BOTTOM && !inputs.isEmpty()) {
             LinearLayout layout = new LinearLayout(this);
             layout.setOrientation(LinearLayout.VERTICAL);
-            layout.setClipChildren(false);
-            layout.setClipToPadding(false);
-            layout.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
-            LinearLayout.LayoutParams dockLp = new LinearLayout.LayoutParams(-1, -2);
-            dockLp.leftMargin = padH / 2;
-            dockLp.rightMargin = padH / 2;
-            dockLp.bottomMargin = Math.max(Ui.dp(this, 8), padV / 2);
-            layout.addView(dockPanel, dockLp);
+            scroll.setVerticalFadingEdgeEnabled(true);
+            scroll.setFadingEdgeLength(Ui.dp(this, 22));
+            layout.addView(viewport, new LinearLayout.LayoutParams(-1, 0, 1f));
+            LinearLayout footer = new LinearLayout(this);
+            footer.setOrientation(LinearLayout.VERTICAL);
+            footer.setPadding(padH, 0, padH, padV / 2);
+            addInputs(footer, Ui.dp(this, 6), showcaseTextInset());
+            layout.addView(footer, new LinearLayout.LayoutParams(-1, -2));
             content = layout;
-        } else if (inputsPos == Prefs.INPUTS_BOTTOM && !inputs.isEmpty()) {
-            // «Все приложения» keeps the established scrollable layout; the Showcase home uses
-            // the combined fixed dock above instead.
-            addInputs(page, Ui.dp(this, 6), contentInset);
         }
         root.addView(content, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
@@ -1182,6 +1172,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void showcaseFocused(AppTile t) {
         if (heroTitle == null) return;
         heroTitle.setText(t.app.label);
+        if (pinnedTitle != null) pinnedTitle.setText(t.app.label);
         heroPkg = t.app.pkg;
         main.removeCallbacks(heroUpdate);
         main.postDelayed(heroUpdate, heroCache.containsKey(t.app.pkg) ? 60 : 160);
@@ -1524,7 +1515,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private boolean bottomDockHasInputs() {
-        return showcaseBottomPanel != null && inputsScroll != null && inside(inputsScroll, showcaseBottomPanel);
+        return prefs.inputsPos() == Prefs.INPUTS_BOTTOM && showcaseBottomPanel != null && inputsScroll != null && inside(inputsScroll, showcaseBottomPanel);
     }
 
     private View nearestFocusable(ViewGroup group, View from) {
@@ -1955,6 +1946,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         placeNowPlaying();
 
         heroTitle = null;
+        pinnedTitle = null;
         heroViews[0] = heroViews[1] = null;
         main.removeCallbacks(heroUpdate);
         if (!kids) {
@@ -3297,6 +3289,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (h < 12) return T.t("Доброе утро");
         if (h < 18) return T.t("Добрый день");
         return T.t("Добрый вечер");
+    }
+
+    private int showcaseTextInset() {
+        return prefs.clockGlass() && prefs.showClock() ? Ui.dp(this, prefs.oneLine() ? 14 : 16) : 0;
     }
 
     private void addInputs(LinearLayout page) {
