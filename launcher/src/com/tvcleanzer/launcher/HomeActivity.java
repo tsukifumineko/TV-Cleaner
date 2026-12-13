@@ -77,8 +77,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private FrameLayout root;
     /** Holds [root] and, on top while the launcher starts, the loading screen. */
     private FrameLayout frame;
-    private SplashView splash;
-    private boolean appsLoaded, wallPending;
+    private boolean appsLoaded;
     private ScrollView scroll;
     private View favTitle, favShelf;   // the favourites block of the tiles home (null without one)
     /** The first row of apps under the favourites (0.96: ▼ from the favourites lands there at once). */
@@ -156,15 +155,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         frame = new FrameLayout(this);
         frame.addView(root, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        if (prefs.splash()) {
-            splash = new SplashView(this, prefs.skin(), prefs);
-            frame.addView(splash, new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-            splash.setProgress(0.02f);              // fork: ring at 0, only real work moves it
-            main.postDelayed(hideSplash, 7000);     // never stay longer than this
-        }
+        frame.setAlpha(0f);
         setContentView(frame);
-        boot(0.06f);                                // fork: view hierarchy is up
 
         prefs.sp.registerOnSharedPreferenceChangeListener(this);
         IntentFilter f = new IntentFilter();
@@ -177,7 +169,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         try { registerReceiver(netChanged, new IntentFilter("android.net.conn.CONNECTIVITY_CHANGE")); } catch (Exception ignored) {}
         watchNetwork();
         watchBluetooth();
-        boot(0.12f);                                // fork: prefs and receivers are ready
         reloadApps();
         maybeChooseInput(getIntent());
     }
@@ -232,7 +223,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         KeeperJob.schedule(this); // 1.50: a force stop (an update) cancels it
         if (blockDay != null) { main.removeCallbacks(blockDateTick); main.post(blockDateTick); }
-        if (prefs.nextSkinIfDue()) dirty = true; // «Автосмена темы»
         if (dirty) { dirty = false; build(); } else startAmbient();
         if (liveWall != null) liveWall.play();
         maybeAutostart();
@@ -243,36 +233,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         main.removeCallbacks(homePhotoTick);
         main.postDelayed(homePhotoTick, Math.max(30, prefs.photoSec()) * 1000L);
     }
-
-    /** Fork: the boot ring reports ONLY real checkpoints of the launcher's start.
-     *  There is no timer-driven "fake" progress — on a slow TV the ring just waits. */
-    private void boot(float v) {
-        if (splash != null) splash.setProgress(v);
-    }
-
-    /** The home screen is drawn (apps listed, photo decoded): end the transient indicator
-     *  as soon as the real work is complete; don't hold a completed splash on screen. */
-    private void maybeHideSplash() {
-        if (splash == null || splash.leaving() || !appsLoaded || wallPending) return;
-        splash.setProgress(1f);                  // fork: home screen is really ready
-        main.removeCallbacks(hideSplash);
-        main.post(hideSplash);
-    }
-
-    private final Runnable hideSplash = new Runnable() {
-        @Override public void run() {
-            final SplashView s = splash;
-            if (s == null || s.leaving()) return;
-            main.removeCallbacks(this);
-            // The 7-second safety timeout and manual dismiss must not claim the work completed.
-            s.dismiss(() -> {
-                frame.removeView(s);
-                if (splash == s) splash = null;
-                View f = getCurrentFocus();
-                if (f == null) root.requestFocus();
-            });
-        }
-    };
 
     /** Home background through the photo-frame photos, one every photoSec (at least 30 s). */
     private final Runnable homePhotoTick = new Runnable() {
@@ -964,6 +924,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      * of large tiles (favourites) and all apps below. Same spirit as premium TV boxes, own design:
      * no foreign logos, fonts or layout copied.
      */
+    private TextView showcaseHeading() {
+        TextView title = Ui.text(this, 48, 0xFFF7FAFF, "sans-serif");
+        title.setLetterSpacing(-0.025f);
+        title.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+        title.setShadowLayer(Ui.dp(this, 12), 0, Ui.dp(this, 2), 0x80000000);
+        title.setSingleLine(true);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        return title;
+    }
+
     private void buildShowcaseHome(Skin skin, int screenW, int padH, int padV, int anim, int ringColor, String focusPkg) {
         final Set<String> hidden = prefs.hidden();
         final int screenH = getResources().getDisplayMetrics().heightPixels;
@@ -975,7 +945,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int th = tw * 3 / 5;
 
         // The colour wash: two layers that cross-fade when the focus moves.
-        heroAlpha = wallBitmap != null ? 0.45f : 0.95f;
+        heroAlpha = wallBitmap != null ? 0.35f : 0.85f;
         for (int i = 0; i < 2; i++) {
             android.widget.ImageView iv = new android.widget.ImageView(this);
             iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
@@ -990,7 +960,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         View down = new View(this);
         down.setBackground(new android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0x59000000, 0x00000000, 0x00000000, 0xB305070D, 0xF205070D}));
+                new int[]{0x69060C18, 0x22060C18, 0x10060C18, 0x8B070D1C, 0xE7060A13}));
         root.addView(down, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         View side = new View(this);
@@ -1002,8 +972,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         favTitle = null;
         favShelf = null;
-        scroll = new ScrollView(this);
-        hookFavScroll();
+        ShowcaseScroll showcaseScroll = new ShowcaseScroll(this, anim != Prefs.ANIM_OFF);
+        scroll = showcaseScroll;
         scroll.setClipChildren(false);
         scroll.setClipToPadding(false);
         scroll.setVerticalScrollBarEnabled(false);
@@ -1023,16 +993,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // Big title of the focused app (can be switched off: «only takes room», owners said);
         // the old «ОК — открыть · …» hint line is gone for the same reason.
         final boolean showTitle = prefs.heroTitle();
-        heroTitle = Ui.text(this, 46, 0xFFFFFFFF, "sans-serif");
-        heroTitle.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
-        heroTitle.setShadowLayer(Ui.dp(this, 12), 0, Ui.dp(this, 2), 0x80000000);
-        heroTitle.setSingleLine(true);
-        heroTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        heroTitle = showcaseHeading();
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
                 Math.round(contentW * 0.7f), ViewGroup.LayoutParams.WRAP_CONTENT);
         // Close under the clock: two full rows of tiles fit on the first screen (owners' wish:
         // «minimalism», nothing between the clock and the apps but the colours).
-        hlp.topMargin = Math.round(screenH * 0.05f);
+        hlp.topMargin = Math.round(screenH * 0.07f);
         page.addView(heroTitle, hlp);
         if (!showTitle) {
             heroTitle.setVisibility(View.GONE);
@@ -1046,7 +1012,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         // One row of large tiles: the favourites
         favGridCols = 0;
-        if (!favorites.isEmpty()) {
+        if (!showGrid && !favorites.isEmpty()) {
             HorizontalScrollView hs = new HorizontalScrollView(this);
             hs.setHorizontalScrollBarEnabled(false);
             hs.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -1056,7 +1022,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             hs.setPadding(zoomPad, zoomPad, zoomPad, zoomPad);
             LinearLayout row = row();
             for (int i = 0; i < favorites.size(); i++) {
-                AppTile t = tile(favorites.get(i), tw, th, skin, false, 15, 1.15f, anim, ringColor); // 0.92: 15 % lift in «Витрина»
+                AppTile t = tile(favorites.get(i), tw, th, skin, prefs.labelsAlways(), 16, 1.10f, anim, ringColor);
+                t.showcaseGlass(skin, prefs);
                 t.hook = hook;
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -1066,6 +1033,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             hs.addView(row);
             favShelf = hs;
+            showcaseScroll.favorites = hs;
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             slp.topMargin = Ui.dp(this, 18) - zoomPad;
@@ -1076,12 +1044,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         // All other apps, same tiles, a grid below
         List<AppEntry> rest = new ArrayList<>();
-        for (AppEntry a : apps) if (!favorites.contains(a) && !hidden.contains(a.pkg)) rest.add(a);
+        for (AppEntry a : apps) if (!hidden.contains(a.pkg) && (showGrid || !favorites.contains(a))) rest.add(a);
         rest = ordered(rest);
         gridOrder = rest;
         gridCols = perRow;
         if (!rest.isEmpty()) {
-            // no «Приложения» heading here: the tiles speak for themselves
+            TextView appsTitle = showcaseHeading();
+            appsTitle.setText(T.t("Приложения"));
+            if (android.os.Build.VERSION.SDK_INT >= 28) appsTitle.setAccessibilityHeading(true);
+            LinearLayout.LayoutParams titleLayout = new LinearLayout.LayoutParams(-1, -2);
+            titleLayout.topMargin = Ui.dp(this, 24);
+            page.addView(appsTitle, titleLayout);
+            showcaseScroll.appsHeading = appsTitle;
             LinearLayout row = null;
             View firstRow = null;
             for (int i = 0; i < rest.size(); i++) {
@@ -1089,9 +1063,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     row = row();
                     row.setPadding(0, Ui.dp(this, 12) + Math.round(th * 0.06f), 0, Ui.dp(this, 4));
                     page.addView(row);
-                    if (firstRow == null) { firstRow = row; firstGridRow = row; }
+                    if (firstRow == null) {
+                        firstRow = row;
+                        firstGridRow = row;
+                        showcaseScroll.firstAppsRow = row;
+                    }
                 }
-                AppTile t = tile(rest.get(i), tw, th, skin, prefs.labelsAlways(), 14, 1.15f, anim, ringColor);
+                AppTile t = tile(rest.get(i), tw, th, skin, prefs.labelsAlways(), 16, 1.10f, anim, ringColor);
+                t.showcaseGlass(skin, prefs);
                 t.hook = hook;
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -1101,18 +1080,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             // «Витрина» with only the favourites on the first screen; ▼ brings the rest (a
             // Grundig owner: the other apps crowded the showcase)
-            if (prefs.appsBelow() && favShelf != null) pushBelow(favShelf, favShelf, firstRow, prefs.favBottom());
+            if (prefs.appsBelow() && favShelf != null) pushBelow(favShelf, favShelf, appsTitle, prefs.favBottom());
         } else if (prefs.appsBelow() && prefs.favBottom() && favShelf != null) {
             // 1.81: every other app hidden — no apps to push, the favourites still go low
             pushBelow(favShelf, favShelf, null, true);
         }
-        if (inputsPos == Prefs.INPUTS_BOTTOM) addInputs(page);
-        if (apps.isEmpty()) {
-            TextView empty = Ui.text(this, 18, 0x99FFFFFF, "sans-serif");
-            empty.setText(T.t("Загружаем приложения…"));
-            page.addView(empty);
+        View content = scroll;
+        if (inputsPos == Prefs.INPUTS_BOTTOM && !inputs.isEmpty()) {
+            LinearLayout layout = new LinearLayout(this);
+            layout.setOrientation(LinearLayout.VERTICAL);
+            layout.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+            LinearLayout footer = new LinearLayout(this);
+            footer.setOrientation(LinearLayout.VERTICAL);
+            footer.setPadding(padH, 0, padH, padV / 2);
+            addInputs(footer, Ui.dp(this, 6));
+            layout.addView(footer, new LinearLayout.LayoutParams(-1, -2));
+            content = layout;
         }
-        root.addView(scroll, new FrameLayout.LayoutParams(
+        root.addView(content, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
         AppTile target = null;
@@ -1123,10 +1108,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (target.app.pkg.equals(movingPkg)) target.setMoving(true);
             showcaseFocused(target);
         }
-        if (!entered) {
-            entered = true;
-            for (int i = 0; i < tiles.size(); i++) tiles.get(i).enter(i);
-        }
+        entered = true;
         loadArt(tiles, true);
         if (resumed) startAmbient();
     }
@@ -1189,7 +1171,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         focusHooked = true;
         getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> {
             final ScrollView sc = scroll;
-            if (now != null && sc != null && favShelf != null && sc.getScrollY() > 0
+            if (!(sc instanceof ShowcaseScroll) && now != null && sc != null && favShelf != null && sc.getScrollY() > 0
                     && isInside(now, favShelf) && (was == null || !isInside(was, favShelf))) {
                 sc.post(() -> sc.smoothScrollTo(0, 0));
             }
@@ -1363,11 +1345,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             return true;
         }
-        // a key while loading: skip the loading screen, the press only does that
-        if (splash != null && !splash.leaving()) {
-            if (e.getAction() == KeyEvent.ACTION_DOWN) hideSplash.run();
-            return true;
-        }
         if (movingPkg != null && handleMoveKey(e)) return true;
         int code = e.getKeyCode();
         if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
@@ -1428,8 +1405,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             if (best != null && best.requestFocus()) {
                 // the whole row in view with room for the lift and the dot below
-                best.requestRectangleOnScreen(new android.graphics.Rect(0, 0, best.getWidth(),
-                        best.getHeight() + Ui.dp(this, 36)));
+                if (!(scroll instanceof ShowcaseScroll)) {
+                    best.requestRectangleOnScreen(new android.graphics.Rect(0, 0, best.getWidth(),
+                            best.getHeight() + Ui.dp(this, 36)));
+                }
                 Ui.navSound(before, best, View.FOCUS_DOWN);
                 return true;
             }
@@ -1605,9 +1584,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void reloadApps() {
         io.execute(() -> {
             final List<AppEntry> list = AppEntry.loadAll(this);
-            main.post(() -> boot(0.42f));        // fork: app list read
             final List<Inputs.Item> ins = Inputs.load(this);
-            main.post(() -> boot(0.56f));        // fork: HDMI inputs read
             final Set<String> homes = new java.util.HashSet<>();
             try {
                 for (android.content.pm.ResolveInfo ri : pm.queryIntentActivities(
@@ -1615,17 +1592,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     homes.add(ri.activityInfo.packageName);
                 }
             } catch (Throwable ignored) {}
-            main.post(() -> boot(0.66f));        // fork: home apps resolved
             main.post(() -> {
                 apps = list;
                 inputs = ins;
                 homeApps.clear();
                 homeApps.addAll(homes);
                 build();
-                boot(0.78f);                     // fork: home screen built
-                appsLoaded = true;
-                boot(0.86f);                     // fork: app data published to the UI
-                maybeHideSplash();
+                if (!appsLoaded) {
+                    appsLoaded = true;
+                    if (prefs.anim() == Prefs.ANIM_OFF) frame.setAlpha(1f);
+                    else frame.animate().alpha(1f).setDuration(240).start();
+                }
                 if (chooseInputPending) {
                     chooseInputPending = false;
                     if (!inputs.isEmpty()) chooseInput();
@@ -1747,17 +1724,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         String key = photoList.isEmpty() ? "w" + prefs.wallpaperRev() : "p" + prefs.photoRev();
         if (!key.equals(wallKey)) {
             wallKey = key;
-            wallPending = true;
-            boot(0.82f);                         // fork: decoding the wallpaper
             io.execute(() -> {
                 final android.graphics.Bitmap b = photoList.isEmpty() ? Wallpaper.load(this)
                         : Photos.load(this, photoList.get(homePhotoIdx % photoList.size()));
                 main.post(() -> {
                     wallBitmap = b;
-                    wallPending = false;
                     build();
-                    boot(0.92f);                 // fork: wallpaper decoded
-                    maybeHideSplash();
                 });
             });
         }
@@ -1842,11 +1814,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroTitle = null;
         heroViews[0] = heroViews[1] = null;
         main.removeCallbacks(heroUpdate);
-        if (!kids && prefs.style() == Prefs.STYLE_CLOCK && !showGrid) {
-            buildClockHome(skin, screenW, padH, padV, anim, ringColor, focusPkg);
-            return;
-        }
-        if (!kids && prefs.style() == Prefs.STYLE_SHOWCASE) {
+        if (!kids) {
             buildShowcaseHome(skin, screenW, padH, padV, anim, ringColor, focusPkg);
             return;
         }
@@ -2089,11 +2057,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         if (!kids && inputsPos == Prefs.INPUTS_BOTTOM) addInputs(page);
 
-        if (apps.isEmpty()) {
-            TextView empty = Ui.text(this, 18, 0x99FFFFFF, "sans-serif");
-            empty.setText(T.t("Загружаем приложения…"));
-            page.addView(empty);
-        }
 
         root.addView(scroll, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
@@ -2440,11 +2403,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** 1.61: every glass on the screen has the same corners (Sergey: «скругление разное»). */
-    private float glassR() { return Ui.dp(this, 16); }
+    private float glassR() { return Ui.dp(this, prefs.kids() ? 16 : 22); }
 
     /** The glass under a block: «Матовое» (1.54) over a photo shows that photo blurred; its piece
      *  of the photo follows the page as it scrolls. */
     private android.graphics.drawable.Drawable glass(View host, float r) {
+        if (!prefs.kids()) return showcaseGlass(prefs.skin(), r, false);
         android.graphics.drawable.Drawable plain = Ui.shelf(r, prefs.shelf());
         if (prefs.shelf() != Prefs.SHELF_FROST || prefs.homePhotos()) return plain;
         if (liveWall != null) {
@@ -2468,13 +2432,23 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return f;
     }
 
-    /** A dark, theme-edged capsule that still samples the wallpaper through Frost. */
+    private android.graphics.drawable.Drawable showcaseGlass(Skin skin, float radius, boolean focused) {
+        return Ui.showcaseGlass(radius, skin.accent, prefs.lightGlass(), prefs.glassTransparency(),
+                Math.max(1, Ui.dp(this, 1)), focused);
+    }
+
+    /** A focusable control for the status bar and TV inputs. */
     private Pill actionPill(CharSequence text, Skin skin, boolean compact) {
         Pill pill = new Pill(this, text, skin.accent, prefs.anim(), compact);
         final float radius = Ui.dp(this, compact ? 22 : 28);
         final int stroke = Math.max(1, Ui.dp(this, 1));
-        pill.rest(() -> Ui.themedGlass(glass(pill, radius), skin.accent, radius, stroke));
-        pill.focused(() -> Ui.themedFocus(glass(pill, radius), skin.accent, radius, stroke));
+        if (prefs.kids()) {
+            pill.rest(() -> Ui.themedGlass(glass(pill, radius), skin.accent, radius, stroke));
+            pill.focused(() -> Ui.themedFocus(glass(pill, radius), skin.accent, radius, stroke));
+        } else {
+            pill.rest(() -> showcaseGlass(skin, radius, false));
+            pill.focused(() -> showcaseGlass(skin, radius, true));
+        }
         return pill;
     }
 
@@ -3183,9 +3157,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void addInputs(LinearLayout page) {
+        addInputs(page, Ui.dp(this, 26));
+    }
+
+    private void addInputs(LinearLayout page, int headingMargin) {
         if (inputs.isEmpty()) return;
         {
-            page.addView(sectionTitle(T.t("Источники"), Ui.dp(this, 26)));
+            page.addView(sectionTitle(T.t("Источники"), headingMargin));
             HorizontalScrollView ins = new HorizontalScrollView(this);
             ins.setHorizontalScrollBarEnabled(false);
             ins.setClipChildren(false);

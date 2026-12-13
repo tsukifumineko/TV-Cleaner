@@ -11,7 +11,7 @@ final class Skin {
     }
 
     static final Skin[] ALL = {
-        new Skin("midnight", T.t("Полночь"),  0xFF070B14, 0xFF101A2E, 0xFF00CFA8, 0xFF1A2335),
+        new Skin("midnight", T.t("Полночь"),  0xFF101010, 0xFF202020, 0xFFF2F2F2, 0xFF292929),
         new Skin("aurora",   T.t("Аврора"),   0xFF0A0C1A, 0xFF221A47, 0xFFA78BFA, 0xFF2A2547),
         new Skin("sunset",   T.t("Закат"),    0xFF120A10, 0xFF3D1A10, 0xFFFB923C, 0xFF3A1F1A),
         new Skin("ocean",    T.t("Океан"),    0xFF061019, 0xFF0A3346, 0xFF22D3EE, 0xFF123447),

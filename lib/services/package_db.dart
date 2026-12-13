@@ -16,7 +16,7 @@ class PackageDb {
   PackageDb._();
 
   static const remoteUrl =
-      'https://raw.githubusercontent.com/Meteoric-Potential-Unipessoal-Lda/tvcleanzer/main/assets/packages.json';
+      'https://raw.githubusercontent.com/tsukifumineko/tvcleanzer/main/assets/packages.json';
   static const _fileName = 'packages_remote.json';
 
   /// Version and size of the database in use (for the help sheet).

@@ -1,0 +1,26 @@
+name: Remove merged branches
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prune:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Delete branches fully included in main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+          while read -r branch sha; do
+            case "$branch" in main|HEAD) continue ;; esac
+            git push --force-with-lease="refs/heads/$branch:$sha" origin ":refs/heads/$branch"
+          done < <(git for-each-ref --merged=refs/remotes/origin/main --format='%(refname:strip=3) %(objectname)' refs/remotes/origin/)

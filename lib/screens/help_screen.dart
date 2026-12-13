@@ -14,7 +14,6 @@ import '../state/current_tv.dart';
 import '../theme/app_theme.dart';
 
 import '../l10n/l10n.dart';
-import '../widgets/support_card.dart';
 import 'faq_screen.dart';
 import '../data/tv_guides.dart';
 import '../widgets/sheet_scroll.dart';
@@ -87,12 +86,6 @@ class _HelpScreenState extends State<HelpScreen> {
                     AppColors.accent,
                   ),
                 ],
-                const Gap(10),
-                TextButton.icon(
-                  icon: const Icon(Icons.public_rounded, size: 18),
-                  label: Text(tr('Инструкции на сайте {0}', [Support.siteShort])),
-                  onPressed: () => SupportCard.openLink(context, Support.siteUrl(g.web ?? '#guides')),
-                ),
               ],
             ),
           ),
@@ -178,16 +171,7 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
             subtitle: Text(tr('Как вернуть главный экран и настройки')),
             onTap: () {
               Navigator.pop(ctx);
-              SupportCard.openLink(context, Support.siteUrl('#g-rescue'));
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.public_rounded, color: AppColors.accent),
-            title: Text(tr('Сайт {0}', [Support.siteShort])),
-            subtitle: Text(tr('Инструкции, новости и все версии приложения')),
-            onTap: () {
-              Navigator.pop(ctx);
-              SupportCard.openLink(context, Support.siteUrl());
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const FaqScreen()));
             },
           ),
           // 1.3.190: Sergey «не нашёл кнопки проверки и обновления версии» (Telegram build, Android)
@@ -226,14 +210,13 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
               if (ctx.mounted) Navigator.pop(ctx);
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text(tr('Скопировано. Вставьте в чат TVCleanzer в Telegram и допишите, что случилось.')),
+                  content: Text(tr('Отчёт скопирован.')),
                   duration: const Duration(seconds: 5),
                 ));
               }
             },
           ),
           const Gap(4),
-          const SupportCard(compact: true),
           const Gap(6),
           Text(
               tr('TVCleanzer {0} · база {1}версия {2} · на основе CleanYourTV (MIT)', [appVersion, PackageDb.count > 0 ? tr('{0} приложений, ', [PackageDb.count]) : '', PackageDb.version]),

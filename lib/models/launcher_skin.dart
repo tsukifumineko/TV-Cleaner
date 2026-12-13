@@ -21,8 +21,8 @@ class LauncherSkin {
 
   static final all = <LauncherSkin>[
     LauncherSkin(id: 'midnight', name: tr('Полночь'),
-        bgTop: const Color(0xFF070B14), bgBottom: const Color(0xFF101A2E),
-        accent: const Color(0xFF00CFA8), tile: const Color(0xFF1A2335)),
+        bgTop: const Color(0xFF101010), bgBottom: const Color(0xFF202020),
+        accent: const Color(0xFFF2F2F2), tile: const Color(0xFF292929)),
     LauncherSkin(id: 'aurora', name: tr('Аврора'),
         bgTop: const Color(0xFF0A0C1A), bgBottom: const Color(0xFF221A47),
         accent: const Color(0xFFA78BFA), tile: const Color(0xFF2A2547)),

@@ -4,8 +4,8 @@ TVCleanzer объединяет приложение для Windows и дома�
 
 | Компонент | Версия | Файл |
 | --- | --- | --- |
-| Приложение для Windows x64 | `1.3.224` (сборка `246`) | `TVCleanzer-1.3.224-windows-x64.zip` |
-| Лаунчер для Android TV | `2.01-win` (`versionCode 201`) | `TVCleanzer-Launcher.apk` |
+| Приложение для Windows x64 | `1.3.225` (сборка `247`) | `TVCleanzer-1.3.225-windows-x64.zip` |
+| Лаунчер для Android TV | `2.02-win` (`versionCode 202`) | `TVCleanzer-Launcher.apk` |
 
 ## Что можно делать с компьютера
 
@@ -17,7 +17,7 @@ TVCleanzer объединяет приложение для Windows и дома�
 
 ## Скачать и установить
 
-Файлы для скачивания находятся в [релизе v1.3.224](https://github.com/tsukifumineko/tvcleanzer/releases/tag/v1.3.224). Сборки из ветки `main` доступны в [GitHub Actions](https://github.com/tsukifumineko/tvcleanzer/actions/workflows/windows.yml). Откройте успешный запуск и скачайте артефакт **TVCleanzer-Windows-x64**. Для скачивания артефакта войдите в GitHub.
+Файлы для скачивания находятся в [релизе v1.3.225](https://github.com/tsukifumineko/tvcleanzer/releases/tag/v1.3.225). Сборки из ветки `main` доступны в [GitHub Actions](https://github.com/tsukifumineko/tvcleanzer/actions/workflows/windows.yml). Откройте успешный запуск и скачайте артефакт **TVCleanzer-Windows-x64**. Для скачивания артефакта войдите в GitHub.
 
 - **Windows x64.** Распакуйте весь архив и запустите `TVCleanzer.exe` из папки `TVCleanzer`. Оставьте DLL и папку `data` рядом с EXE.
 - **Android TV.** Установите `TVCleanzer-Launcher.apk` на ТВ с Android 5.0 (API 21) или новее. Нажмите «Домой» и, если система предложит выбор, назначьте **TVCleanzer Launcher** домашним экраном.
@@ -27,7 +27,7 @@ Android проверяет подпись при обновлении пакет
 
 ## Оформление лаунчера
 
-В режиме «Внизу» доступные ТВ- и HDMI-входы закреплены у нижней границы экрана. Сетка установленных приложений начинается с заголовка «Приложения».
+В режиме «Внизу» доступные ТВ- и HDMI-входы закреплены у нижней границы экрана. Между кнопками источников видны обои. Заголовок «Приложения» оформлен тем же крупным полужирным шрифтом, что и название выбранного приложения над плитками.
 
 «Витрина» объединяет избранное, приложения и HDMI на одном домашнем экране. Фон меняется при выборе приложения. Светлое и тёмное стекло оформляет отдельные плитки и элементы управления. Избранные приложения показаны прямо на фоне, с подписью под каждой карточкой. Прозрачность регулируется от 0% до 80% с шагом 20%. На ТВ настройка находится в разделе **Внешний вид**, в Windows — **Лаунчер → Фон и анимация**.
 
@@ -35,7 +35,7 @@ Android проверяет подпись при обновлении пакет
 
 ## Сборка из исходников
 
-Исходники этой версии находятся в [ветке `release/v1.3.224`](https://github.com/tsukifumineko/tvcleanzer/tree/release/v1.3.224). Выполняйте команды из корня этой ветки.
+Исходники версии зафиксированы [тегом `v1.3.225`](https://github.com/tsukifumineko/tvcleanzer/tree/v1.3.225). Разработка ведётся в `main`. Выполняйте команды из корня репозитория.
 
 Для Windows-сборки нужны Flutter stable, Visual Studio 2022 с компонентом «Разработка классических приложений на C++», JDK 17+ и Android SDK. Параметр `-Bootstrap` устанавливает компоненты Android SDK, если их ещё нет.
 
@@ -49,4 +49,4 @@ powershell -ExecutionPolicy Bypass -File .\build-windows.ps1 -Bootstrap
 powershell -ExecutionPolicy Bypass -File .\tools\build_launcher.ps1 -Bootstrap
 ```
 
-[Windows build (fork)](https://github.com/tsukifumineko/tvcleanzer/actions/workflows/windows.yml) собирает оба файла при пуше в `main` или при ручном запуске. Пуш ветки `release/v<версия>` или одноимённого тега `v<версия>` также публикует ZIP и APK в GitHub Releases.
+[Windows build (fork)](https://github.com/tsukifumineko/tvcleanzer/actions/workflows/windows.yml) собирает оба файла при пуше в `main` или при ручном запуске. Для публикации запустите workflow из `main` с флагом `publish` или отправьте тег `v<версия>` на релизном коммите.

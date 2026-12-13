@@ -13,7 +13,7 @@ class AppUpdate {
   AppUpdate._();
 
   static const _api =
-      'https://api.github.com/repos/Meteoric-Potential-Unipessoal-Lda/tvcleanzer/releases/latest';
+      'https://api.github.com/repos/tsukifumineko/tvcleanzer/releases/latest';
 
   static bool get supported => !Support.storeBuild && Platform.isAndroid;
 

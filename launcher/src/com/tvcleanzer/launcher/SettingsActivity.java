@@ -218,7 +218,7 @@ public class SettingsActivity extends Activity {
     private String sectionSummary(String id) {
         switch (id) {
             case "look":
-                return prefs.skin().name + " · " + pick(new String[]{T.t("Плитки"), T.t("Часы и док"), T.t("Витрина")}, prefs.style());
+                return T.t("Витрина");
             case "home":
                 return T.t("Размер плиток") + ": " + pick(new String[]{T.t("Мелкие"), T.t("Обычные"), T.t("Крупные")}, prefs.tileSize())
                         + " · " + T.t("Источники (ТВ, HDMI)") + ": " + pick(new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")}, prefs.inputsPos());
@@ -261,17 +261,6 @@ public class SettingsActivity extends Activity {
     }
 
     private void rowsLook(Skin skin) {
-        final String[] skinNames = new String[Skin.ALL.length];
-        int skinIdx = 0;
-        for (int i = 0; i < Skin.ALL.length; i++) {
-            skinNames[i] = Skin.ALL[i].name;
-            if (Skin.ALL[i].id.equals(skin.id)) skinIdx = i;
-        }
-        addChoice(skin, T.t("Тема"), skinNames, skinIdx, i -> prefs.setSkin(Skin.ALL[i]));
-        addChoice(skin, T.t("Вид главного экрана"), new String[]{T.t("Плитки"), T.t("Часы и док"), T.t("Витрина")},
-                prefs.style(), prefs::setStyle);
-        addChoice(skin, T.t("Автосмена темы"), new String[]{T.t("Нет"), T.t("Каждый час"), T.t("Каждый день")},
-                prefs.skinAuto(), prefs::setSkinAuto);
         addChoice(skin, T.t("Анимации"), new String[]{T.t("Полные"), T.t("Мягкие"), T.t("Выключены")},
                 prefs.anim(), prefs::setAnim);
         addToggle(skin, T.t("Живой фон"), prefs.ambient(), T.t("Включён"), T.t("Выключен"), prefs::setAmbient);
@@ -288,30 +277,10 @@ public class SettingsActivity extends Activity {
                     if (v < 2) prefs.setRingAccent(v == 1);
                 });
         // Fork: boot indicator appearance. It shows real progress, without text or percentages.
-        addHeader(skin, T.t("Экран загрузки"));
-        addToggle(skin, T.t("Заставка при запуске"), prefs.splash(),
-                T.t("Кольцо заполняется по мере загрузки"), T.t("Выключена"), prefs::setSplash);
-        addChoice(skin, T.t("Фон загрузки"),
-                new String[]{T.t("Чёрный"), T.t("Фон темы"), T.t("Акцент темы")},
-                prefs.bootBg(), prefs::setBootBg);
-        addChoice(skin, T.t("Цвет индикатора"),
-                new String[]{T.t("Цвет темы"), T.t("Белый"), T.t("Синий")},
-                prefs.bootColor(), prefs::setBootColor);
-        addChoice(skin, T.t("Вид индикатора"),
-                new String[]{T.t("Кольцо"), T.t("Пунктирное кольцо"), T.t("Полоса")},
-                prefs.bootStyle(), prefs::setBootStyle);
-        addChoice(skin, T.t("Размер индикатора"),
-                new String[]{T.t("Компактный"), T.t("Обычный"), T.t("Крупный")},
-                prefs.bootSize(), prefs::setBootSize);
-        addChoice(skin, T.t("Анимации"),
-                new String[]{T.t("Обычные"), T.t("Короткие"), T.t("Выключены")},
-                prefs.bootMotion(), prefs::setBootMotion);
-
-        addChoice(skin, T.t("Стекло"), new String[]{T.t("Светлое"), T.t("Прозрачное"), T.t("Тёмное"), T.t("Матовое")},
-                prefs.shelf(), prefs::setShelf);
-        if (prefs.shelf() == Prefs.SHELF_FROST && prefs.style() == Prefs.STYLE_TILES) {
-            addToggle(skin, T.t("Стекло под приложениями"), prefs.appsGlass(), T.t("Включено"), T.t("Выключено"), prefs::setAppsGlass);
-        }
+        addChoice(skin, "Liquid Glass", new String[]{T.t("Светлое"), T.t("Тёмное")},
+                prefs.lightGlass() ? 0 : 1, i -> prefs.setShelf(i == 0 ? Prefs.SHELF_GLASS : Prefs.SHELF_DARK));
+        addChoice(skin, T.t("Прозрачность"), new String[]{"0%", "20%", "40%", "60%", "80%"},
+                prefs.glassTransparency(), prefs::setGlassTransparency);
     }
 
     private void rowsHome(Skin skin) {
@@ -331,37 +300,14 @@ public class SettingsActivity extends Activity {
                     prefs.setNoLabels(v == 2);
                     if (v != 2) prefs.setLabelsAlways(v == 0);
                 });
-        if (prefs.style() == Prefs.STYLE_SHOWCASE) {
-            addToggle(skin, T.t("Название приложения над плитками"), prefs.heroTitle(), T.t("Показывать"), T.t("Скрыто"),
-                    prefs::setHeroTitle);
-        }
-        final int[] favSteps = {0, 4, 5, 6};
-        addChoice(skin, T.t("Избранное"),
-                new String[]{T.t("Один ряд"), T.f("Сетка по {0}", 4), T.f("Сетка по {0}", 5), T.f("Сетка по {0}", 6)},
-                indexOf(favSteps, prefs.favCols()), i -> prefs.setFavCols(favSteps[i]));
-        if (prefs.style() == Prefs.STYLE_TILES) {
-            int place = !prefs.appsBelow() ? 0 : prefs.favBottom() ? 2 : 1;
-            addChoice(skin, T.t("Приложения на главном"), new String[]{T.t("Сразу под избранным"),
-                    T.t("На втором экране (кнопка ▼)"), T.t("На втором экране, избранное внизу")}, place, i -> {
-                prefs.setAppsBelow(i > 0);
-                prefs.setFavBottom(i == 2);
-            });
-            if (prefs.favCols() == 0) {
-                // 1.86: two choices. «Слева» has been drawn in the middle since 1.62 and the row
-                // offered a choice that changed nothing (owners: «два других ничего не меняют»)
-                addChoice(skin, T.t("Рамка избранного"), new String[]{T.t("Во всю ширину"), T.t("По центру")},
-                        prefs.favAlign() == Prefs.FAV_FULL ? 0 : 1,
-                        v -> prefs.setFavAlign(v == 0 ? Prefs.FAV_FULL : Prefs.FAV_CENTER));
-            }
-        } else if (prefs.style() == Prefs.STYLE_SHOWCASE) {
-            // 1.81: «избранное внизу» in the showcase too (Алексей Бойко, Haier: it stayed up there)
-            int place = !prefs.appsBelow() ? 0 : prefs.favBottom() ? 2 : 1;
-            addChoice(skin, T.t("Приложения на главном"), new String[]{T.t("Сразу под избранным"),
-                    T.t("На втором экране (кнопка ▼)"), T.t("На втором экране, избранное внизу")}, place, i -> {
-                prefs.setAppsBelow(i > 0);
-                prefs.setFavBottom(i == 2);
-            });
-        }
+        addToggle(skin, T.t("Название приложения над плитками"), prefs.heroTitle(), T.t("Показывать"), T.t("Скрыто"),
+                prefs::setHeroTitle);
+        int place = !prefs.appsBelow() ? 0 : prefs.favBottom() ? 2 : 1;
+        addChoice(skin, T.t("Приложения на главном"), new String[]{T.t("Сразу под избранным"),
+                T.t("На втором экране (кнопка ▼)"), T.t("На втором экране, избранное внизу")}, place, i -> {
+            prefs.setAppsBelow(i > 0);
+            prefs.setFavBottom(i == 2);
+        });
         addChoice(skin, T.t("Источники (ТВ, HDMI)"), new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")},
                 prefs.inputsPos(), prefs::setInputsPos);
         addRow(skin, T.t("Скрытые приложения"), hidden == 0 ? T.t("Нет") : T.f("Скрыто: {0}", hidden), this::pickHidden);
@@ -644,7 +590,7 @@ public class SettingsActivity extends Activity {
         addRow(skin, T.t("Главный экран"), isDefaultHome() ? T.t("Этот лаунчер") : T.t("Выбрать этот лаунчер"),
                 () -> openSettings(Settings.ACTION_HOME_SETTINGS));
         addRow(skin, T.t("Настройки телевизора"), T.t("Открыть"), () -> openSettings(Settings.ACTION_SETTINGS));
-        addRow(skin, T.t("О лаунчере"), "TVCleanzer Launcher " + version() + " · " + AUTHOR_LINK, this::showAuthor);
+        addHeader(skin, "TVCleanzer Launcher " + version());
     }
 
     private static String offLabel(int m) {
@@ -670,69 +616,6 @@ public class SettingsActivity extends Activity {
         } catch (Throwable t) {
             return false;
         }
-    }
-
-    // ── Author: quietly, at the bottom of Settings ───────────────────────────
-
-    static final String AUTHOR = T.t("Андрей Жердев");
-    static final String AUTHOR_LINK = "t.me/zherdyevofficial";
-
-    /** A small QR (opens the author's Telegram on a phone) and one muted line. */
-    private View authorBlock() {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.HORIZONTAL);
-        box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setAlpha(0.55f);
-        android.widget.ImageView qr = qrView(Ui.dp(this, 64));
-        if (qr != null) box.addView(qr);
-        TextView t = Ui.text(this, 13, 0xCCFFFFFF, "sans-serif");
-        t.setSingleLine(false);
-        t.setText(T.f("Автор — {0}", AUTHOR) + "\n" + AUTHOR_LINK);
-        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tl.leftMargin = Ui.dp(this, 12);
-        box.addView(t, tl);
-        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bl.topMargin = Ui.dp(this, 40);
-        box.setLayoutParams(bl);
-        return box;
-    }
-
-    private android.widget.ImageView qrView(int size) {
-        int id = getResources().getIdentifier("author_qr", "drawable", getPackageName());
-        if (id == 0) return null;
-        android.widget.ImageView qr = new android.widget.ImageView(this);
-        qr.setImageResource(id);
-        qr.setBackground(Ui.round(0xFFFFFFFF, Ui.dp(this, 6)));
-        int p = Ui.dp(this, 3);
-        qr.setPadding(p, p, p, p);
-        qr.setLayoutParams(new LinearLayout.LayoutParams(size, size));
-        return qr;
-    }
-
-    /** "О лаунчере": a bigger QR, easy to scan from the sofa. */
-    private void showAuthor() {
-        LinearLayout v = new LinearLayout(this);
-        v.setOrientation(LinearLayout.VERTICAL);
-        v.setGravity(Gravity.CENTER_HORIZONTAL);
-        int p = Ui.dp(this, 24);
-        v.setPadding(p, p, p, p);
-        android.widget.ImageView qr = qrView(Ui.dp(this, 180));
-        if (qr != null) v.addView(qr);
-        TextView t = Ui.text(this, 16, 0xFFFFFFFF, "sans-serif");
-        t.setSingleLine(false);
-        t.setGravity(Gravity.CENTER_HORIZONTAL);
-        t.setText("TVCleanzer Launcher " + version() + "\n" + T.f("Автор — {0}", AUTHOR) + " · " + AUTHOR_LINK
-                + "\n" + T.t("Наведите камеру телефона на код: откроется Telegram-канал."));
-        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tl.topMargin = Ui.dp(this, 14);
-        v.addView(t, tl);
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setView(v)
-                .setPositiveButton(T.t("Закрыть"), null)
-                .show();
     }
 
     // ── Kids mode ─────────────────────────────────────────────────────────
