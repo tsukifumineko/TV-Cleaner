@@ -1008,7 +1008,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // One row of large tiles: the favourites
         favGridCols = 0;
         if (!showGrid && !favorites.isEmpty()) {
-            TextView favoritesHeading = sectionTitle(T.t("Избранное"), Ui.dp(this, 8));
+            TextView favoritesHeading = showcaseSectionTitle(T.t("Избранное"), Ui.dp(this, 8));
             favoritesHeading.setPaddingRelative(showcaseTextInset(), 0, 0, 0);
             if (android.os.Build.VERSION.SDK_INT >= 28) favoritesHeading.setAccessibilityHeading(true);
             front.addView(favoritesHeading);
@@ -1066,7 +1066,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     if (appsPage.getMinimumHeight() != height) appsPage.setMinimumHeight(height);
                 });
             }
-            TextView appsTitle = sectionTitle(T.t("Приложения"), Ui.dp(this, 24));
+            TextView appsTitle = showcaseSectionTitle(T.t("Приложения"), Ui.dp(this, 24));
             if (android.os.Build.VERSION.SDK_INT >= 28) appsTitle.setAccessibilityHeading(true);
             LinearLayout.LayoutParams titleLayout = new LinearLayout.LayoutParams(-1, -2);
             titleLayout.topMargin = Ui.dp(this, 24);
@@ -3371,6 +3371,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 }
             }
         });
+    }
+
+    private TextView showcaseSectionTitle(String text, int topMargin) {
+        TextView heading = sectionTitle(text, topMargin);
+        heading.setTextSize(20);
+        heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        heading.setTextColor(0xEBFFFFFF);
+        return heading;
     }
 
     private TextView sectionTitle(String s, int topMargin) {

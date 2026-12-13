@@ -1185,7 +1185,7 @@ class _SkinPreview extends StatelessWidget {
             ]),
             if (look.inputs == 0) ...[const Gap(9), sources],
             const Spacer(),
-            Text(tr('Избранное'), style: const TextStyle(fontSize: 10, color: Colors.white60)),
+            Text(tr('Избранное'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xEBFFFFFF))),
             const Gap(5),
             SizedBox(
               height: 36,
