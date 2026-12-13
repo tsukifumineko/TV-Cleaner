@@ -113,7 +113,12 @@ final class Prefs {
     /** Slowly drifting accent glow behind the home screen (skins without a photo). */
     boolean ambient()        { return sp.getBoolean(AMBIENT, true); }
     void setAmbient(boolean v) { sp.edit().putBoolean(AMBIENT, v).apply(); }
-    int inputsPos()          { return clamp(sp.getInt(INPUTS_POS, INPUTS_TOP), 0, 2); }
+    int inputsPos()          {
+        // In the Showcase, the Sources strip belongs below the Favorites shelf by default.
+        // An explicit saved choice remains authoritative.
+        int defaultPos = style() == STYLE_SHOWCASE ? INPUTS_BOTTOM : INPUTS_TOP;
+        return clamp(sp.getInt(INPUTS_POS, defaultPos), 0, 2);
+    }
     void setInputsPos(int v) { sp.edit().putInt(INPUTS_POS, clamp(v, 0, 2)).apply(); }
     /** Favourites: 0 = one scrolling row, 4/5/6 = a grid with that many per row (several rows). */
     int favCols()            { int v = sp.getInt(FAV_COLS, 0); return v == 4 || v == 5 || v == 6 ? v : 0; }
@@ -244,8 +249,8 @@ final class Prefs {
     void setBootSize(int v) { sp.edit().putInt(BOOT_SIZE, clamp(v, 0, 2)).apply(); }
     int bootMotion()      { return clamp(sp.getInt(BOOT_MOTION, BOOT_MOTION_FULL), 0, 2); }
     void setBootMotion(int v) { sp.edit().putInt(BOOT_MOTION, clamp(v, 0, 2)).apply(); }
-    /** Tiles style: the app grid starts on the second screen (only favourites on the first). */
-    boolean appsBelow()      { return sp.getBoolean(APPS_BELOW, false); }
+    /** Showcase defaults to the Favorites screen first and the remaining apps below. */
+    boolean appsBelow()      { return sp.getBoolean(APPS_BELOW, style() == STYLE_SHOWCASE); }
     /** «Витрина»: the focused app's name in large letters above the tiles (0.33+). */
     boolean heroTitle()      { return sp.getBoolean(HERO_TITLE, true); }
     /** Top bar (0.61+): the greeting line, the clock size (0 large, 1 medium, 2 small), date and
@@ -337,8 +342,8 @@ final class Prefs {
         return from <= to ? now >= from && now < to : now >= from || now < to;
     }
     void setAppsBelow(boolean v) { sp.edit().putBoolean(APPS_BELOW, v).apply(); }
-    /** With appsBelow: favourites sit at the bottom of the first screen, over the photo. */
-    boolean favBottom()      { return sp.getBoolean(FAV_BOTTOM, false); }
+    /** With appsBelow: the Showcase docks Favorites above Sources by default. */
+    boolean favBottom()      { return sp.getBoolean(FAV_BOTTOM, style() == STYLE_SHOWCASE); }
     void setFavBottom(boolean v) { sp.edit().putBoolean(FAV_BOTTOM, v).apply(); }
     /** Every glass on the home screen (0.72: favourites, the dock, under the clock, the corner
      *  icons; before only the favourites): 0 light glass (default), 1 transparent, 2 dark. */
