@@ -967,9 +967,9 @@ class AdbPackageManager {
     Future<String> dump() => adb.shell('uiautomator dump /data/local/tmp/tvc_ui.xml >/dev/null 2>&1; '
         'cat /data/local/tmp/tvc_ui.xml 2>/dev/null; rm -f /data/local/tmp/tvc_ui.xml');
     try {
-      final item = uiPoint(await dump(), (t, _) => t == 'TVCleanzer');
+      final item = uiPoint(await dump(), (t, _) => t == 'TV Cleaner');
       if (item == null) {
-        AppLog.error('home chooser', 'no TVCleanzer in the list');
+        AppLog.error('home chooser', 'no TV Cleaner in the list');
         return false;
       }
       await adb.shell('input tap ${item.$1} ${item.$2}');
@@ -2406,7 +2406,7 @@ class AdbPackageManager {
     'com.spotify.tv.android': 'Spotify', 'com.android.tv.settings': 'Настройки',
     'com.android.vending': 'Google Play', 'com.yandex.tv.home': 'Яндекс ТВ',
     'ru.sberdevices.starlauncher': 'Салют ТВ', 'ru.sberdevices.starmarket': 'Каталог приложений Сбера',
-    'com.spocky.projengmenu': 'Projectivy Launcher', 'com.tvcleanzer.launcher': 'TVCleanzer Launcher',
+    'com.spocky.projengmenu': 'Projectivy Launcher', 'com.tvcleanzer.launcher': 'TV Cleaner Launcher',
     'ru.vk.store.tv': 'RuStore', 'com.vk.tv': 'VK Видео', 'ru.rutube.app': 'Rutube',
     'ru.kinopoisk.tv': 'Кинопоиск', 'ru.more.play': 'Okko', 'ru.ivi.client': 'Иви',
     'ru.mts.mtstv': 'KION', 'com.lazycatsoftware.lmp': 'LazyMedia', 'com.lazycatsoftware.lazymediadeluxe': 'LazyMedia Deluxe',
@@ -3039,7 +3039,7 @@ class AdbPackageManager {
     if (p.contains('pinyin') || p.contains('iflytek')) return tr('Китайская клавиатура');
     if (p.contains('yandex')) return tr('Яндекс Клавиатура');
     if (p.contains('swiftkey')) return 'SwiftKey';
-    if (p.contains('tvcleanzer')) return 'TVCleanzer';
+    if (p.contains('tvcleanzer')) return 'TV Cleaner';
     return p;
   }
 

@@ -1,6 +1,6 @@
 name: tvcleanzer
-description: TVCleanzer — Windows-only fork with visible launcher themes and polished Android TV glass controls
-version: 1.3.232+254
+description: TV Cleaner — personal beta project with a Windows companion app and Android TV launcher
+version: 0.1.0-beta.1+1
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -63,4 +63,4 @@ flutter:
   assets:
     - assets/packages.json        # bundled package database (from packages.tsv)
     - assets/icon/
-    - assets/launcher/            # TVCleanzer Launcher APK (launcher/build.sh)
+    - assets/launcher/            # TV Cleaner Launcher APK (launcher/build.sh)
