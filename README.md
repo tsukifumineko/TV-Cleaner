@@ -1,40 +1,44 @@
 # TV Cleaner
 
-**TV Cleaner** — личный проект: я делаю домашний экран для Android TV таким, каким хочу видеть его сам. В центре проекта — внешний вид, удобство управления с пульта и настройка телевизора под свой вкус.
+[English](README.md) · [Русский](README-ru.md)
 
-## Что в проекте
+## About
 
-- **TV Cleaner для Windows** — приложение-компаньон для подключения к Android TV по ADB. Оно помогает найти и сопрячь телевизор, управлять приложениями, запускать инструменты обслуживания и настраивать лаунчер.
-- **TV Cleaner Launcher для Android TV** — альтернативный домашний экран с приложениями, избранным, источниками HDMI/ТВ, темами и настройками внешнего вида. Дополнительные возможности, включая заставку, часы и фоторамку, зависят от ТВ и его прошивки.
-- **Настройка с телефона Android** — запланирована для будущей версии. Пока настраивать лаунчер можно через Windows-приложение после подключения к ТВ.
+TV Cleaner is a personal Android TV launcher project focused on a customizable home screen and a Windows companion app for ADB setup. It is currently in beta testing. Configuring the launcher from an Android phone is planned for a future release.
 
-Проект пока проходит бета-тестирование. Я проверяю совместимость с разными телевизорами и исправляю ошибки, в том числе в интерфейсе и управлении с пульта. Возможны баги и изменения настроек между версиями. Сообщения об ошибках можно отправлять через [GitHub Issues](https://github.com/tsukifumineko/TV-Cleaner/issues), указав модель телевизора, версию Android и шаги воспроизведения.
+## What is included
 
-## Скачать и установить
+- **TV Cleaner for Windows** — a companion app for discovering and pairing with Android TV over ADB, managing apps, running maintenance tools, and configuring the launcher.
+- **TV Cleaner Launcher for Android TV** — an alternative home screen with app and favorites rows, HDMI/TV sources, themes, and appearance settings. Features such as the screensaver, clock, and photo frame depend on the TV model and firmware.
+- **Source code and build tools** — the Windows app is built with Flutter; the Android TV launcher is built from Java sources in `launcher/`.
 
-Актуальные файлы публикуются на странице [GitHub Releases](https://github.com/tsukifumineko/TV-Cleaner/releases). Первый стабильный выпуск проекта — [`v0.0.1`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1). Архивные бета-версии и соответствие их старых номеров новым ссылкам приведены в разделе [История версий](#история-версий).
+The project is still in beta. It is being tested across different TVs, with particular attention to interface bugs, remote-control focus, and firmware compatibility. Please report issues with your TV model, Android/firmware version, and steps to reproduce via [GitHub Issues](https://github.com/tsukifumineko/TV-Cleaner/issues).
+
+## Download and install
+
+Releases are published on [GitHub Releases](https://github.com/tsukifumineko/TV-Cleaner/releases). The first stable release is [`v0.0.1`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1). Older release numbers and their new tags are listed under [Version history](#version-history).
 
 ### Windows
 
-В стабильном выпуске `v0.0.1` архив ещё имеет историческое имя `TVCleanzer-1.3.232-windows-x64.zip`.
+The `v0.0.1` archive still uses its historical filename: `TVCleanzer-1.3.232-windows-x64.zip`.
 
-1. Скачайте ZIP из раздела Assets релиза и распакуйте его целиком.
-2. Запустите `TVCleanzer.exe` из распакованной папки. Не отделяйте EXE от DLL и папки `data`.
-3. Чтобы подключиться к телевизору, включите на нём параметры разработчика и ADB-отладку, подключите компьютер и ТВ к одной сети и выполните сопряжение. Подтвердите запрос на экране телевизора.
+1. Download the ZIP from the release Assets and extract the entire archive.
+2. Run `TVCleanzer.exe` from the extracted folder. Keep the executable, DLL files, and `data` folder together.
+3. To connect to a TV, enable Developer options and ADB debugging on the TV. Put the PC and TV on the same local network, pair them, and approve the prompt on the TV.
 
 ### Android TV
 
-1. Скачайте `TVCleanzer-Launcher.apk` из Assets релиза `v0.0.1` и установите его на телевизор с Android 5.0 (API 21) или новее.
-2. Нажмите кнопку **Домой** и выберите лаунчер домашним экраном.
-3. Для изменения настроек подключите телевизор через Windows-приложение и откройте раздел лаунчера.
+1. Download `TVCleanzer-Launcher.apk` from the Assets of release `v0.0.1` and install it on a TV running Android 5.0 (API 21) or newer.
+2. Press **Home** and choose the launcher as the TV's home screen.
+3. To configure the launcher, connect the TV through the Windows companion app and open its Launcher section.
 
-Внутреннее имя Android-пакета `com.tvcleanzer.launcher` сохранено, чтобы не нарушать совместимость с установленными версиями. В сборках с обновлённым брендингом название приложения отображается как **TV Cleaner Launcher**.
+Android may reject an update if the installed launcher was signed with a different key. Do not uninstall an existing launcher unless you are prepared to lose its local settings. The Android package ID `com.tvcleanzer.launcher` is retained for compatibility with existing installations.
 
-## Версии и история релизов
+## Version history
 
-Стабильные версии используют обычную нумерацию SemVer без суффикса: например, `v0.0.1`. Тестовые версии получают суффикс `-beta.N`, например `v0.1.0-beta.1`. Нумерация TV Cleaner независима от нумерации исходного форка.
+Stable releases use a plain SemVer version, such as `v0.0.1`. Beta releases use the `-beta.N` suffix, for example `v0.1.0-beta.1`. TV Cleaner's version sequence is independent of the upstream fork's numbering.
 
-| Старый номер | Новый тег и страница релиза |
+| Previous tag | Current release page |
 | --- | --- |
 | `v1.3.221` | [`v0.0.1-beta.1`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.1) |
 | `v1.3.222` | [`v0.0.1-beta.2`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.2) |
@@ -49,23 +53,25 @@
 | `v1.3.231` | [`v0.0.1-beta.11`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.11) |
 | `v1.3.232` | [`v0.0.1`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1) |
 
-## Сборка из исходников
+## Build from source
 
-Полная сборка выполняется на Windows. Нужны Flutter stable с поддержкой Windows desktop, Visual Studio 2022 с компонентом **Desktop development with C++**, JDK 17+ и Android SDK. Параметр `-Bootstrap` устанавливает недостающие компоненты Android SDK.
+Build the full Windows app and Android TV APK on Windows. Requirements: Flutter stable with Windows desktop support, Visual Studio 2022 with **Desktop development with C++**, JDK 17+, and the Android SDK. The `-Bootstrap` option installs the required Android SDK components if they are missing.
 
-В PowerShell из корня репозитория:
+Run PowerShell from the repository root:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build-windows.ps1 -Bootstrap
 ```
 
-ZIP для Windows и APK для Android TV появятся в `dist\`. Собрать только APK можно так:
+The Windows ZIP and standalone TV APK are written to `dist\`. New build artifacts use the `TV-Cleaner-<version>-windows-x64.zip` and `TV-Cleaner-Launcher.apk` names. To build only the launcher APK:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\tools\build_launcher.ps1 -Bootstrap
 ```
 
-Запустить тесты и анализ:
+The launcher-only script writes the rebuilt APK to `assets\launcher\tvcleanzer-launcher.apk`.
+
+Run tests and static analysis with Flutter:
 
 ```powershell
 flutter pub get
@@ -73,4 +79,4 @@ flutter test
 flutter analyze
 ```
 
-В исходниках ещё остаются технические идентификаторы `tvcleanzer` и имена старых ресурсов. Они не являются отображаемым названием продукта и сохранены ради совместимости.
+Some internal package IDs and legacy asset names still contain `tvcleanzer`; they are kept where needed for compatibility.
