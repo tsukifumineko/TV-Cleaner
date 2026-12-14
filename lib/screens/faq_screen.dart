@@ -19,8 +19,7 @@ class FaqSection {
 }
 
 /// The questions people ask most in the chat and in store reviews, with the answers that
-/// worked for them. The same facts as Volodka's knowledge base (claude/volodka/knowledge):
-/// change both together.
+/// worked for them. Keep these answers aligned with the project's troubleshooting guidance.
 List<FaqSection> faqSections() => [
       FaqSection(tr('Подключение'), Icons.wifi_rounded, [
         FaqItem(tr('Приложение не находит телевизор'),
