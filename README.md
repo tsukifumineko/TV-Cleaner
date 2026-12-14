@@ -1,5 +1,3 @@
-# TV Cleaner
-
 [English](README.md) / [Русский](README-ru.md)
 
 ## About
