@@ -20,7 +20,7 @@ class PairingException implements Exception {
 
 /// `adb pair` client: SPAKE2 over a TLS 1.3 connection, then an encrypted
 /// exchange of public keys. After it, the TV trusts our key for
-/// Wireless debugging. See docs: claude/tvcleanzer/wireless_pairing.md.
+/// Wireless debugging. Pairing follows the Android Debug Bridge pairing protocol.
 class AdbPairing {
   static const _version = 1;
   static const _typeSpake2 = 0;
