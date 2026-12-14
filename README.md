@@ -1,5 +1,9 @@
 # TV Cleaner
 
+## About
+
+TV Cleaner is a personal Android TV launcher project focused on a customizable home screen and an ADB companion app for Windows. It is currently in beta testing; configuring the launcher from an Android phone is planned for a future release.
+
 **TV Cleaner** — личный проект: я делаю домашний экран для Android TV таким, каким хочу видеть его сам. В центре проекта — внешний вид, удобство управления с пульта и настройка телевизора под свой вкус.
 
 ## Что в проекте
