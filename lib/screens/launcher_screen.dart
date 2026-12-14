@@ -33,7 +33,7 @@ final _knownLaunchers = {
   'ru.sberdevices.starlauncher': tr('Салют ТВ (Сбер)'),
   'com.spocky.projengmenu': 'Projectivy Launcher',
   'me.efesser.flauncher': 'FLauncher',
-  'com.tvcleanzer.launcher': 'TVCleanzer Launcher',
+  'com.tvcleanzer.launcher': 'TV Cleaner Launcher',
 };
 
 class LauncherScreen extends ConsumerStatefulWidget {
@@ -735,7 +735,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           // the name and the chip wrap rather than cut the name («TVCleanz…» on a phone)
           Expanded(
             child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              Text('TVCleanzer Launcher',
+              Text('TV Cleaner Launcher',
                   style: GoogleFonts.syne(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
               if (_installed != null)
                 Container(

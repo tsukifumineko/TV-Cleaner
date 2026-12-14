@@ -62,18 +62,18 @@ Invoke-Step '4/4  Package' {
     foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
         Copy-Item "$env:WINDIR\System32\$dll" $rel -ErrorAction SilentlyContinue
     }
-    $ver = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
+    $ver = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)').Matches[0].Groups[1].Value
     New-Item -ItemType Directory -Force -Path 'dist' | Out-Null
-    $dir = 'dist\TVCleanzer'
+    $dir = 'dist\TV Cleaner'
     Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
     Copy-Item $rel $dir -Recurse
-    Copy-Item 'assets\launcher\tvcleanzer-launcher.apk' (Join-Path $dir 'TVCleanzer-Launcher.apk')
-    Copy-Item 'assets\launcher\tvcleanzer-launcher.apk' 'dist\TVCleanzer-Launcher.apk'
-    $zip = "dist\TVCleanzer-$ver-windows-x64.zip"
+    Copy-Item 'assets\launcher\tvcleanzer-launcher.apk' (Join-Path $dir 'TV-Cleaner-Launcher.apk')
+    Copy-Item 'assets\launcher\tvcleanzer-launcher.apk' 'dist\TV-Cleaner-Launcher.apk'
+    $zip = "dist\TV-Cleaner-$ver-windows-x64.zip"
     Compress-Archive -Path $dir -DestinationPath $zip -Force
     Write-Host ''
     Write-Host "READY: $zip" -ForegroundColor Green
-    Write-Host "READY: dist\TVCleanzer-Launcher.apk (for the TV)" -ForegroundColor Green
+    Write-Host "READY: dist\TV-Cleaner-Launcher.apk (for the TV)" -ForegroundColor Green
 }
 
 Write-Host ''

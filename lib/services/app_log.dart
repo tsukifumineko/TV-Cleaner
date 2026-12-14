@@ -3,7 +3,7 @@ import 'dart:io';
 import '../models/tv_device.dart';
 
 /// Version shown in reports (keep in sync with pubspec.yaml).
-const appVersion = '1.3.232';
+const appVersion = '0.1.0-beta.1';
 
 /// Small in-memory log of recent problems, for "Сообщить о проблеме".
 class AppLog {
@@ -26,7 +26,7 @@ class AppLog {
   /// Text the user pastes into the Telegram chat.
   static String report({TvDevice? tv, String? launcher}) {
     final b = StringBuffer()
-      ..writeln('TVCleanzer $appVersion — отчёт о проблеме')
+      ..writeln('TV Cleaner $appVersion — отчёт о проблеме')
       ..writeln('Устройство: ${Platform.operatingSystem} ${Platform.operatingSystemVersion}');
     if (tv != null) {
       b.writeln('ТВ: ${tv.modelName.isEmpty ? 'неизвестно' : tv.modelName}, '

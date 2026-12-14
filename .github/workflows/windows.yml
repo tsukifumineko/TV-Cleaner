@@ -1,4 +1,4 @@
-name: Windows build (fork)
+name: Windows build (beta)
 
 # Windows-only fork: build the Windows app and Android TV launcher APK from source.
 # Rebuilds use the existing signing key and verify the launcher version.
@@ -153,14 +153,14 @@ jobs:
           foreach ($dll in 'msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll') {
             Copy-Item "$env:WINDIR\System32\$dll" $rel -ErrorAction SilentlyContinue
           }
-          $ver = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
+          $ver = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)').Matches[0].Groups[1].Value
           New-Item -ItemType Directory dist -Force | Out-Null
-          $dir = 'dist\TVCleanzer'
+          $dir = 'dist\TV Cleaner'
           Copy-Item $rel $dir -Recurse
           # Standalone APK: for installing straight on the TV without the Windows app.
-          Copy-Item 'assets\launcher\tvcleanzer-launcher.apk' (Join-Path $dir 'TVCleanzer-Launcher.apk')
-          Copy-Item 'assets\launcher\tvcleanzer-launcher.apk' 'dist\TVCleanzer-Launcher.apk'
-          $zip = "dist\TVCleanzer-$ver-windows-x64.zip"
+          Copy-Item 'assets\launcher\tvcleanzer-launcher.apk' (Join-Path $dir 'TV-Cleaner-Launcher.apk')
+          Copy-Item 'assets\launcher\tvcleanzer-launcher.apk' 'dist\TV-Cleaner-Launcher.apk'
+          $zip = "dist\TV-Cleaner-$ver-windows-x64.zip"
           Compress-Archive -Path $dir -DestinationPath $zip -Force
           $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
           "ZIP=$zip" >> $env:GITHUB_ENV
@@ -175,16 +175,16 @@ jobs:
             "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
           }
           "SHA=$sha" >> $env:GITHUB_ENV
-          $lsha = (Get-FileHash 'dist\TVCleanzer-Launcher.apk' -Algorithm SHA256).Hash.ToLower()
+          $lsha = (Get-FileHash 'dist\TV-Cleaner-Launcher.apk' -Algorithm SHA256).Hash.ToLower()
           "LSHA=$lsha" >> $env:GITHUB_ENV
           Write-Host "$zip  sha256 $sha"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TVCleanzer-Windows-x64
+          name: TV-Cleaner-Windows-x64
           path: |
             ${{ env.ZIP }}
-            dist/TVCleanzer-Launcher.apk
+            dist/TV-Cleaner-Launcher.apk
 
       - name: Publish GitHub release
         if: env.RELEASE_TAG != ''
@@ -195,10 +195,16 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             ${{ env.ZIP }}
-            dist/TVCleanzer-Launcher.apk
+            dist/TV-Cleaner-Launcher.apk
+          name: "${{ env.RELEASE_TAG }}"
+          prerelease: true
           body: |
-            Заголовки «Избранное» и «Приложения» стали крупнее и контрастнее.
+            Это тестовая версия TV Cleaner: я проверяю совместимость с телевизорами, работу интерфейса и управление с пульта. Возможны ошибки и изменения в будущих сборках.
 
-            **Windows x64** — распакуйте ZIP и запустите TVCleanzer.exe. SHA-256: ${{ env.SHA }}
+            Настройка лаунчера с телефона Android запланирована, но пока не входит в готовые возможности этого выпуска. Сейчас изменять настройки лаунчера можно через Windows-приложение после подключения к ТВ.
 
-            **Android TV** — установите TVCleanzer-Launcher.apk (${{ env.LAUNCHER_VERSION }}, versionCode ${{ env.LAUNCHER_CODE }}). SHA-256: ${{ env.LSHA }}
+            **Windows x64** — распакуйте ZIP целиком и запустите TVCleanzer.exe. SHA-256: ${{ env.SHA }}
+
+            **Android TV** — установите TV-Cleaner-Launcher.apk (${{ env.LAUNCHER_VERSION }}, versionCode ${{ env.LAUNCHER_CODE }}). SHA-256: ${{ env.LSHA }}
+
+            Пожалуйста, сообщайте о проблемах через Issues, приложив модель ТВ, версию прошивки и шаги воспроизведения.
