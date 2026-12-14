@@ -1,4 +1,4 @@
-## About the project on [English](README.md) / [Русском](README-ru.md)
+## About the project: [in English](https://github.com/tsukifumineko/TV-Cleaner/blob/main/README.md) / [in Russian](https://github.com/tsukifumineko/TV-Cleaner/blob/main/README-ru.md)
 
 TV Cleaner is a personal Android TV launcher project focused on a customizable home screen and a Windows companion app for ADB setup. It is currently in beta testing. Configuring the launcher from an Android phone is planned for a future release.
 
