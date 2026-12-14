@@ -32,19 +32,19 @@ Android may reject an update if the installed launcher was signed with a differe
 
 ## Version history
 
-Stable releases use a plain SemVer version, such as `v0.0.1`. Beta releases use the `-beta.N` suffix, for example `v0.1.0-beta.1`. TV Cleaner's version sequence is independent of the upstream fork's numbering.
+Stable releases use a plain version, such as `v0.0.1`. Beta releases use the `-beta.N` suffix, for example `v0.1.0-beta.1`. The archived single-digit beta tags use a leading zero (`beta.01`–`beta.09`) so GitHub's text-sorted tag index lists them in numeric order. New development releases keep the standard unpadded format. TV Cleaner's version sequence is independent of the upstream fork's numbering.
 
 | Previous tag | Current release page |
 | --- | --- |
-| `v1.3.221` | [`v0.0.1-beta.1`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.1) |
-| `v1.3.222` | [`v0.0.1-beta.2`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.2) |
-| `v1.3.223` | [`v0.0.1-beta.3`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.3) |
-| `v1.3.224` | [`v0.0.1-beta.4`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.4) |
-| `v1.3.225` | [`v0.0.1-beta.5`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.5) |
-| `v1.3.226` | [`v0.0.1-beta.6`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.6) |
-| `v1.3.227` | [`v0.0.1-beta.7`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.7) |
-| `v1.3.228` | [`v0.0.1-beta.8`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.8) |
-| `v1.3.229` | [`v0.0.1-beta.9`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.9) |
+| `v1.3.221` | [`v0.0.1-beta.01`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.01) |
+| `v1.3.222` | [`v0.0.1-beta.02`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.02) |
+| `v1.3.223` | [`v0.0.1-beta.03`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.03) |
+| `v1.3.224` | [`v0.0.1-beta.04`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.04) |
+| `v1.3.225` | [`v0.0.1-beta.05`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.05) |
+| `v1.3.226` | [`v0.0.1-beta.06`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.06) |
+| `v1.3.227` | [`v0.0.1-beta.07`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.07) |
+| `v1.3.228` | [`v0.0.1-beta.08`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.08) |
+| `v1.3.229` | [`v0.0.1-beta.09`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.09) |
 | `v1.3.230` | [`v0.0.1-beta.10`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.10) |
 | `v1.3.231` | [`v0.0.1-beta.11`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.11) |
 | `v1.3.232` | [`v0.0.1`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1) |
