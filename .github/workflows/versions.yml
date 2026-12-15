@@ -38,3 +38,4 @@ jobs:
               const {data: updated} = await api.updateRelease({...repo, release_id: release.id, name: 'TV-Cleaner ' + tag, tag_name: tag, body, prerelease: !!beta, make_latest: beta ? 'false' : 'true'})
               if (updated.tag_name !== tag) throw Error(tag)
               core.info(tag)
+            }
