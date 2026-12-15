@@ -23,11 +23,8 @@ jobs:
               const beta = Number(match[1] || 0)
               const tag = beta === 12 ? 'v0.2.0-beta.1' : beta ? 'v0.1.0-beta.' + beta : 'v0.1.0'
               const {data: source} = await github.rest.git.getRef({...repo, ref: 'tags/' + old})
-              const refs = await github.rest.git.listMatchingRefs({...repo, ref: 'tags/' + tag})
-              const existing = refs.data.find(item => item.ref === 'refs/tags/' + tag)
-              if (existing && existing.object.sha !== source.object.sha) throw Error(tag)
-              if (!existing) await github.rest.git.createRef({...repo, ref: 'refs/tags/' + tag, sha: source.object.sha})
               let body = release.body.replaceAll('TV Cleaner', 'TV-Cleaner').replaceAll(old, tag)
+              body = body.replaceAll('under the project tag', 'under the release name').replaceAll('под тегом', 'под названием')
               if (!beta) body = body.replaceAll('0.0.1', '0.1.0')
               for (const asset of release.assets) {
                 const name = asset.name.endsWith('.zip') ? 'TV-Cleaner-' + tag.slice(1) + '-windows-x64.zip' : asset.name.endsWith('.apk') ? 'TV-Cleaner-Launcher.apk' : asset.name
@@ -35,7 +32,13 @@ jobs:
                 await api.updateReleaseAsset({...repo, asset_id: asset.id, name})
                 body = body.replaceAll(asset.name, name)
               }
-              const {data: updated} = await api.updateRelease({...repo, release_id: release.id, name: 'TV-Cleaner ' + tag, tag_name: tag, body, prerelease: !!beta, make_latest: beta ? 'false' : 'true'})
-              if (updated.tag_name !== tag) throw Error(tag)
+              const details = {...repo, release_id: release.id, name: 'TV-Cleaner ' + tag, body, prerelease: !!beta, make_latest: beta ? 'false' : 'true'}
+              try {
+                await api.updateRelease({...details, tag_name: tag, target_commitish: source.object.sha})
+              } catch (error) {
+                if (error.status !== 403) throw error
+                core.warning('Retaining original source tag ' + old)
+                await api.updateRelease(details)
+              }
               core.info(tag)
             }
