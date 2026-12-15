@@ -2144,11 +2144,13 @@ class AdbPackageManager {
     } catch (_) {}
   }
 
+  static final _homeServiceName = RegExp(r'tv[ -]?cleanz?er', caseSensitive: false);
+
   /// Is our Home-key service actually running? Being listed in the setting is not enough:
   /// a TCL Google TV report showed it "Enabled" but not "Bound" after a quick off/on.
   Future<bool> _homeKeyBound(AdbClient adb) async {
     final out = await adb.shell('dumpsys accessibility 2>/dev/null | grep -i "bound services"');
-    if (out.toLowerCase().contains('tvcleanzer')) return true;
+    if (_homeServiceName.hasMatch(out)) return true;
     // 1.3.195: a Sony BRAVIA 4K GB (Android 9, with Buttons Remapper's service too) — the
     // launcher logged «connected» each time, yet the line above never named it, and every
     // check toggled the service off and on again. Ask the activity manager as well.
@@ -2304,9 +2306,8 @@ class AdbPackageManager {
       if (v == null) return '--- launcher: not installed ---\n';
       // is the Home-key service on and really running, and how long since the TV booted
       final acc = (await sh('settings get secure enabled_accessibility_services')).contains('tvcleanzer');
-      final bound = (await sh('dumpsys accessibility 2>/dev/null | grep -i "bound services"'))
-          .toLowerCase()
-          .contains('tvcleanzer');
+      final bound = _homeServiceName.hasMatch(
+          await sh('dumpsys accessibility 2>/dev/null | grep -i "bound services"'));
       final up = double.tryParse((await sh('cat /proc/uptime')).trim().split(' ').first)?.round() ?? 0;
       final grant = (await sh('dumpsys package $launcherPkg 2>/dev/null | grep -c "WRITE_SECURE_SETTINGS: granted=true"')).trim();
       // accessibility as a whole off, or the firmware force-stopping our app at boot (then no
