@@ -24,3 +24,6 @@ void main() {
     expect(AppUpdate.pick(null, '1.3.188'), isNull);
   });
 }
+    expect(AppUpdate.newer('0.2.0-beta.10', '0.2.0-beta.9'), isTrue);
+    expect(AppUpdate.newer('0.2.0', '0.2.0-beta.10'), isTrue);
+    expect(AppUpdate.newer('0.2.0-beta.1', '0.2.0'), isFalse);

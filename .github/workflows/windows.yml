@@ -1,4 +1,4 @@
-name: Windows build (beta)
+name: Windows build and release
 
 # Windows-only fork: build the Windows app and Android TV launcher APK from source.
 # Rebuilds use the existing signing key and verify the launcher version.
@@ -168,6 +168,9 @@ jobs:
           $releasePush = $env:GITHUB_REF -eq 'refs/heads/main' -and '${{ startsWith(github.event.head_commit.message, 'Release v') }}' -eq 'true'
           $publishMain = $publishMain -or $releasePush
           if ($publishMain -or $env:GITHUB_REF -like 'refs/tags/v*') {
+            if ($ver -notmatch '^\d+\.\d+\.\d+(-beta\.[1-9]\d*)?$' -or $ver -ne $env:LAUNCHER_VERSION) {
+              throw "Invalid or mismatched release version: $ver / $env:LAUNCHER_VERSION"
+            }
             $tag = "v$ver"
             if (-not $publishMain -and $env:GITHUB_REF_NAME -ne $tag) {
               throw "Release ref must match the app version $tag"
@@ -196,12 +199,10 @@ jobs:
           files: |
             ${{ env.ZIP }}
             dist/TV-Cleaner-Launcher.apk
-          name: "${{ env.RELEASE_TAG }}"
-          prerelease: true
+          name: "TV-Cleaner ${{ env.RELEASE_TAG }}"
+          prerelease: ${{ contains(env.RELEASE_TAG, '-beta.') }}
           body: |
-            Выровнены подписи под баннерами первой колонки. Короткий список приложений теперь центрируется под панелью настроек.
-
-            Это тестовая версия TV-Cleaner: я проверяю совместимость с телевизорами, работу интерфейса и управление с пульта. Возможны ошибки и изменения в будущих сборках.
+            Новая иконка TV-Cleaner и синее оформление лаунчера и приложения для Windows.
 
             Настройка лаунчера с телефона Android запланирована, но пока не входит в готовые возможности этого выпуска. Сейчас изменять настройки лаунчера можно через Windows-приложение после подключения к ТВ.
 

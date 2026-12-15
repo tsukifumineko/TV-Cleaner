@@ -53,11 +53,13 @@ class AppUpdate {
   /// [a] is a later version than [b] (1.3.188 > 1.3.99).
   static bool newer(String a, String b) {
     List<int> parts(String s) => s.split('.').map((x) => int.tryParse(x) ?? 0).toList();
-    final x = parts(a), y = parts(b);
+    final left = a.split('-beta.'), right = b.split('-beta.');
+    final x = parts(left.first), y = parts(right.first);
     for (var i = 0; i < x.length || i < y.length; i++) {
       final p = i < x.length ? x[i] : 0, q = i < y.length ? y[i] : 0;
       if (p != q) return p > q;
     }
-    return false;
+    if (left.length != right.length) return left.length == 1;
+    return left.length == 2 && int.parse(left.last) > int.parse(right.last);
   }
 }

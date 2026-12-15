@@ -12,11 +12,9 @@ The project is still in beta. It is being tested across different TVs, with part
 
 ## Download and install
 
-Releases are published on [GitHub Releases](https://github.com/tsukifumineko/TV-Cleaner/releases). The first stable release is [`v0.0.1`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1). Older release numbers and their new tags are listed under [Version history](#version-history).
+[Download TV-Cleaner](https://github.com/tsukifumineko/TV-Cleaner/releases). Stable releases use `vX.Y.Z`. Test builds use `vX.Y.Z-beta.N` and carry the Pre-release label.
 
 ### Windows
-
-Beta [v0.0.1-beta.12](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.12) centers short app grids below the status bar and aligns captions under focused banners.
 
 1. Download the ZIP from the release Assets and extract the entire archive.
 2. Run `TV-Cleaner.exe` from the extracted folder. Keep the executable, DLL files, and `data` folder together.
@@ -24,30 +22,11 @@ Beta [v0.0.1-beta.12](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v
 
 ### Android TV
 
-1. Download `TV-Cleaner-Launcher.apk` from the Assets of release `v0.0.1-beta.12` and install it on a TV running Android 5.0 (API 21) or newer.
+1. Download `TV-Cleaner-Launcher.apk` from the Assets of the selected release and install it on a TV running Android 5.0 (API 21) or newer.
 2. Press **Home** and choose the launcher as the TV's home screen.
 3. To configure the launcher, connect the TV through the Windows companion app and open its Launcher section.
 
 Android may reject an update if the installed launcher was signed with a different key. Do not uninstall an existing launcher unless you are prepared to lose its local settings. The Android package ID is retained for compatibility with existing installations.
-
-## Version history
-
-Stable releases use a plain version, such as `v0.0.1`. Beta releases use the `-beta.N` suffix, for example `v0.0.1-beta.12`. The archived single-digit beta tags use a leading zero (`beta.01`–`beta.09`) so GitHub's text-sorted tag index lists them in numeric order. New development releases keep the standard unpadded format. TV-Cleaner's version sequence is independent of the upstream fork's numbering.
-
-| Previous tag | Current release page |
-| --- | --- |
-| `v1.3.221` | [`v0.0.1-beta.01`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.01) |
-| `v1.3.222` | [`v0.0.1-beta.02`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.02) |
-| `v1.3.223` | [`v0.0.1-beta.03`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.03) |
-| `v1.3.224` | [`v0.0.1-beta.04`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.04) |
-| `v1.3.225` | [`v0.0.1-beta.05`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.05) |
-| `v1.3.226` | [`v0.0.1-beta.06`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.06) |
-| `v1.3.227` | [`v0.0.1-beta.07`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.07) |
-| `v1.3.228` | [`v0.0.1-beta.08`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.08) |
-| `v1.3.229` | [`v0.0.1-beta.09`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.09) |
-| `v1.3.230` | [`v0.0.1-beta.10`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.10) |
-| `v1.3.231` | [`v0.0.1-beta.11`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.11) |
-| `v1.3.232` | [`v0.0.1`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1) |
 
 ## Build from source
 

@@ -12,11 +12,9 @@ TV-Cleaner — личный проект лаунчера для Android TV с �
 
 ## Скачать и установить
 
-Релизы публикуются на странице [GitHub Releases](https://github.com/tsukifumineko/TV-Cleaner/releases). Первый стабильный выпуск — [`v0.0.1`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1). Соответствие старых номеров новым тегам приведено в разделе [История версий](#история-версий).
+[Скачать TV-Cleaner](https://github.com/tsukifumineko/TV-Cleaner/releases). Стабильные выпуски имеют формат `vX.Y.Z`, а тестовые — `vX.Y.Z-beta.N` с пометкой Pre-release.
 
 ### Windows
-
-В бете [v0.0.1-beta.12](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.12) короткая сетка приложений расположена по центру под панелью настроек, а подписи выровнены под выделенными баннерами.
 
 1. Скачайте ZIP из раздела Assets релиза и распакуйте его целиком.
 2. Запустите `TV-Cleaner.exe` из распакованной папки. Не отделяйте EXE от DLL и папки `data`.
@@ -24,30 +22,11 @@ TV-Cleaner — личный проект лаунчера для Android TV с �
 
 ### Android TV
 
-1. Скачайте `TV-Cleaner-Launcher.apk` из Assets релиза `v0.0.1-beta.12` и установите его на телевизор с Android 5.0 (API 21) или новее.
+1. Скачайте `TV-Cleaner-Launcher.apk` из Assets выбранного релиза и установите его на телевизор с Android 5.0 (API 21) или новее.
 2. Нажмите кнопку **Домой** и выберите лаунчер в качестве домашнего экрана телевизора.
 3. Чтобы настроить лаунчер, подключите ТВ через приложение-компаньон для Windows и откройте раздел «Лаунчер».
 
 Android может отказать в обновлении, если установленный лаунчер подписан другим ключом. Не удаляйте уже установленный лаунчер, если не готовы потерять его локальные настройки. Идентификатор Android-пакета сохранён для совместимости с существующими установками.
-
-## История версий
-
-Стабильные релизы используют обычную версию без суффикса, например `v0.0.1`. У бета-релизов есть суффикс `-beta.N`, например `v0.0.1-beta.12`. В архивных бета-тегах однозначные номера дополнены нулём (`beta.01`–`beta.09`), чтобы GitHub сортировал их по числу. Для новых релизов используется обычный формат без нуля впереди. Нумерация TV-Cleaner независима от нумерации исходного форка.
-
-| Старый тег | Страница релиза с новым тегом |
-| --- | --- |
-| `v1.3.221` | [`v0.0.1-beta.01`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.01) |
-| `v1.3.222` | [`v0.0.1-beta.02`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.02) |
-| `v1.3.223` | [`v0.0.1-beta.03`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.03) |
-| `v1.3.224` | [`v0.0.1-beta.04`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.04) |
-| `v1.3.225` | [`v0.0.1-beta.05`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.05) |
-| `v1.3.226` | [`v0.0.1-beta.06`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.06) |
-| `v1.3.227` | [`v0.0.1-beta.07`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.07) |
-| `v1.3.228` | [`v0.0.1-beta.08`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.08) |
-| `v1.3.229` | [`v0.0.1-beta.09`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.09) |
-| `v1.3.230` | [`v0.0.1-beta.10`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.10) |
-| `v1.3.231` | [`v0.0.1-beta.11`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1-beta.11) |
-| `v1.3.232` | [`v0.0.1`](https://github.com/tsukifumineko/TV-Cleaner/releases/tag/v0.0.1) |
 
 ## Сборка из исходников
 

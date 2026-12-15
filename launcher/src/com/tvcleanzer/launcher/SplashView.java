@@ -28,7 +28,7 @@ import android.view.View;
  */
 final class SplashView extends View {
 
-    private static final int SYSTEM_BLUE = 0xFF0A84FF;
+    private static final int SYSTEM_BLUE = 0xFF3653D4;
 
     private final Skin skin;
     private final int bgMode, colorMode, style, sizeMode, motion;
