@@ -1,4 +1,4 @@
-/// Packages TVCleanzer never removes, whatever the database says.
+/// Packages TV-Cleaner never removes, whatever the database says.
 /// Ported from tv-kit (Test-Protected) plus lessons from real TVs:
 /// home screens, inputs/HDMI, remote/Bluetooth, keyboards, updates,
 /// Google core, setup wizards. On top of this, scan() also protects every

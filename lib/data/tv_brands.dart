@@ -32,7 +32,7 @@ class TvBrand {
     return name.toLowerCase().contains(s) || search.toLowerCase().contains(s);
   }
 
-  /// Only platforms TVCleanzer can't work with (Samsung, LG…).
+  /// Only platforms TV-Cleaner can't work with (Samsung, LG…).
   bool get unsupported =>
       guides.isNotEmpty && guides.every((id) => !guideById(id).supported);
 }

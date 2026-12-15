@@ -88,7 +88,7 @@ class LanRemote {
     final w = hello.split(' ');
     if (w.length < 4 || w[0] != 'TVC1' || !RegExp(r'^[0-9a-f]{32}$').hasMatch(w[1])) {
       close();
-      throw LanError('connect', 'not a TVCleanzer launcher');
+      throw LanError('connect', 'not a TV-Cleaner launcher');
     }
     _tvNonce = w[1];
     state.api = int.tryParse(w[2]) ?? 0;

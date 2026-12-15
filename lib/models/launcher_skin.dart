@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
-/// A colour theme for the TVCleanzer Launcher on the TV.
+/// A colour theme for the TV-Cleaner Launcher on the TV.
 class LauncherSkin {
   final String id;
   final String name;

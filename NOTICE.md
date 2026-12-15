@@ -4,7 +4,7 @@
 `assets/packages.json` is built from the tested per-model debloat lists in
 CleanYourTV (https://github.com/Gathin23/cleanyourtv), `examples/*/debloat.txt`,
 aggregated by `tools/gen_packages_db.py` (counts, categories, Russian reasons) and
-filtered by TVCleanzer's own protection rules.
+filtered by TV-Cleaner's own protection rules.
 
 MIT License — Copyright (c) 2026 Gathin
 

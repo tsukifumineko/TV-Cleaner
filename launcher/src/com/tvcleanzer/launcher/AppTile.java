@@ -197,6 +197,9 @@ final class AppTile extends LinearLayout {
     void alignBannerStart(LayoutParams position, int headingInset) {
         position.setMarginStart(headingInset - getPaddingStart());
         holder.setPivotX(getLayoutDirection() == LAYOUT_DIRECTION_RTL ? w : 0f);
+        holder.setPivotY(h / 2f);
+        holder.animate().setUpdateListener(animation ->
+                label.setTranslationX((w / 2f - holder.getPivotX()) * (holder.getScaleX() - 1f)));
     }
 
     void showcaseGlass(Skin skin, Prefs prefs) {

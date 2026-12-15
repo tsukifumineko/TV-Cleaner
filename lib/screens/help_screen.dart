@@ -179,7 +179,7 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
             ListTile(
               leading: const Icon(Icons.system_update_rounded, color: AppColors.accent),
               title: Text(tr('Проверить обновления')),
-              subtitle: const Text('TVCleanzer $appVersion'),
+              subtitle: const Text('TV-Cleaner $appVersion'),
               onTap: () async {
                 final messenger = ScaffoldMessenger.of(context);
                 Navigator.pop(ctx);
@@ -187,7 +187,7 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
                 if (u == null) {
                   messenger.showSnackBar(SnackBar(content: Text(tr('У вас последняя версия'))));
                 } else {
-                  messenger.showSnackBar(SnackBar(content: Text(tr('Вышла TVCleanzer {0}', [u.$1]))));
+                  messenger.showSnackBar(SnackBar(content: Text(tr('Вышла TV-Cleaner {0}', [u.$1]))));
                   await Support.open(u.$2);
                 }
               },
@@ -219,7 +219,7 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
           const Gap(4),
           const Gap(6),
           Text(
-              tr('TVCleanzer {0} · база {1}версия {2} · на основе CleanYourTV (MIT)', [appVersion, PackageDb.count > 0 ? tr('{0} приложений, ', [PackageDb.count]) : '', PackageDb.version]),
+              tr('TV-Cleaner {0} · база {1}версия {2} · на основе CleanYourTV (MIT)', [appVersion, PackageDb.count > 0 ? tr('{0} приложений, ', [PackageDb.count]) : '', PackageDb.version]),
               textAlign: TextAlign.center,
               style: const TextStyle(color: AppColors.fgMuted, fontSize: 11)),
         ]),

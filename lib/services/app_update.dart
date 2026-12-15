@@ -6,14 +6,14 @@ import 'support.dart';
 
 /// «Обновление из самого приложения» (1.3.188, Sergey: «устал с двух телефонов перекидывать APK»).
 /// Telegram / GitHub builds for Android only: Google Play forbids an app updating itself, and the
-/// App Store updates iPhones by itself. The newest release on GitHub carries TVCleanzer-<ver>.apk;
+/// App Store updates iPhones by itself. The newest release on GitHub carries TV-Cleaner-<ver>.apk;
 /// the phone's browser downloads it and Android's own installer puts it over this one — no
 /// install permission for the app itself (Play's rules stay out of it).
 class AppUpdate {
   AppUpdate._();
 
   static const _api =
-      'https://api.github.com/repos/tsukifumineko/tvcleanzer/releases/latest';
+      'https://api.github.com/repos/tsukifumineko/TV-Cleaner/releases/latest';
 
   static bool get supported => !Support.storeBuild && Platform.isAndroid;
 
@@ -24,7 +24,7 @@ class AppUpdate {
     try {
       final req = await client.getUrl(Uri.parse(_api));
       req.headers.set('Accept', 'application/vnd.github+json');
-      req.headers.set('User-Agent', 'TVCleanzer/$appVersion');
+      req.headers.set('User-Agent', 'TV-Cleaner/$appVersion');
       final res = await req.close().timeout(const Duration(seconds: 15));
       if (res.statusCode != 200) return null;
       final body = await res.transform(utf8.decoder).join().timeout(const Duration(seconds: 20));
@@ -43,7 +43,7 @@ class AppUpdate {
     if (assets is! List) return null;
     for (final a in assets) {
       if (a is! Map) continue;
-      final m = RegExp(r'^TVCleanzer-(\d+(?:\.\d+)+)\.apk$').firstMatch('${a['name']}');
+      final m = RegExp(r'^TV-Cleaner-(\d+(?:\.\d+)+)\.apk$').firstMatch('${a['name']}');
       final url = '${a['browser_download_url'] ?? ''}';
       if (m != null && url.startsWith('https://') && newer(m.group(1)!, current)) return (m.group(1)!, url);
     }

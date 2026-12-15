@@ -119,7 +119,7 @@ class TvCard extends ConsumerWidget {
                         context: context,
                         builder: (c) => AlertDialog(
                           title: Text(tr('Выключить отладку на телевизоре?')),
-                          content: Text(tr('Так безопаснее: к телевизору больше никто не подключится по сети. Чтобы снова пользоваться TVCleanzer, включите отладку на ТВ так же, как в первый раз.')),
+                          content: Text(tr('Так безопаснее: к телевизору больше никто не подключится по сети. Чтобы снова пользоваться TV-Cleaner, включите отладку на ТВ так же, как в первый раз.')),
                           actions: [
                             TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Отмена'))),
                             TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Выключить'))),

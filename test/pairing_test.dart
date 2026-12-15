@@ -112,7 +112,7 @@ void main() {
 
   test('pairing with a fake TV: the TV gets our public key', () async {
     final tv = _FakeTv('482913');
-    final pub = Uint8List.fromList(ascii.encode('QUFBQQ== TVCleanzer@phone\x00'));
+    final pub = Uint8List.fromList(ascii.encode('QUFBQQ== TV-Cleaner@phone\x00'));
     final reply = await AdbPairing.run(tv, '482913', pub);
     expect(reply[0], 1);
     expect(tv.clientKey![0], 0);
@@ -121,7 +121,7 @@ void main() {
 
   test('wrong code fails', () async {
     final tv = _FakeTv('482913');
-    final pub = Uint8List.fromList(ascii.encode('QUFBQQ== TVCleanzer@phone\x00'));
+    final pub = Uint8List.fromList(ascii.encode('QUFBQQ== TV-Cleaner@phone\x00'));
     // The fake TV cannot decrypt our PeerInfo and "drops" the connection.
     await expectLater(AdbPairing.run(tv, '111111', pub), throwsA(anything));
   });

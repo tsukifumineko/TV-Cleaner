@@ -69,7 +69,7 @@ public class KeyMapActivity extends Activity {
         HomeKeyService.learn = null;
         list.removeAllViews();
         status.setText(HomeKeyService.running == null
-                ? T.t("Нужна служба кнопки «Домой» TVCleanzer: включите её с телефона на вкладке «Лаунчер».")
+                ? T.t("Нужна служба кнопки «Домой» TV-Cleaner: включите её с телефона на вкладке «Лаунчер».")
                 : T.t("Кнопка пульта может открывать любое приложение. ОК на строке — убрать назначение."));
         row(T.t("Назначить кнопку"), "+", this::learn);
         Map<Integer, String> map = prefs.keyMap();

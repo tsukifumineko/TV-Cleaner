@@ -116,7 +116,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
   }
 
   /// «Отправить файл на ТВ»: any file (IPTV playlist, video, music, document) into the TV's
-  /// Download/TVCleanzer, read from disk piece by piece.
+  /// Download/TV-Cleaner, read from disk piece by piece.
   Future<void> _pickAndSend() async {
     final tv = ref.read(currentTvProvider);
     if (tv == null) return;
@@ -161,7 +161,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
       setState(() {
         _sendOk = true;
         _sentPath = path;
-        _sendMsg = tr('Готово: {0} на телевизоре в «Загрузки» → «TVCleanzer».', [path.split('/').last]);
+        _sendMsg = tr('Готово: {0} на телевизоре в «Загрузки» → «TV-Cleaner».', [path.split('/').last]);
       });
     } catch (e) {
       AppLog.error('send ${picked.name} $len', e);
@@ -189,7 +189,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
       _sendOk = ok;
       _sendMsg = ok
           ? tr('Открыли на телевизоре.')
-          : tr('На телевизоре нет приложения, которое само открывает такой файл. Откройте его из нужного приложения: файл в «Загрузки» → «TVCleanzer».');
+          : tr('На телевизоре нет приложения, которое само открывает такой файл. Откройте его из нужного приложения: файл в «Загрузки» → «TV-Cleaner».');
     });
   }
 
@@ -218,7 +218,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
         ]),
         const Gap(10),
         Text(
-          tr('Плейлист IPTV (.m3u), фильм, музыка, фото, документ — без флешки. Файл ляжет на телевизоре в «Загрузки» → «TVCleanzer». Плейлист потом добавьте в IPTV-приложении: «Добавить плейлист» → «Файл».'),
+          tr('Плейлист IPTV (.m3u), фильм, музыка, фото, документ — без флешки. Файл ляжет на телевизоре в «Загрузки» → «TV-Cleaner». Плейлист потом добавьте в IPTV-приложении: «Добавить плейлист» → «Файл».'),
           style: const TextStyle(fontSize: 13, height: 1.45, color: AppColors.fgMid),
         ),
         const Gap(12),
@@ -462,7 +462,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
         ]),
         const Gap(10),
         Text(
-          tr('Скачайте APK на телефон (например, SmartTube или Кинопоиск для ТВ) и выберите его здесь — TVCleanzer поставит его на телевизор. Нужно для Яндекс ТВ, Сбера и других телевизоров без Google Play. Подходят .apk, .apks и .xapk.'),
+          tr('Скачайте APK на телефон (например, SmartTube или Кинопоиск для ТВ) и выберите его здесь — TV-Cleaner поставит его на телевизор. Нужно для Яндекс ТВ, Сбера и других телевизоров без Google Play. Подходят .apk, .apks и .xapk.'),
           style: const TextStyle(fontSize: 13, height: 1.45, color: AppColors.fgMid),
         ),
         const Gap(12),

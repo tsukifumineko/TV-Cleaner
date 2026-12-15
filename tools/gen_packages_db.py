@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds TVCleanzer assets/packages.json from CleanYourTV per-model lists.
+"""Builds TV-Cleaner assets/packages.json from CleanYourTV per-model lists.
 
 Usage (needs the old packages.json for curated labels):
   mkdir ex && <download https://raw.githubusercontent.com/Gathin23/cleanyourtv/main/examples/<folder>/debloat.txt
@@ -389,7 +389,7 @@ import datetime
 # bump it on every change (yyyymmddNN).
 version = int(os.environ.get('DB_VERSION') or datetime.date.today().strftime('%Y%m%d') + '01')
 doc = {'version': version, 'generated': datetime.date.today().isoformat(),
-       'source': 'CleanYourTV examples (MIT) + TVCleanzer protection',
+       'source': 'CleanYourTV examples (MIT) + TV-Cleaner protection',
        'count': len(out), 'packages': out}
 json.dump(doc, open('packages.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 v = collections.Counter(e['verdict'] for e in out)

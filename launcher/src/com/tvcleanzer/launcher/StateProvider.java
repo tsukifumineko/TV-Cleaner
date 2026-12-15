@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * State for the TVCleanzer phone app, over ADB:
+ * State for the TV-Cleaner phone app, over ADB:
  *   content query --uri content://com.tvcleanzer.launcher.state/apps
  *   content query --uri content://com.tvcleanzer.launcher.state/settings
  *   content query --uri content://com.tvcleanzer.launcher.state/inputs

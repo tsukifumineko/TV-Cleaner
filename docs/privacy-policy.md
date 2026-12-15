@@ -1,9 +1,9 @@
-# Политика конфиденциальности TVCleanzer
+# Политика конфиденциальности TV-Cleaner
 
 Действует с 9 ноября 2026 г. · Разработчик: Meteoric Potential Unipessoal Lda (App Store), Dayava Corporation (Google Play) · Связь: dayavacorp@gmail.com
 
 ## Коротко
-TVCleanzer не собирает и не передаёт ваши личные данные. У приложения нет аккаунтов, рекламы и аналитики.
+TV-Cleaner не собирает и не передаёт ваши личные данные. У приложения нет аккаунтов, рекламы и аналитики.
 
 ## Что делает приложение с сетью
 - **Локальная сеть.** Приложение ищет телевизоры в вашей Wi-Fi сети и подключается к ним по протоколу отладки Android (ADB, порт 5555). Все команды телевизору идут напрямую с телефона по локальной сети и никуда больше не отправляются.
@@ -33,11 +33,11 @@ TVCleanzer не собирает и не передаёт ваши личные 
 
 ---
 
-# TVCleanzer Privacy Policy
+# TV-Cleaner Privacy Policy
 
 Effective November 9, 2026 · Developer: Meteoric Potential Unipessoal Lda (App Store), Dayava Corporation (Google Play) · Contact: dayavacorp@gmail.com
 
-TVCleanzer does not collect or share personal data. No accounts, no ads, no analytics.
+TV-Cleaner does not collect or share personal data. No accounts, no ads, no analytics.
 
 - **Local network:** the app finds TVs on your Wi-Fi and talks to them directly over Android's debugging protocol (ADB, port 5555). Commands go from your phone to your TV and nowhere else.
 - **Pairing by code:** for Google TV with Wireless debugging the app pairs once using the code shown on the TV and then connects over an encrypted channel — still only inside your network.

@@ -202,7 +202,7 @@ class _TerminalScreenState extends State<TerminalScreen> with WidgetsBindingObse
 
   static bool _looksLikeReport(List<String> lines) {
     final text = lines.join('\n');
-    if (text.contains('TVCleanzer') && (text.contains('---') || text.contains('Android'))) return true;
+    if (text.contains('TV-Cleaner') && (text.contains('---') || text.contains('Android'))) return true;
     final stamped = RegExp(r'^\d\d:\d\d:\d\d ');
     return lines.where(stamped.hasMatch).length >= 2;
   }
@@ -298,7 +298,7 @@ class _TerminalScreenState extends State<TerminalScreen> with WidgetsBindingObse
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.fg)),
         const Gap(12),
         Text(
-          tr('Терминал отправляет команды на телевизор напрямую, как «adb shell» с компьютера. TVCleanzer их не проверяет и не может отменить: неверная команда может сломать прошивку или стереть данные.'),
+          tr('Терминал отправляет команды на телевизор напрямую, как «adb shell» с компьютера. TV-Cleaner их не проверяет и не может отменить: неверная команда может сломать прошивку или стереть данные.'),
           style: const TextStyle(fontSize: 15, height: 1.45, color: AppColors.fgMid),
         ),
         const Gap(10),

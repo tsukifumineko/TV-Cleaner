@@ -1,4 +1,4 @@
-tvcleanzer-launcher.apk is the Android TV launcher bundled into the Windows app.
+TV-Cleaner-Launcher.apk is the Android TV launcher bundled into the Windows app.
 
 Windows fork: it is built from launcher/src by tools/build_launcher.ps1
 (no Gradle, no bash). That script copies the signed APK here, and

@@ -90,7 +90,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   /// TVs already asked this run: one quiet try per TV, never in a loop.
   static final Set<String> _launcherChecked = {};
 
-  /// After the scan: an old TVCleanzer Launcher on the TV is brought up to date
+  /// After the scan: an old TV-Cleaner Launcher on the TV is brought up to date
   /// (see [AdbPackageManager.autoUpdateLauncher] for when it does nothing).
   Future<void> _maybeUpdateLauncher() async {
     final tv = widget.device;

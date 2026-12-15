@@ -173,7 +173,7 @@ class _TvLanguageSheetState extends ConsumerState<_TvLanguageSheet> {
               style: const TextStyle(fontSize: 12, color: AppColors.fgMuted),
             ),
             const Gap(4),
-            Text(tr('Меняет наш TVCleanzer Launcher (0.59+), главным экраном он при этом может не быть.'),
+            Text(tr('Меняет наш TV-Cleaner Launcher (0.59+), главным экраном он при этом может не быть.'),
                 style: const TextStyle(fontSize: 12, color: AppColors.fgMuted, height: 1.4)),
             const Gap(8),
             Wrap(spacing: 8, runSpacing: 8, children: [

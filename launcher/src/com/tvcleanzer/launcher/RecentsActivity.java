@@ -171,7 +171,7 @@ public class RecentsActivity extends Activity {
         if (isFinishing()) return;
         shown = new ArrayList<>(list);
         if (list.isEmpty()) {
-            note.setText(T.t("Список недоступен: подключите телефон с TVCleanzer к телевизору один раз, и он откроет доступ."));
+            note.setText(T.t("Список недоступен: подключите телефон с TV-Cleaner к телевизору один раз, и он откроет доступ."));
             return;
         }
         PackageManager pm = getPackageManager();

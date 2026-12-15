@@ -245,7 +245,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     pinned: true,
     expandedHeight: 110,
     flexibleSpace: FlexibleSpaceBar(
-      title: Text('TVCleanzer',
+      title: Text('TV-Cleaner',
         style: GoogleFonts.syne(
           fontWeight: FontWeight.w800,
           fontSize: 22,
@@ -279,7 +279,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ],
   );
 
-  /// «Вышла TVCleanzer 1.3.X»: the browser downloads the APK, Android installs it over this one.
+  /// «Вышла TV-Cleaner 1.3.X»: the browser downloads the APK, Android installs it over this one.
   Widget _buildUpdate((String, String) u) => Container(
     padding: const EdgeInsets.fromLTRB(16, 14, 8, 10),
     decoration: BoxDecoration(
@@ -291,7 +291,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       Row(children: [
         const Icon(Icons.system_update_rounded, color: AppColors.accent, size: 20),
         const Gap(10),
-        Expanded(child: Text(tr('Вышла TVCleanzer {0}', [u.$1]),
+        Expanded(child: Text(tr('Вышла TV-Cleaner {0}', [u.$1]),
           style: const TextStyle(color: AppColors.fg, fontWeight: FontWeight.w600, fontSize: 15))),
       ]),
       const Gap(6),

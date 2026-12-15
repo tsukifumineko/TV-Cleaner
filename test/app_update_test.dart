@@ -13,9 +13,9 @@ void main() {
     final rel = {
       'tag_name': 'v1.3.190',
       'assets': [
-        {'name': 'TVCleanzer-1.3.190-windows-x64.zip', 'browser_download_url': 'https://x/w.zip'},
-        {'name': 'TVCleanzer-Launcher.apk', 'browser_download_url': 'https://x/l.apk'},
-        {'name': 'TVCleanzer-1.3.190.apk', 'browser_download_url': 'https://x/a.apk'},
+        {'name': 'TV-Cleaner-1.3.190-windows-x64.zip', 'browser_download_url': 'https://x/w.zip'},
+        {'name': 'TV-Cleaner-Launcher.apk', 'browser_download_url': 'https://x/l.apk'},
+        {'name': 'TV-Cleaner-1.3.190.apk', 'browser_download_url': 'https://x/a.apk'},
       ],
     };
     expect(AppUpdate.pick(rel, '1.3.188'), ('1.3.190', 'https://x/a.apk'));

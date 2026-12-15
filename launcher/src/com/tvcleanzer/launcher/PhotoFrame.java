@@ -266,7 +266,7 @@ final class PhotoFrame {
     }
 
     // Our own frame-by-frame fade and zoom: View animations obey the TV's "animation scale",
-    // which TVCleanzer's boost halves and many owners turn off, so the photos "clicked".
+    // which TV-Cleaner's boost halves and many owners turn off, so the photos "clicked".
     private static final long FADE_MS = 2500;
     private ImageView fadeIn, fadeOut, zoomView;
     private long fadeStart, zoomStart, zoomMs;

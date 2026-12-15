@@ -158,7 +158,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     } else if (ref.read(remoteProvider).status == RemoteStatus.ready) {
       _snack(kind == AltKind.atv
           ? tr('Готово: пульт работает без отладки.')
-          : tr('Готово: пульт работает через лаунчер по Wi-Fi. Стрелки, «Назад» и текст — когда на ТВ включена служба «TVCleanzer: кнопка Домой».'));
+          : tr('Готово: пульт работает через лаунчер по Wi-Fi. Стрелки, «Назад» и текст — когда на ТВ включена служба «TV-Cleaner: кнопка Домой».'));
     }
   }
 
@@ -245,7 +245,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
       await ref.read(remoteProvider.notifier).text(tv.id, value);
       _text.clear();
     } on NeedsLauncher {
-      _snack(tr('Русский текст передаётся через лаунчер TVCleanzer: установите или обновите его на вкладке «Лаунчер».'));
+      _snack(tr('Русский текст передаётся через лаунчер TV-Cleaner: установите или обновите его на вкладке «Лаунчер».'));
     } catch (_) {
       // status card shows the error
     }
@@ -539,7 +539,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
         title: tr('Экран телефона на телевизоре'),
         stopLabel: tr('Остановить'),
         texts: {
-          'errStart': tr('Сначала нажмите «Повтор экрана» в TVCleanzer.'),
+          'errStart': tr('Сначала нажмите «Повтор экрана» в TV-Cleaner.'),
           'errConnect': tr('Телефон не достучался до телевизора. Проверьте, что они в одной Wi-Fi сети.'),
           'errToken': tr('Телевизор не принял телефон. Попробуйте ещё раз.'),
           'msgClosed': tr('Повтор экрана закончился.'),
@@ -550,7 +550,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
         ref.read(adbServiceProvider).closeMirror(tv);
         return;
       }
-      _snack(tr('Выберите TVCleanzer и нажмите «Начать вещание». Остановить — здесь или красной плашкой вверху экрана.'));
+      _snack(tr('Выберите TV-Cleaner и нажмите «Начать вещание». Остановить — здесь или красной плашкой вверху экрана.'));
       return;
     }
     // the phone's permission first: it opens our port, then the TV is told where to find us
@@ -1336,8 +1336,8 @@ class _MouseLink {
       if (!lan.isOpen) return _noLink;
       if (!lan.canMouse) {
         return lan.kind == AltKind.lan
-            ? tr('Мышь работает, когда включена служба «TVCleanzer: кнопка Домой». Включите её в настройках ТВ: Специальные возможности.')
-            : tr('Без отладки мышь работает через лаунчер TVCleanzer 1.40 или новее.');
+            ? tr('Мышь работает, когда включена служба «TV-Cleaner: кнопка Домой». Включите её в настройках ТВ: Специальные возможности.')
+            : tr('Без отладки мышь работает через лаунчер TV-Cleaner 1.40 или новее.');
       }
       return null;
     }
@@ -1364,7 +1364,7 @@ class _MouseLink {
         AppLog.error('mouse', out.trim());
         _shut();
         if (out.contains('result=2') || out.contains('result=3')) {
-          return tr('Мышь работает, когда включена служба «TVCleanzer: кнопка Домой». Включите её в настройках ТВ: Специальные возможности.');
+          return tr('Мышь работает, когда включена служба «TV-Cleaner: кнопка Домой». Включите её в настройках ТВ: Специальные возможности.');
         }
         if (out.contains('result=4')) return tr('Не получилось подключить мышь. Попробуйте ещё раз.');
         return tr('Обновите лаунчер на ТВ: мышь есть в новой версии.');

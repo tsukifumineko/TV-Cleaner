@@ -239,7 +239,7 @@ public class SettingsActivity extends Activity {
             case "mem":
                 return T.t("Освобождать память по «Домой»") + ": " + (prefs.freeOnHome() ? T.t("Включено") : T.t("Выключено"));
             default:
-                return "TVCleanzer Launcher " + version();
+                return "TV-Cleaner Launcher " + version();
         }
     }
 
@@ -400,7 +400,7 @@ public class SettingsActivity extends Activity {
             });
         }
         if (LiveWall.exists(this)) {
-            // «Живые обои» come from the phone (TVCleanzer → Лаунчер → Обои)
+            // «Живые обои» come from the phone (TV-Cleaner → Лаунчер → Обои)
             pendingHint = T.t("Видео вместо фона. На слабых телевизорах может тормозить.");
             addToggle(skin, T.t("Живые обои"), prefs.liveWallOn(), T.t("Включены"), T.t("Выключены"), v -> {
                 prefs.setLiveWallOn(v);
@@ -440,7 +440,7 @@ public class SettingsActivity extends Activity {
         addToggle(skin, T.t("Сейчас играет"), prefs.nowPlaying(), T.t("Показывать"), T.t("Скрыто"), v -> {
             prefs.setNowPlaying(v);
             if (v && !NowPlaying.allowed(this)) {
-                Toast.makeText(this, T.t("Включите «Сейчас играет» в TVCleanzer на телефоне (Лаунчер → Дополнительно): телефон даст лаунчеру доступ к плееру."),
+                Toast.makeText(this, T.t("Включите «Сейчас играет» в TV-Cleaner на телефоне (Лаунчер → Дополнительно): телефон даст лаунчеру доступ к плееру."),
                         Toast.LENGTH_LONG).show();
             }
         });
@@ -493,7 +493,7 @@ public class SettingsActivity extends Activity {
         addRow(skin, T.t("Кнопка «Домой» всегда сюда"), HomeKeyService.running != null ? T.t("Включено") : T.t("Включить"),
                 () -> {
                     if (HomeKeyService.running == null) {
-                        Toast.makeText(this, T.t("Включите «TVCleanzer Launcher» в списке служб"), Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, T.t("Включите «TV-Cleaner Launcher» в списке служб"), Toast.LENGTH_LONG).show();
                     }
                     openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS);
                 });
@@ -540,7 +540,7 @@ public class SettingsActivity extends Activity {
         pendingHint = T.t("Через сколько телевизор уснёт, если не трогать пульт. «Никогда» — не уснёт посреди фильма.");
         addChoice(skin, T.t("Экран гаснет без пульта"), offNames, Math.max(0, offs.indexOf(curOff)), i -> {
             if (!setScreenOff(offList.get(i))) {
-                Toast.makeText(this, T.t("Нет разрешения. На телефоне в TVCleanzer: вкладка «Лаунчер» → «Сделать главным ещё раз»."),
+                Toast.makeText(this, T.t("Нет разрешения. На телефоне в TV-Cleaner: вкладка «Лаунчер» → «Сделать главным ещё раз»."),
                         Toast.LENGTH_LONG).show();
             }
         });
@@ -568,7 +568,7 @@ public class SettingsActivity extends Activity {
             TextView warn = Ui.text(this, 14, 0xFFFFB547, "sans-serif-medium");
             warn.setSingleLine(false);
             warn.setText(T.t("Родной экран Google TV выключен, чтобы этот лаунчер оставался главным.\n"
-                    + "Удаляйте лаунчер только в приложении TVCleanzer на телефоне\n"
+                    + "Удаляйте лаунчер только в приложении TV-Cleaner на телефоне\n"
                     + "(«Вернуть стандартный лаунчер»), не в настройках телевизора."));
             LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -578,7 +578,7 @@ public class SettingsActivity extends Activity {
         addRow(skin, T.t("Главный экран"), isDefaultHome() ? T.t("Этот лаунчер") : T.t("Выбрать этот лаунчер"),
                 () -> openSettings(Settings.ACTION_HOME_SETTINGS));
         addRow(skin, T.t("Настройки телевизора"), T.t("Открыть"), () -> openSettings(Settings.ACTION_SETTINGS));
-        addHeader(skin, "TVCleanzer Launcher " + version());
+        addHeader(skin, "TV-Cleaner Launcher " + version());
     }
 
     private static String offLabel(int m) {

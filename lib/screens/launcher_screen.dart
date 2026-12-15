@@ -33,7 +33,7 @@ final _knownLaunchers = {
   'ru.sberdevices.starlauncher': tr('Салют ТВ (Сбер)'),
   'com.spocky.projengmenu': 'Projectivy Launcher',
   'me.efesser.flauncher': 'FLauncher',
-  'com.tvcleanzer.launcher': 'TV Cleaner Launcher',
+  'com.tvcleanzer.launcher': 'TV-Cleaner Launcher',
 };
 
 class LauncherScreen extends ConsumerStatefulWidget {
@@ -47,7 +47,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   bool _checked = false;
   String? _launcher;
   String? _error;
-  bool? _installed;     // TVCleanzer Launcher on the TV (null = unknown)
+  bool? _installed;     // TV-Cleaner Launcher on the TV (null = unknown)
   String? _step;        // install/uninstall progress text
   String? _installError;
   int? _version;        // launcher versionCode on the TV
@@ -135,7 +135,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     try {
       Uint8List apk;
       try {
-        final data = await rootBundle.load('assets/launcher/tvcleanzer-launcher.apk');
+        final data = await rootBundle.load('assets/launcher/TV-Cleaner-Launcher.apk');
         apk = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
       } catch (_) {
         throw AdbException(tr('Лаунчер ещё не собран: запустите launcher/build.sh и пересоберите приложение.'));
@@ -179,22 +179,22 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     _bindOk = b != LauncherBind.failed;
     _bindMsg = switch (b) {
       LauncherBind.needsGoogleTvHard => '',
-      LauncherBind.role => tr('Готово: кнопка «Домой» открывает TVCleanzer Launcher.'),
-      LauncherBind.hard => tr('Готово: прошивка возвращала свой лаунчер, поэтому он убран (вернётся кнопкой «Вернуть стандартный лаунчер»). Кнопка «Домой» открывает TVCleanzer Launcher. Удаляйте наш лаунчер только этой кнопкой, не в настройках телевизора.'),
-      LauncherBind.service => tr('Готово: свой лаунчер прошивки остаётся, но кнопку «Домой» и экран при включении перехватывает TVCleanzer Launcher.'),
+      LauncherBind.role => tr('Готово: кнопка «Домой» открывает TV-Cleaner Launcher.'),
+      LauncherBind.hard => tr('Готово: прошивка возвращала свой лаунчер, поэтому он убран (вернётся кнопкой «Вернуть стандартный лаунчер»). Кнопка «Домой» открывает TV-Cleaner Launcher. Удаляйте наш лаунчер только этой кнопкой, не в настройках телевизора.'),
+      LauncherBind.service => tr('Готово: свой лаунчер прошивки остаётся, но кнопку «Домой» и экран при включении перехватывает TV-Cleaner Launcher.'),
       LauncherBind.failed => tr('Лаунчер стоит, но телевизор не даёт сделать его главным: «Домой» открывает свой экран. Нажмите «Сделать главным ещё раз»; если не поможет — откройте лаунчер из списка приложений ТВ и пришлите отчёт через «?».'),
     };
   }
 
   /// Google TV that keeps Home: the only way left is to switch Google TV Home off. Asked,
-  /// with the one thing to remember: remove our launcher only with TVCleanzer.
+  /// with the one thing to remember: remove our launcher only with TV-Cleaner.
   Future<void> _askGoogleTvHard() async {
     if (!mounted) return;
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         title: Text(tr('Закрепить лаунчер надёжно?')),
-        content: Text(tr('Этот Google TV не даёт перехватить кнопку «Домой». Закрепить TVCleanzer Launcher можно, только выключив родной экран Google TV.\n\nВажно: потом удаляйте наш лаунчер ТОЛЬКО через TVCleanzer (кнопка «Вернуть стандартный лаунчер»). Если удалить его в настройках телевизора, останется чёрный экран — родной экран придётся включать вручную в настройках.')),
+        content: Text(tr('Этот Google TV не даёт перехватить кнопку «Домой». Закрепить TV-Cleaner Launcher можно, только выключив родной экран Google TV.\n\nВажно: потом удаляйте наш лаунчер ТОЛЬКО через TV-Cleaner (кнопка «Вернуть стандартный лаунчер»). Если удалить его в настройках телевизора, останется чёрный экран — родной экран придётся включать вручную в настройках.')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Не надо'))),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Закрепить'))),
@@ -304,7 +304,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             const Gap(12),
             SelectableText(code, style: const TextStyle(fontSize: 11, color: AppColors.fgMid)),
             const Gap(10),
-            Text(tr('Друг вводит этот код в TVCleanzer: Лаунчер → Дополнительно → «Ввести код вида». Часы, значки и фон станут как у вас; приложения, избранное и город не передаются.'),
+            Text(tr('Друг вводит этот код в TV-Cleaner: Лаунчер → Дополнительно → «Ввести код вида». Часы, значки и фон станут как у вас; приложения, избранное и город не передаются.'),
                 style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
           ]),
         ),
@@ -735,7 +735,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           // the name and the chip wrap rather than cut the name («TVCleanz…» on a phone)
           Expanded(
             child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              Text('TV Cleaner Launcher',
+              Text('TV-Cleaner Launcher',
                   style: GoogleFonts.syne(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
               if (_installed != null)
                 Container(

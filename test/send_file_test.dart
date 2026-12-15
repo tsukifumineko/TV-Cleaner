@@ -15,7 +15,7 @@ void main() {
 
   test('types for opening on the TV', () {
     expect(AdbPackageManager.mimeOf('list.M3U'), 'audio/x-mpegurl');
-    expect(AdbPackageManager.mimeOf('/sdcard/Download/TVCleanzer/film.mkv'), 'video/*');
+    expect(AdbPackageManager.mimeOf('/sdcard/Download/TV-Cleaner/film.mkv'), 'video/*');
     expect(AdbPackageManager.mimeOf('song.flac'), 'audio/*');
     expect(AdbPackageManager.mimeOf('photo.heic'), 'image/*');
     expect(AdbPackageManager.mimeOf('app.apk'), 'application/vnd.android.package-archive');

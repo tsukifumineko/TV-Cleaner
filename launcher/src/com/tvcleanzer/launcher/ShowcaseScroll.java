@@ -66,7 +66,12 @@ final class ShowcaseScroll extends ScrollView {
         if (appsPage != null && inside(focused, appsPage)) {
             appsPage.getDrawingRect(headingBounds);
             offsetDescendantRectToMyCoords(appsPage, headingBounds);
-            target = Math.max(target, headingBounds.top);
+            if (inside(focused, firstAppsRow) || appsPage.getHeight() <= getHeight()) {
+                target = headingBounds.top;
+            } else {
+                int clearOfStatus = bounds.top - appsPage.getPaddingTop();
+                target = Math.max(headingBounds.top, Math.min(target, clearOfStatus));
+            }
         }
         if (pan != null) pan.cancel();
         if (!motion || target == getScrollY()) {

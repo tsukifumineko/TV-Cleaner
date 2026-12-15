@@ -4,7 +4,7 @@ import 'dart:io';
 import '../models/launcher_look.dart';
 
 /// 1.3.168 «Поделиться видом»: the launcher's look as a code a friend types or pastes into their
-/// TVCleanzer (an idea from couch-tv's design codes). Only what differs from the defaults, plus
+/// TV-Cleaner (an idea from couch-tv's design codes). Only what differs from the defaults, plus
 /// the theme; never the city (weather), apps or favourites. «TVC1-» + gzip + base64url.
 class LookCode {
   LookCode._();

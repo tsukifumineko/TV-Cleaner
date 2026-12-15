@@ -112,7 +112,7 @@ class _PairScreenState extends ConsumerState<PairScreen> {
             _Field(controller: _pairAddr, label: tr('IP-адрес и порт'), hint: '192.168.1.20:37155',
                 keyboard: const TextInputType.numberWithOptions(decimal: true),
                 formatters: [AddrFormatter()],
-                helper: tr('Нет двоеточия на клавиатуре? Поставьте после адреса точку или запятую — TVCleanzer сам заменит её на «:».')),
+                helper: tr('Нет двоеточия на клавиатуре? Поставьте после адреса точку или запятую — TV-Cleaner сам заменит её на «:».')),
             const Gap(12),
             _Field(controller: _code, label: tr('Код'), hint: tr('6 цифр'),
                 keyboard: TextInputType.number,
@@ -129,7 +129,7 @@ class _PairScreenState extends ConsumerState<PairScreen> {
             _Field(controller: _connAddr, label: tr('IP-адрес и порт'), hint: '192.168.1.20:41023',
                 keyboard: const TextInputType.numberWithOptions(decimal: true),
                 formatters: [AddrFormatter()],
-                helper: tr('Нет двоеточия на клавиатуре? Поставьте после адреса точку или запятую — TVCleanzer сам заменит её на «:».'),
+                helper: tr('Нет двоеточия на клавиатуре? Поставьте после адреса точку или запятую — TV-Cleaner сам заменит её на «:».'),
                 autofocus: true),
           ],
           if (_error != null) ...[

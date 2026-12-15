@@ -680,7 +680,7 @@ class AdbClient {
     }
     put(k.e.toInt());
 
-    return _cString('${base64.encode(bd.buffer.asUint8List())} TVCleanzer@phone');
+    return _cString('${base64.encode(bd.buffer.asUint8List())} TV-Cleaner@phone');
   }
 
   /// -n0^-1 mod 2^32 (Newton iteration, 5 rounds = 32 bits).

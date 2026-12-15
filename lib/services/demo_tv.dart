@@ -364,7 +364,7 @@ class DemoAdbClient extends AdbClient {
     }
     if (c.startsWith('dumpsys accessibility')) {
       final on = (s.secure['enabled_accessibility_services'] ?? '').contains('tvcleanzer');
-      return on ? '  Bound services:{Service[label=TVCleanzer: кнопка Домой]}\n' : '  Bound services:{}\n';
+      return on ? '  Bound services:{Service[label=TV-Cleaner: кнопка Домой]}\n' : '  Bound services:{}\n';
     }
     if (c == 'settings get system screen_off_timeout') return '${s.settings['screen_off_timeout'] ?? '900000'}\n';
     if (c.startsWith('settings put system screen_off_timeout ')) {

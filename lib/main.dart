@@ -75,20 +75,20 @@ Future<void> main() async {
     container.read(selectedSkinProvider.notifier).load(),
   ]);
   final first = await OnboardingScreen.needed(hasTv: container.read(currentTvProvider) != null);
-  runApp(UncontrolledProviderScope(container: container, child: TvCleanzerApp(firstRun: first)));
+  runApp(UncontrolledProviderScope(container: container, child: TvCleanerApp(firstRun: first)));
   PackageDb.refresh().then((changed) {
     if (changed) AdbPackageManager.resetDb();
   });
 }
 
-class TvCleanzerApp extends StatelessWidget {
+class TvCleanerApp extends StatelessWidget {
   final bool firstRun;
-  const TvCleanzerApp({super.key, this.firstRun = false});
+  const TvCleanerApp({super.key, this.firstRun = false});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'TVCleanzer',
+      title: 'TV-Cleaner',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.buildTheme(),
       home: firstRun ? const OnboardingScreen(firstRun: true) : const RootShell(),

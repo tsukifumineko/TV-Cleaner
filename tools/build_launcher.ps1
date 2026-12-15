@@ -5,7 +5,7 @@
 .DESCRIPTION
   PowerShell port of the upstream launcher/build.sh:
   aapt2 compile/link -> javac -> d8 -> classes.dex into the APK -> zipalign -> apksigner.
-  The result is copied to assets\launcher\tvcleanzer-launcher.apk, so the next
+  The result is copied to assets\launcher\TV-Cleaner-Launcher.apk, so the next
   `flutter build windows --release` embeds the NEW launcher into the Windows app.
 
   Requirements: JDK 17+ (javac, keytool on PATH) and an Android SDK with
@@ -117,7 +117,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $build 'classes'), (Join-Pa
 $resZip    = Join-Path $build 'res.zip'
 $unsigned  = Join-Path $build 'unsigned.apk'
 $aligned   = Join-Path $build 'aligned.apk'
-$signed    = Join-Path $build 'tvcleanzer-launcher.apk'
+$signed    = Join-Path $build 'TV-Cleaner-Launcher.apk'
 
 & $aapt2 compile --dir (Join-Path $launcher 'res') -o $resZip
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 compile failed' }
@@ -158,7 +158,7 @@ if (-not (Test-Path $Keystore)) {
     New-Item -ItemType Directory -Force -Path (Split-Path $Keystore -Parent) | Out-Null
     & keytool -genkeypair -keystore $Keystore -alias launcher -keyalg RSA -keysize 2048 `
         -validity 10000 -storepass $StorePass -keypass $StorePass `
-        -dname 'CN=TVCleanzer Launcher (Windows fork)' | Out-Null
+        -dname 'CN=TV-Cleaner Launcher (Windows fork)' | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'keytool failed' }
     Write-Host "Created $Keystore — keep it: updates must use the same key."
 }
@@ -172,7 +172,7 @@ if ($LASTEXITCODE -ne 0) { throw 'apksigner verify failed' }
 # ── 5. Bundle into the Windows app ───────────────────────────────────────────
 $assets = Join-Path $repo 'assets\launcher'
 New-Item -ItemType Directory -Force -Path $assets | Out-Null
-Copy-Item $signed (Join-Path $assets 'tvcleanzer-launcher.apk') -Force
+Copy-Item $signed (Join-Path $assets 'TV-Cleaner-Launcher.apk') -Force
 Write-Host ''
 Write-Host "OK  ->  $signed"
-Write-Host "OK  ->  assets\launcher\tvcleanzer-launcher.apk  (embedded by flutter build windows)"
+Write-Host "OK  ->  assets\launcher\TV-Cleaner-Launcher.apk  (embedded by flutter build windows)"

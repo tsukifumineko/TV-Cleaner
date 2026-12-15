@@ -242,7 +242,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(tr('Скопировано. Вставьте в чат TVCleanzer в Telegram и допишите, что случилось.')),
+      content: Text(tr('Скопировано. Вставьте в чат TV-Cleaner в Telegram и допишите, что случилось.')),
       duration: const Duration(seconds: 5),
     ));
   }
@@ -344,7 +344,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           const Gap(28),
           _title(tr('Подключим телевизор')),
           const Gap(12),
-          _para(tr('Пара минут: выберите свой телевизор, включите на нём отладку по подсказкам — и TVCleanzer подключится сам.')),
+          _para(tr('Пара минут: выберите свой телевизор, включите на нём отладку по подсказкам — и TV-Cleaner подключится сам.')),
           const Gap(12),
           _para(tr('Телефон и телевизор — в одной сети, VPN на телефоне выключен.'), color: AppColors.fgMuted, size: 14),
           if (Platform.isIOS) ...[
@@ -501,7 +501,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       children: [
         const Icon(Icons.block_rounded, size: 48, color: AppColors.danger),
         const Gap(16),
-        _title(tr('С этим телевизором TVCleanzer не работает')),
+        _title(tr('С этим телевизором TV-Cleaner не работает')),
         const Gap(12),
         for (final s in g.steps) ...[_para(s), const Gap(8)],
         const Gap(16),
@@ -589,7 +589,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       children: [
         _title(tr('Ищем телевизор…')),
         const Gap(10),
-        _para(tr('Как только отладка включится, TVCleanzer подключится сам. Держите телевизор включённым.')),
+        _para(tr('Как только отладка включится, TV-Cleaner подключится сам. Держите телевизор включённым.')),
         const Gap(20),
         AnimatedCrossFade(
           duration: const Duration(milliseconds: 300),
@@ -688,7 +688,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           tr('Телефон не в Wi‑Fi. Подключите его к той же сети, что и телевизор.')),
       _Live.connecting => (Icons.sync_rounded, AppColors.accent, tr('Нашли телевизор, подключаемся…')),
       _Live.approve => (Icons.touch_app_rounded, AppColors.warn,
-          tr('Это TVCleanzer. Отметьте «Всегда разрешать с этого компьютера» и нажмите «ОК» — тогда вопрос больше не появится.')),
+          tr('Это TV-Cleaner. Отметьте «Всегда разрешать с этого компьютера» и нажмите «ОК» — тогда вопрос больше не появится.')),
       _Live.rejected => (Icons.block_rounded, AppColors.danger,
           tr('Телевизор отказал в подключении. Скоро спросим снова — на телевизоре нажмите «ОК».')),
       _ => (Icons.search_rounded, AppColors.fgMid, tr('Ищем телевизоры в сети…')),
@@ -703,7 +703,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           tr('Видим «{0}» в сети — отладка на нём пока выключена.', [seenTv.title]));
     } else if (seenOther != null) {
       (icon, color, text) = (Icons.block_rounded, AppColors.fgMid,
-          tr('В сети {0} — это не Android, с ним TVCleanzer не работает.', [seenOther.title]));
+          tr('В сети {0} — это не Android, с ним TV-Cleaner не работает.', [seenOther.title]));
     }
     final quiet = _live == _Live.searching && seenTv == null && seenOther == null;
     final title = _live == _Live.approve ? tr('Телевизор спрашивает «Разрешить отладку?»') : null;

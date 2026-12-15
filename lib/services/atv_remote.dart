@@ -3,7 +3,7 @@
 // 6-character code once, the phone keeps its own certificate, and from then on keys, text,
 // power, volume and app links go over TLS on port 6466 (pairing on 6467).
 //
-// Written for TVCleanzer after the open description of the protocol (Aymkdn's wiki
+// Written for TV-Cleaner after the open description of the protocol (Aymkdn's wiki
 // «Google TV (aka Android TV) Remote Control (v2)») and the MIT-licensed androidtvremote2 by
 // tronikos; the messages and the pairing hash are the same, the code is ours. Pure Dart (dart:io +
 // pointycastle), no Flutter, so it is tested on a computer against a fake TV
@@ -122,7 +122,7 @@ class AtvPairing {
   final int port;
   SecureSocket? _s;
   _Frames? _f;
-  AtvPairing(this.host, this.id, {this.clientName = 'TVCleanzer', this.port = atvPairPort});
+  AtvPairing(this.host, this.id, {this.clientName = 'TV-Cleaner', this.port = atvPairPort});
 
   Future<void> start({Duration timeout = const Duration(seconds: 10)}) async {
     try {

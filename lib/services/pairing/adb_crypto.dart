@@ -52,12 +52,12 @@ class AdbCrypto {
         _tlv(0x04, pkcs1(n, e, d)),
       ]);
 
-  /// Self-signed X.509 v3 certificate (SHA256withRSA), CN=TVCleanzer.
+  /// Self-signed X.509 v3 certificate (SHA256withRSA), CN=TV-Cleaner.
   /// Returns (certificateDer, tbsDer) — tbs only for tests.
   static (Uint8List, Uint8List) selfSignedCert(BigInt n, BigInt e, BigInt d, {DateTime? now}) {
     final t = (now ?? DateTime.now().toUtc()).subtract(const Duration(days: 1));
     final name = _seq([
-      _tlv(0x31, _seq([_oid([2, 5, 4, 3]), _tlv(0x0c, utf8.encode('TVCleanzer'))])),
+      _tlv(0x31, _seq([_oid([2, 5, 4, 3]), _tlv(0x0c, utf8.encode('TV-Cleaner'))])),
     ]);
     final sigAlg = _seq([_oid([1, 2, 840, 113549, 1, 1, 11]), _null()]);
     final spki = _seq([

@@ -137,7 +137,7 @@ class NoAdb {
     final have = _decode(store.get(_idKey));
     final id = AtvIdentity.fromJson(have);
     if (id != null) return id;
-    final made = await Isolate.run(() => AtvIdentity.generate('TVCleanzer'));
+    final made = await Isolate.run(() => AtvIdentity.generate('TV-Cleaner'));
     await store.set(_idKey, jsonEncode(made.toJson()));
     return made;
   }

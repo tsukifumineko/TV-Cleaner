@@ -605,8 +605,8 @@ final class LanRemote {
             box.addView(big);
             TextView sub = new TextView(c);
             sub.setText(phone == null || phone.isEmpty()
-                    ? T.t("Введите его в TVCleanzer на телефоне")
-                    : T.f("Введите его в TVCleanzer на телефоне «{0}»", phone));
+                    ? T.t("Введите его в TV-Cleaner на телефоне")
+                    : T.f("Введите его в TV-Cleaner на телефоне «{0}»", phone));
             sub.setTextColor(0x99FFFFFF);
             sub.setTextSize(15);
             sub.setGravity(Gravity.CENTER);

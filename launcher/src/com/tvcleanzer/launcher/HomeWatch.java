@@ -146,7 +146,7 @@ public class HomeWatch extends Service {
             nm.createNotificationChannel(new NotificationChannel("watch", "Home", NotificationManager.IMPORTANCE_MIN));
             Notification n = new Notification.Builder(this, "watch")
                     .setSmallIcon(getApplicationInfo().icon)
-                    .setContentTitle("TVCleanzer")
+                    .setContentTitle("TV-Cleaner")
                     .setOngoing(true)
                     .build();
             if (android.os.Build.VERSION.SDK_INT >= 34) {

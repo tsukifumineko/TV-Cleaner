@@ -14,7 +14,7 @@ import 'current_tv.dart';
 import '../l10n/l10n.dart';
 enum RemoteStatus { idle, connecting, ready, error, needsPair }
 
-/// Non-Latin text needs TVCleanzer Launcher 0.42+ on the TV.
+/// Non-Latin text needs TV-Cleaner Launcher 0.42+ on the TV.
 class NeedsLauncher implements Exception {
   const NeedsLauncher();
 }
@@ -163,7 +163,7 @@ class RemoteController extends StateNotifier<RemoteState> {
     l.onBack = (line) => _mouseBack(ip, line, l);
     l.onRefused = (what) {
       if (what == 'mouse') {
-        _notices.add(tr('Без отладки эта кнопка работает, когда на ТВ включена служба «TVCleanzer: кнопка Домой» (Настройки → Специальные возможности).'));
+        _notices.add(tr('Без отладки эта кнопка работает, когда на ТВ включена служба «TV-Cleaner: кнопка Домой» (Настройки → Специальные возможности).'));
       }
     };
   }
@@ -244,7 +244,7 @@ class RemoteController extends StateNotifier<RemoteState> {
     if (a.kind == AltKind.lan) a.onBack = (line) => _mouseBack(ip, line, a);
     a.onRefused = (what) {
       if (what.startsWith('k ') || what == 't' || what == 'mouse') {
-        _notices.add(tr('Без отладки эта кнопка работает, когда на ТВ включена служба «TVCleanzer: кнопка Домой» (Настройки → Специальные возможности).'));
+        _notices.add(tr('Без отладки эта кнопка работает, когда на ТВ включена служба «TV-Cleaner: кнопка Домой» (Настройки → Специальные возможности).'));
       }
     };
     _set(RemoteState(RemoteStatus.ready, null, a.kind));

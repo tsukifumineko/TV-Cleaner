@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-/** Settings pushed from the TVCleanzer phone app over ADB. */
+/** Settings pushed from the TV-Cleaner phone app over ADB. */
 public class ConfigReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -20,7 +20,7 @@ public class ConfigReceiver extends BroadcastReceiver {
             try {
                 android.content.ClipboardManager cm =
                         (android.content.ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
-                cm.setPrimaryClip(android.content.ClipData.newPlainText("TVCleanzer", text));
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("TV-Cleaner", text));
                 setResultCode(1);
             } catch (Throwable ignored) {}
             return;

@@ -437,7 +437,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         if (!ok) {
             powerAsked = 0;
-            android.widget.Toast.makeText(this, T.t("Меню питания открывается, когда включена служба «TVCleanzer: кнопка Домой» (Настройки → Специальные возможности)."),
+            android.widget.Toast.makeText(this, T.t("Меню питания открывается, когда включена служба «TV-Cleaner: кнопка Домой» (Настройки → Специальные возможности)."),
                     android.widget.Toast.LENGTH_LONG).show();
         } else {
             android.widget.Toast.makeText(this, T.t("Открываю меню питания…"), android.widget.Toast.LENGTH_SHORT).show();
@@ -1061,6 +1061,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             page.addView(appsPage, new LinearLayout.LayoutParams(-1, -2));
             if (separatePage) {
                 showcaseScroll.appsPage = appsPage;
+                appsPage.setGravity(Gravity.CENTER_VERTICAL);
+                appsPage.setPadding(0, padV + Ui.dp(this, 46), 0, padV);
                 showcaseScroll.addOnLayoutChangeListener((v, l, t, r, bottom, ol, ot, or, ob) -> {
                     int height = bottom - t;
                     if (appsPage.getMinimumHeight() != height) appsPage.setMinimumHeight(height);
@@ -2949,7 +2951,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                         // a Bluetooth remote would go dead with it: say so first
                         new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
                                 .setTitle(T.t("Выключить Bluetooth?"))
-                                .setMessage(T.t("Пульт или клавиатура подключены по Bluetooth: после выключения они перестанут работать. Включить обратно можно кнопками на самом телевизоре или из TVCleanzer на телефоне («Пульт»)."))
+                                .setMessage(T.t("Пульт или клавиатура подключены по Bluetooth: после выключения они перестанут работать. Включить обратно можно кнопками на самом телевизоре или из TV-Cleaner на телефоне («Пульт»)."))
                                 .setPositiveButton(T.t("Выключить"), (d2, w2) -> switchBluetooth(false))
                                 .setNegativeButton(T.t("Отмена"), null)
                                 .show();

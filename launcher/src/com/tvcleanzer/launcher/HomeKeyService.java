@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Keeps TVCleanzer Launcher as the home screen on firmwares that hard-wire
+ * Keeps TV-Cleaner Launcher as the home screen on firmwares that hard-wire
  * Home to their own launcher (same idea as HomeKey on Xiaomi):
  *  - Home key on the remote opens our launcher;
  *  - if the stock launcher pops up by itself (boot, wake, after HDMI) we
@@ -313,8 +313,8 @@ public class HomeKeyService extends AccessibilityService {
     private final Set<String> playsInputs = new HashSet<>();
     private String lastCls = "";
 
-    /** For «?» reports and adb: logcat -d -s TVCleanzerHome */
-    static void log(String s) { android.util.Log.i("TVCleanzerHome", s); }
+    /** For «?» reports and adb: logcat -d -s TV-CleanerHome */
+    static void log(String s) { android.util.Log.i("TV-CleanerHome", s); }
 
     /** Is [cls] of [pkg] the stock home screen itself (not a panel, not an input playing)? */
     private boolean stockHomeScreen(String pkg, String cls) {
@@ -474,7 +474,7 @@ public class HomeKeyService extends AccessibilityService {
      *  own repeats reach us as DOWN with repeatCount > 0 but go no further once filtered; 0.28
      *  stepped aside for them and nothing happened. Now every repeat is a volume step made here,
      *  and if a remote sends no repeats at all we keep stepping while the key is held.
-     *  Check on a TV: logcat -d -s TVCleanzerVol */
+     *  Check on a TV: logcat -d -s TV-CleanerVol */
     private boolean volumeKey(KeyEvent e) {
         int code = e.getKeyCode();
         if (code != KeyEvent.KEYCODE_VOLUME_UP && code != KeyEvent.KEYCODE_VOLUME_DOWN) return false;
@@ -498,7 +498,7 @@ public class HomeKeyService extends AccessibilityService {
         if (e.getRepeatCount() > 0) {
             volRepeats++;
             stopVolRepeat(); // the remote repeats by itself: one step per repeat
-            if (e.getRepeatCount() == 1) android.util.Log.i("TVCleanzerVol", "remote repeats");
+            if (e.getRepeatCount() == 1) android.util.Log.i("TV-CleanerVol", "remote repeats");
             // 1.73: no faster than one step per VOL_GAP ms (Serg, TCL 55C745: «сильно быстрая»,
             // its remote repeats every ~50 ms)
             long now = android.os.SystemClock.uptimeMillis();
@@ -513,7 +513,7 @@ public class HomeKeyService extends AccessibilityService {
                 // kept rising long after the key was let go (#118)
                 // 1.76: half the scale at least — a TCL (0–100) stopped at 26 while still held (Serg)
                 if (++steps > volCap()) { stopVolRepeat(); return; }
-                if (steps == 1) android.util.Log.i("TVCleanzerVol", "no repeats from the remote: stepping");
+                if (steps == 1) android.util.Log.i("TV-CleanerVol", "no repeats from the remote: stepping");
                 volumeStep(dir);
                 handler.postDelayed(this, VOL_GAP);
             }
@@ -588,7 +588,7 @@ public class HomeKeyService extends AccessibilityService {
                 log("volume: a tap moved " + was + "→" + now + " — the TV takes Volume before the filter too; kept by us now");
             }
         } catch (Throwable t) {
-            android.util.Log.w("TVCleanzerVol", "settle: " + t);
+            android.util.Log.w("TV-CleanerVol", "settle: " + t);
         }
     }
 
@@ -610,7 +610,7 @@ public class HomeKeyService extends AccessibilityService {
     /** 0.100: a Haier (Android 11, Google TV home on) — held Volume moved one step only: the first
      *  press is the system's own, the repeats are ours, and our «suggested» step changed nothing
      *  there. Now a step that changed nothing is made on the music stream directly, and the first
-     *  hold says in the report (TVCleanzerHome) what happened. */
+     *  hold says in the report (TV-CleanerHome) what happened. */
     private void volumeStep(int dir) {
         try {
             final AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
@@ -643,11 +643,11 @@ public class HomeKeyService extends AccessibilityService {
                                 + (volWay == 0 ? "none worked" : volWay == 1 ? "suggested" : volWay == 2 ? "music" : "set") + ")");
                     }
                 } catch (Throwable t) {
-                    android.util.Log.w("TVCleanzerVol", "check failed: " + t);
+                    android.util.Log.w("TV-CleanerVol", "check failed: " + t);
                 }
             }, 250);
         } catch (Throwable t) {
-            android.util.Log.w("TVCleanzerVol", "step failed: " + t);
+            android.util.Log.w("TV-CleanerVol", "step failed: " + t);
             if (!volLogged) { volLogged = true; log("volume held: " + t); }
         }
     }
@@ -841,7 +841,7 @@ public class HomeKeyService extends AccessibilityService {
             nightView = v;
             nightShown = level;
         } catch (Throwable t) {
-            android.util.Log.w("TVCleanzerNight", "overlay: " + t);
+            android.util.Log.w("TV-CleanerNight", "overlay: " + t);
             nightShown = 0;
         }
     }

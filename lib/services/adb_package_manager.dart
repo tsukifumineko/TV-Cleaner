@@ -136,7 +136,7 @@ class AdbPackageManager {
       // this TV's screen — Xiaomi's shop demo «floatingframe» stayed «to remove» for ever (MZTU0).
       var raw = await adb.shell('pm list packages --user 0 2>/dev/null');
       if (_parsePackageList(raw).isEmpty) raw = await adb.shell('pm list packages');
-      // Disabled packages are already hidden (by TVCleanzer on Sber/Yandex, or by the owner).
+      // Disabled packages are already hidden (by TV-Cleaner on Sber/Yandex, or by the owner).
       final disabled = _parsePackageList(await adb.shell('pm list packages -d 2>/dev/null')).toSet();
       final pkgs = _parsePackageList(raw).where((p) => !disabled.contains(p)).toList();
       // Chinese Xiaomi firmware: the careful mode ([chinaXiaomi]).
@@ -202,7 +202,7 @@ class AdbPackageManager {
             reason = tr('Установлено не прошивкой, а вами или магазином. Уберите, только если точно не пользуетесь.');
           } else {
             if (verdict == PackageVerdict.caution) verdict = PackageVerdict.keep;
-            if (entry != null) reason = tr('Ваше приложение: TVCleanzer его не трогает.');
+            if (entry != null) reason = tr('Ваше приложение: TV-Cleaner его не трогает.');
           }
         } else if (entry == null) {
           label = realNames[name];
@@ -619,10 +619,10 @@ class AdbPackageManager {
     return failures == 0;
   }
 
-  /// What TVCleanzer switched off on this TV, one package per line (see [clean]).
+  /// What TV-Cleaner switched off on this TV, one package per line (see [clean]).
   static const _hiddenFile = '/data/local/tmp/tvcleanzer_hidden';
 
-  /// «Вернуть всё скрытое»: switches back on everything TVCleanzer may have hidden on
+  /// «Вернуть всё скрытое»: switches back on everything TV-Cleaner may have hidden on
   /// [device] that is hidden now — the TV's own list ([_hiddenFile]), [known] (History on this
   /// phone) and apps our database suggests hiding — and puts 0.5× animations back to 1×.
   /// Never stock home screens (that is «Вернуть стандартный лаунчер», it also unpins ours) and
@@ -730,7 +730,7 @@ class AdbPackageManager {
     }
   }
 
-  // ── TVCleanzer Launcher ───────────────────────────────────────────────────
+  // ── TV-Cleaner Launcher ───────────────────────────────────────────────────
 
   static const launcherPkg = 'com.tvcleanzer.launcher';
   static const launcherHome = '$launcherPkg/.HomeActivity';
@@ -742,7 +742,7 @@ class AdbPackageManager {
   // Kept above upstream 194 so the app offers «Обновить лаунчер» to TVs that still have the
   // official launcher (its APK uses another key; installLauncher() clean-reinstalls it while
   // preserving favourites).
-  static const bundledLauncherVersion = 209;
+  static const bundledLauncherVersion = 210;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -828,14 +828,14 @@ class AdbPackageManager {
   /// The launcher APK bundled with this app, or null in a build without it.
   static Future<Uint8List?> bundledLauncherApk() async {
     try {
-      final data = await rootBundle.load('assets/launcher/tvcleanzer-launcher.apk');
+      final data = await rootBundle.load('assets/launcher/TV-Cleaner-Launcher.apk');
       return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
     } catch (_) {
       return null;
     }
   }
 
-  /// Brings the TV's TVCleanzer Launcher up to the bundled version when it is older: owners
+  /// Brings the TV's TV-Cleaner Launcher up to the bundled version when it is older: owners
   /// never pressed «Обновить лаунчер» and kept fixed bugs (a Philips spoke and paused YouTube
   /// on Volume with an old launcher, until the owner updated it by hand). Careful:
   ///  * only when our launcher is installed and older — never installs it on its own;
@@ -967,9 +967,9 @@ class AdbPackageManager {
     Future<String> dump() => adb.shell('uiautomator dump /data/local/tmp/tvc_ui.xml >/dev/null 2>&1; '
         'cat /data/local/tmp/tvc_ui.xml 2>/dev/null; rm -f /data/local/tmp/tvc_ui.xml');
     try {
-      final item = uiPoint(await dump(), (t, _) => t == 'TV Cleaner');
+      final item = uiPoint(await dump(), (t, _) => t == 'TV-Cleaner');
       if (item == null) {
-        AppLog.error('home chooser', 'no TV Cleaner in the list');
+        AppLog.error('home chooser', 'no TV-Cleaner in the list');
         return false;
       }
       await adb.shell('input tap ${item.$1} ${item.$2}');
@@ -1018,7 +1018,7 @@ class AdbPackageManager {
 
   /// Tells our launcher whether the TV's own home screen is switched off (also on TVs
   /// pinned by 1.3.17–1.3.22, which did it without asking): then its settings warn to
-  /// remove it only with TVCleanzer, never in the TV's settings (black screen otherwise).
+  /// remove it only with TV-Cleaner, never in the TV's settings (black screen otherwise).
   Future<void> _syncStockOff(AdbClient adb) async {
     try {
       final disabled = _parsePackageList(await adb.shell('pm list packages -d')).toSet();
@@ -1198,7 +1198,7 @@ class AdbPackageManager {
       }
       if (off.isNotEmpty) {
         await adb.shell('cmd role add-role-holder android.app.role.HOME $launcherPkg');
-        // the launcher then warns in its settings: remove it only with TVCleanzer ([_syncStockOff])
+        // the launcher then warns in its settings: remove it only with TV-Cleaner ([_syncStockOff])
         if (await _homeOpensOurs(adb) && await _networkUp(adb)) {
           await _keepGuard(adb, token);
           return LauncherBind.hard;
@@ -1240,7 +1240,7 @@ class AdbPackageManager {
     return handlers.every((p) => _googleTvHomes.contains(p) || p == launcherPkg);
   }
 
-  /// Firmware homes TVCleanzer switched off on this TV (see [_firmwareHome]), one per line.
+  /// Firmware homes TV-Cleaner switched off on this TV (see [_firmwareHome]), one per line.
   static const _firmwareHomesFile = '/data/local/tmp/tvcleanzer_homes';
 
   /// Firmware homes known to be started by Home directly, without declaring HOME.
@@ -1507,7 +1507,7 @@ class AdbPackageManager {
     }
   }
 
-  /// The stock homes TVCleanzer may have switched off on this TV, and so may switch back on.
+  /// The stock homes TV-Cleaner may have switched off on this TV, and so may switch back on.
   /// Google TV: only launcherx and its setup screen. Its old Android TV home (tvlauncher,
   /// leanback) comes switched off from the factory there and must stay off: turning it on
   /// with «Вернуть стандартный лаунчер» left a Google TV box restarting in a loop.
@@ -1525,7 +1525,7 @@ class AdbPackageManager {
     }
   }
 
-  /// Removes TVCleanzer Launcher; the TV falls back to its own home screen.
+  /// Removes TV-Cleaner Launcher; the TV falls back to its own home screen.
   Future<void> uninstallLauncher(TvDevice device) async {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     try {
@@ -1701,7 +1701,7 @@ class AdbPackageManager {
     final out = await adb.shell('pm path $launcherPkg 2>/dev/null');
     if (!out.contains('package:')) {
       AppLog.error('wallpaper', 'no launcher on the TV');
-      throw AdbException(tr('Обои показывает лаунчер TVCleanzer, а на телевизоре его нет. Установите его на вкладке «Лаунчер».'));
+      throw AdbException(tr('Обои показывает лаунчер TV-Cleaner, а на телевизоре его нет. Установите его на вкладке «Лаунчер».'));
     }
   }
 
@@ -1798,7 +1798,7 @@ class AdbPackageManager {
           // launcher 0.87: «playing W×H» first, then «can't play here (no picture …)» if the
           // decoder gives nothing (a 4K clip on a TCL said «playing 3840x2160» and showed none)
           if (now.contains('playing') && i < 17) continue;
-          AppLog.error('live wallpaper', now.replaceFirst(RegExp(r'^.*TVCleanzerHome: '), ''));
+          AppLog.error('live wallpaper', now.replaceFirst(RegExp(r'^.*TV-CleanerHome: '), ''));
           if (now.contains("can't play")) throw AdbException(tr('Телевизор не смог показать это видео — скорее всего, оно в 4K или слишком тяжёлое. Выберите видео в 1080p или короче. Пока на главном экране будет фото.'));
           break;
         }
@@ -1810,7 +1810,7 @@ class AdbPackageManager {
 
   /// The launcher's last word about the video (launcher 0.86+: «playing W×H» / «can't play here»).
   Future<String> _liveLine(AdbClient adb) async =>
-      (await adb.shell('logcat -d -s TVCleanzerHome:I 2>/dev/null | grep "live wallpaper" | tail -1')).trim();
+      (await adb.shell('logcat -d -s TV-CleanerHome:I 2>/dev/null | grep "live wallpaper" | tail -1')).trim();
 
   Future<void> removeLiveWall(TvDevice device) => _apply(device, '--es liveWall none');
 
@@ -2132,7 +2132,7 @@ class AdbPackageManager {
           .firstMatch(await adb.shell('dumpsys package $launcherPkg 2>/dev/null | grep -m1 versionName'))
           ?.group(1);
       // by tag: a busy TCL logcat pushed our lines out of the last 2000 within seconds
-      final ours = await adb.shell('logcat -d -s TVCleanzerHome:I 2>/dev/null | grep -v "^-" | tail -7');
+      final ours = await adb.shell('logcat -d -s TV-CleanerHome:I 2>/dev/null | grep -v "^-" | tail -7');
       final blocked = await adb.shell('logcat -d 2>/dev/null | '
           'grep -iE "background activity start|abort.*tvcleanzer|app switch" | tail -2');
       final lines = '$ours\n$blocked'.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
@@ -2284,7 +2284,7 @@ class AdbPackageManager {
 
   /// versionCode of the launcher on the TV, 0 if it is not installed.
   /// For «Сообщить о проблеме»: the launcher version and what its Home-key service did last
-  /// (launcher 0.65+ logs it as TVCleanzerHome). Empty when the TV does not answer.
+  /// (launcher 0.65+ logs it as TV-CleanerHome). Empty when the TV does not answer.
   Future<String> launcherServiceLog(TvDevice device) async {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     // 1.3.104: each command gets a few seconds (a slow TCL left the whole block empty); a
@@ -2316,7 +2316,7 @@ class AdbPackageManager {
               .firstMatch(await sh('dumpsys package $launcherPkg 2>/dev/null | grep -m1 "stopped="'))
               ?.group(1) ??
           '?';
-      final out = await sh('logcat -d -s TVCleanzerHome:I 2>/dev/null | grep -v "^-" | tail -12');
+      final out = await sh('logcat -d -s TV-CleanerHome:I 2>/dev/null | grep -v "^-" | tail -12');
       final lines = out
           .split('\n')
           .map((l) => l.trim())
@@ -2324,7 +2324,7 @@ class AdbPackageManager {
           .map((l) {
             final i = l.indexOf(RegExp(r' [IWE] '));
             final t = l.length > 18 ? l.substring(6, 14) : '';
-            var m = i < 0 ? l : l.substring(i + 3).replaceFirst('TVCleanzerHome: ', '');
+            var m = i < 0 ? l : l.substring(i + 3).replaceFirst('TV-CleanerHome: ', '');
             if (m.length > 160) m = '${m.substring(0, 160)}…';
             return '$t $m';
           })
@@ -2336,7 +2336,7 @@ class AdbPackageManager {
       final crash = (await sh('logcat -d -b crash 2>/dev/null | grep -A3 "Process: com.tvcleanzer.launcher" | tail -4; '
               'logcat -d 2>/dev/null | grep -iE "tvcleanzer.launcher/.HomeKeyService|accessibilityservice.*tvcleanzer" | tail -3; '
               'logcat -d 2>/dev/null | grep -iE "(ANR in|Killing|has died|lowmemorykiller|am_kill).*com.tvcleanzer.launcher" | tail -3; '
-              'logcat -d -s TVCleanzerHome:I 2>/dev/null | grep "last crash" | tail -1', 8))
+              'logcat -d -s TV-CleanerHome:I 2>/dev/null | grep "last crash" | tail -1', 8))
           .split('\n')
           .map((l) => l.trim())
           .where((l) => l.isNotEmpty)
@@ -2406,7 +2406,7 @@ class AdbPackageManager {
     'com.spotify.tv.android': 'Spotify', 'com.android.tv.settings': 'Настройки',
     'com.android.vending': 'Google Play', 'com.yandex.tv.home': 'Яндекс ТВ',
     'ru.sberdevices.starlauncher': 'Салют ТВ', 'ru.sberdevices.starmarket': 'Каталог приложений Сбера',
-    'com.spocky.projengmenu': 'Projectivy Launcher', 'com.tvcleanzer.launcher': 'TV Cleaner Launcher',
+    'com.spocky.projengmenu': 'Projectivy Launcher', 'com.tvcleanzer.launcher': 'TV-Cleaner Launcher',
     'ru.vk.store.tv': 'RuStore', 'com.vk.tv': 'VK Видео', 'ru.rutube.app': 'Rutube',
     'ru.kinopoisk.tv': 'Кинопоиск', 'ru.more.play': 'Okko', 'ru.ivi.client': 'Иви',
     'ru.mts.mtstv': 'KION', 'com.lazycatsoftware.lmp': 'LazyMedia', 'com.lazycatsoftware.lazymediadeluxe': 'LazyMedia Deluxe',
@@ -2549,7 +2549,7 @@ class AdbPackageManager {
   /// Where «Отправить файл на ТВ» puts files: the TV's Download folder, seen by its file
   /// managers, players and IPTV apps («Добавить плейлист» → файл). The top idea in the chat:
   /// IPTV playlists and files from the phone to the TV without a USB stick.
-  static const tvFilesDir = '/sdcard/Download/TVCleanzer';
+  static const tvFilesDir = '/sdcard/Download/TV-Cleaner';
 
   /// A file name safe for the TV's shell and file managers (letters of any language kept).
   static String tvFileName(String name) {
@@ -2953,7 +2953,7 @@ class AdbPackageManager {
   static String _installError(String out, {bool launcher = false}) {
     final o = out.trim();
     if (launcher && o.contains('VERSION_DOWNGRADE')) {
-      return tr('На телевизоре лаунчер новее, чем в этом приложении. Обновите TVCleanzer на телефоне.');
+      return tr('На телевизоре лаунчер новее, чем в этом приложении. Обновите TV-Cleaner на телефоне.');
     }
     if (launcher && needsCleanReinstall(o)) {
       return tr('Старый лаунчер не удалось заменить: {0}. Пришлите отчёт через «?».', [_installReason(o)]);
@@ -3039,7 +3039,7 @@ class AdbPackageManager {
     if (p.contains('pinyin') || p.contains('iflytek')) return tr('Китайская клавиатура');
     if (p.contains('yandex')) return tr('Яндекс Клавиатура');
     if (p.contains('swiftkey')) return 'SwiftKey';
-    if (p.contains('tvcleanzer')) return 'TV Cleaner';
+    if (p.contains('tvcleanzer')) return 'TV-Cleaner';
     return p;
   }
 
@@ -3074,7 +3074,7 @@ class AdbPackageManager {
       final v = await adb.shell('dumpsys package $launcherPkg | grep -m1 versionCode');
       final code = int.tryParse(RegExp(r'versionCode=(\d+)').firstMatch(v)?.group(1) ?? '') ?? 0;
       if (code < 59) {
-        return tr('Нужен TVCleanzer Launcher 0.59 или новее: установите или обновите его на вкладке «Лаунчер».');
+        return tr('Нужен TV-Cleaner Launcher 0.59 или новее: установите или обновите его на вкладке «Лаунчер».');
       }
       final g = await adb.shell('pm grant $launcherPkg android.permission.CHANGE_CONFIGURATION 2>&1');
       if (g.trim().isNotEmpty) AppLog.error('locale grant', g.trim());

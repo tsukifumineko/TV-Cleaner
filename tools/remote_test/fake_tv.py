@@ -1,4 +1,4 @@
-"""A fake Android TV Remote v2 server for testing TVCleanzer's Dart client.
+"""A fake Android TV Remote v2 server for testing TV-Cleaner's Dart client.
 Uses the protobuf classes of androidtvremote2 (the reference implementation).
 Pairing on 16467, remote on 16466. Trusts only certificates in /tmp/tvpaired.pem
 on the remote port (like a TV that knows its paired phones)."""

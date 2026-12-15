@@ -363,7 +363,7 @@ final class Prefs {
     void setGlassTransparency(int v) {
         sp.edit().putInt("glassTransparency", clamp(v, 0, 4)).apply();
     }
-    /** The TV's own home (Google TV) was switched off by TVCleanzer to keep this launcher. */
+    /** The TV's own home (Google TV) was switched off by TV-Cleaner to keep this launcher. */
     boolean stockOff()       { return sp.getBoolean(STOCK_OFF, false); }
     void setStockOff(boolean v) { sp.edit().putBoolean(STOCK_OFF, v).apply(); }
     /** False when the phone app found that Home opens us by itself: the service then stops

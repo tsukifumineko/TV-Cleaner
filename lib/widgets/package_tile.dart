@@ -122,7 +122,7 @@ void showPackageInfo(BuildContext context, TvPackage pkg) {
     PackageVerdict.remove  => (AppColors.danger, tr('Можно убрать: телевизор без этого работает')),
     PackageVerdict.caution => (AppColors.warn, tr('На ваше усмотрение: уберите, только если не пользуетесь этой функцией')),
     PackageVerdict.keep    => (AppColors.ok, tr('Лучше оставить')),
-    PackageVerdict.system  => (AppColors.fgMid, tr('Системное: TVCleanzer его не трогает')),
+    PackageVerdict.system  => (AppColors.fgMid, tr('Системное: TV-Cleaner его не трогает')),
   };
   final lines = (pkg.reason ?? '').split('\n');
   showModalBottomSheet<void>(

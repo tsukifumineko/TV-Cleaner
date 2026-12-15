@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_service_label">TV Cleaner: кнопка Домой</string>
-    <string name="home_service_desc">Кнопка Домой на пульте открывает TV Cleaner Launcher, даже если прошивка телевизора возвращает свой лаунчер. Отключается здесь или удалением лаунчера.</string>
-    <string name="dream_label">TV Cleaner: часы</string>
-    <string name="photo_dream_label">TV Cleaner: фоторамка</string>
+    <string name="home_service_label">TV-Cleaner: кнопка Домой</string>
+    <string name="home_service_desc">Кнопка Домой на пульте открывает TV-Cleaner Launcher, даже если прошивка телевизора возвращает свой лаунчер. Отключается здесь или удалением лаунчера.</string>
+    <string name="dream_label">TV-Cleaner: часы</string>
+    <string name="photo_dream_label">TV-Cleaner: фоторамка</string>
 </resources>

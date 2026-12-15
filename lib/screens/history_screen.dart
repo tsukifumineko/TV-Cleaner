@@ -87,7 +87,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           ),
         ]),
         const Gap(6),
-        Text(tr('Даже без истории: TVCleanzer проверит сам телевизор и включит всё, что мог на нём скрыть. Стандартный главный экран возвращается на вкладке «Лаунчер».'),
+        Text(tr('Даже без истории: TV-Cleaner проверит сам телевизор и включит всё, что мог на нём скрыть. Стандартный главный экран возвращается на вкладке «Лаунчер».'),
             style: sub),
         const Gap(10),
         if (tv == null)
@@ -114,7 +114,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(tr('Вернуть всё на «{0}»?', [name])),
-        content: Text(tr('Включим все приложения, которые TVCleanzer мог скрыть на этом телевизоре, и вернём обычную скорость анимаций. Ваши приложения и лаунчер останутся.')),
+        content: Text(tr('Включим все приложения, которые TV-Cleaner мог скрыть на этом телевизоре, и вернём обычную скорость анимаций. Ваши приложения и лаунчер останутся.')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Отмена'))),
           TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Вернуть всё'))),

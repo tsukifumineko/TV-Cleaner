@@ -1,4 +1,4 @@
-/// Fine settings of TVCleanzer Launcher on the TV (launcher 0.4+).
+/// Fine settings of TV-Cleaner Launcher on the TV (launcher 0.4+).
 /// Values match Prefs.ANIM_* / Prefs.TILES_* in launcher/src.
 class LauncherLook {
   /// 0 full, 1 soft, 2 off.

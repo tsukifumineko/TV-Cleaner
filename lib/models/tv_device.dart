@@ -199,7 +199,7 @@ class BoostResult {
   int get ramGainMb => ramAfterMb > ramBeforeMb ? ramAfterMb - ramBeforeMb : 0;
 }
 
-/// An app as the TVCleanzer Launcher sees it.
+/// An app as the TV-Cleaner Launcher sees it.
 class LauncherApp {
   final String pkg;
   final String label;

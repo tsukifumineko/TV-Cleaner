@@ -1,5 +1,5 @@
 # Generates the Windows desktop runner (if missing) and brands it:
-# title "TV Cleaner", phone-like window size, product names, icon.
+# title "TV-Cleaner", phone-like window size, product names, icon.
 # Safe to run again. Used by CI (.github/workflows/windows.yml) and locally:
 #   powershell -ExecutionPolicy Bypass -File tools\windows_setup.ps1
 $ErrorActionPreference = 'Stop'
@@ -19,21 +19,21 @@ function Edit-File($path, [scriptblock]$fn) {
 Edit-File 'windows\runner\main.cpp' {
   param($t)
   $t = $t -replace 'Win32Window::Size size\(\d+, \d+\);', 'Win32Window::Size size(480, 900);'
-  $t -replace 'window\.Create\(L"[^"]*"', 'window.Create(L"TV Cleaner"'
+  $t -replace 'window\.Create\(L"[^"]*"', 'window.Create(L"TV-Cleaner"'
 }
 
 Edit-File 'windows\runner\Runner.rc' {
   param($t)
-  $t = $t -replace 'VALUE "CompanyName", "[^"]*"', 'VALUE "CompanyName", "TV Cleaner"'
-  $t = $t -replace 'VALUE "FileDescription", "[^"]*"', 'VALUE "FileDescription", "TV Cleaner"'
-  $t = $t -replace 'VALUE "ProductName", "[^"]*"', 'VALUE "ProductName", "TV Cleaner"'
-  $t = $t -replace 'VALUE "InternalName", "[^"]*"', 'VALUE "InternalName", "TV Cleaner"'
-  $t -replace 'VALUE "OriginalFilename", "[^"]*"', 'VALUE "OriginalFilename", "TVCleanzer.exe"'
+  $t = $t -replace 'VALUE "CompanyName", "[^"]*"', 'VALUE "CompanyName", "TV-Cleaner"'
+  $t = $t -replace 'VALUE "FileDescription", "[^"]*"', 'VALUE "FileDescription", "TV-Cleaner"'
+  $t = $t -replace 'VALUE "ProductName", "[^"]*"', 'VALUE "ProductName", "TV-Cleaner"'
+  $t = $t -replace 'VALUE "InternalName", "[^"]*"', 'VALUE "InternalName", "TV-Cleaner"'
+  $t -replace 'VALUE "OriginalFilename", "[^"]*"', 'VALUE "OriginalFilename", "TV-Cleaner.exe"'
 }
 
 Edit-File 'windows\CMakeLists.txt' {
   param($t)
-  $t -replace 'set\(BINARY_NAME "[^"]*"\)', 'set(BINARY_NAME "TVCleanzer")'
+  $t -replace 'set\(BINARY_NAME "[^"]*"\)', 'set(BINARY_NAME "TV-Cleaner")'
 }
 
 flutter pub get
