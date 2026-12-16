@@ -17,6 +17,13 @@ final class BannerWash extends ImageView {
     private final android.view.ViewTreeObserver.OnScrollChangedListener onScroll = this::refreshGlass;
 
     Bitmap frame() { return frame; }
+    private Bitmap wallpaper;
+    Bitmap wallpaper() { return wallpaper; }
+
+    void setWallpaper(Bitmap blurred) {
+        wallpaper = blurred;
+        refreshGlass();
+    }
 
     void track(LiquidGlass glass) { surfaces.put(glass, true); }
 

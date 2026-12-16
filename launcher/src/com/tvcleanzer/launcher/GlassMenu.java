@@ -4,7 +4,6 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
@@ -29,7 +28,9 @@ final class GlassMenu {
         window.setBackgroundDrawable(new ColorDrawable(0));
         window.setDimAmount(.20f);
         ScrollView scroll = new ScrollView(c);
-        scroll.setBackground(surface(c));
+        View behind = c instanceof android.app.Activity
+                ? ((android.app.Activity) c).getWindow().getDecorView() : HomeActivity.settingsBackdrop();
+        LiquidGlass.popup(scroll, behind, Ui.dp(c, 22));
         scroll.setClipToOutline(true);
         scroll.setVerticalScrollBarEnabled(false);
         body = new LinearLayout(c);
@@ -37,14 +38,6 @@ final class GlassMenu {
         body.setPadding(gap * 2, gap * 2, gap * 2, gap * 2);
         scroll.addView(body);
         dialog.setContentView(scroll);
-    }
-
-    static GradientDrawable surface(Context c) {
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xCA222937, 0xCF101520, 0xD51A1E2A});
-        g.setCornerRadius(Ui.dp(c, 22));
-        g.setStroke(Ui.edgeWidth(c), Ui.GLASS_EDGE);
-        return g;
     }
 
     static void style(View card, boolean focused) {

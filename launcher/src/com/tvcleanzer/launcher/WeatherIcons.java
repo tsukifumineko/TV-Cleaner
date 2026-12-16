@@ -2,16 +2,9 @@ package com.tvcleanzer.launcher;
 
 import android.content.Context;
 import android.content.res.Resources;
-import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 
-/**
- * Weather icons (1.30, the owner's «Weather Icons Pack»): 20 colour pictures in the APK
- * (res/drawable-nodpi/wx_NAME_SIZE.png, 64, 128 and 256 px), so they show with no internet.
- * Chosen by the WMO weather code (Open-Meteo, and met.no through Weather.wmo) and by day or
- * night at the city, worked out from the sun here: the weather request stays as it was.
- * Drawn as they are: no tint, their own colours and transparency.
- */
+/** Offline Material Symbols selected by weather code and local daylight. */
 final class WeatherIcons {
     private WeatherIcons() {}
 
@@ -44,8 +37,7 @@ final class WeatherIcons {
         return forCode(p.weatherCode(), isDay(p.weatherLat(), p.weatherLon(), now));
     }
 
-    /** The icon for a line of text [textPx] high: the pack's nearest size at or above what is
-     *  drawn (so it is only ever made smaller, never blurred up), bounds set, no tint. */
+    /** Scale the vector to match the weather text. */
     static Drawable icon(Context c, Prefs p, float textPx) {
         String n = name(p);
         if (n == null) return null;
@@ -54,22 +46,10 @@ final class WeatherIcons {
 
     /** The picture [n] («clear_day») [px] wide (1.42: the forecast's days too). */
     static Drawable byName(Context c, String n, int px) {
-        int src = px <= 64 ? 64 : px <= 128 ? 128 : 256;
         Resources r = c.getResources();
-        int id = r.getIdentifier("wx_" + n + "_" + src, "drawable", c.getPackageName());
-        if (id == 0) id = r.getIdentifier("wx_unknown_" + src, "drawable", c.getPackageName());
-        if (id == 0) return null;
-        Drawable d;
-        try {
-            d = r.getDrawable(id, null).mutate();
-        } catch (Exception e) {
-            return null;
-        }
-        if (d instanceof BitmapDrawable) {
-            ((BitmapDrawable) d).setFilterBitmap(true);
-            ((BitmapDrawable) d).setAntiAlias(true);
-        }
-        d.setTintList(null);
+        int id = r.getIdentifier("wx_" + n, "drawable", c.getPackageName());
+        if (id == 0) id = r.getIdentifier("wx_unknown", "drawable", c.getPackageName());
+        Drawable d = c.getDrawable(id).mutate();
         d.setBounds(0, 0, px, px);
         return d;
     }
@@ -82,38 +62,15 @@ final class WeatherIcons {
     /** «📍 Наманган · ясно»: a drawn map pin (the text's colour) before [text]. */
     static CharSequence withPin(String text, android.widget.TextView v) {
         float s = v.getTextSize();
-        Drawable pin = new Pin(v.getCurrentTextColor());
-        pin.setBounds(0, 0, Math.round(s * 0.8f), Math.round(s * 1.0f));
+        Context context = v.getContext();
+        Drawable pin = context.getDrawable(context.getResources().getIdentifier(
+                "ms_location_on", "drawable", context.getPackageName())).mutate();
+        pin.setTint(v.getCurrentTextColor());
+        pin.setBounds(0, 0, Math.round(s), Math.round(s));
         android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder("\uFFFC");
         sb.setSpan(new IconSpan(pin, Math.round(s * 0.4f)), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         sb.append(text);
         return sb;
-    }
-
-    /** An outline map pin: a round head with a hole and a point below. */
-    static final class Pin extends Drawable {
-        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        Pin(int color) {
-            paint.setColor(color);
-            paint.setStyle(android.graphics.Paint.Style.STROKE);
-            paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
-            paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
-        }
-        @Override public void draw(android.graphics.Canvas cv) {
-            android.graphics.Rect b = getBounds();
-            float w = b.width(), h = b.height(), sw = Math.max(1f, w * 0.13f);
-            paint.setStrokeWidth(sw);
-            float cx = b.left + w / 2f, r = w / 2f - sw, cy = b.top + sw / 2f + r;
-            android.graphics.Path path = new android.graphics.Path();
-            path.arcTo(new android.graphics.RectF(cx - r, cy - r, cx + r, cy + r), 140, 260, true);
-            path.lineTo(cx, b.bottom - sw / 2f);
-            path.close();
-            cv.drawPath(path, paint);
-            cv.drawCircle(cx, cy, r * 0.35f, paint);
-        }
-        @Override public void setAlpha(int a) { paint.setAlpha(a); }
-        @Override public void setColorFilter(android.graphics.ColorFilter f) { paint.setColorFilter(f); }
-        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
     }
 
     /** Puts the icon before the weather text already in [v]. Inside the text, not beside the

@@ -6,11 +6,8 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.LayerDrawable;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
 import android.media.session.MediaSessionManager;
@@ -69,7 +66,6 @@ final class NowPlaying extends LinearLayout {
         setGravity(Gravity.CENTER_VERTICAL);
         int p = Ui.dp(c, 10);
         setPadding(p, p, p, p);
-        setBackground(liquidGlass(c));
         setElevation(Ui.dp(c, 7));
         setVisibility(GONE);
 
@@ -121,29 +117,6 @@ final class NowPlaying extends LinearLayout {
                 T.t("Следующий трек")));
     }
 
-    /** Low-opacity white layers let the moving wallpaper show through like liquid glass. */
-    private static Drawable liquidGlass(Context c) {
-        float radius = Ui.dp(c, 22);
-        int inset = Ui.dp(c, 1);
-        GradientDrawable base = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0x38FFFFFF, 0x1EFFFFFF, 0x12FFFFFF});
-        base.setCornerRadius(radius);
-
-        GradientDrawable sheen = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0x1CFFFFFF, 0x06FFFFFF, 0x00000000});
-        sheen.setCornerRadius(radius - inset);
-
-        GradientDrawable edge = new GradientDrawable();
-        edge.setColor(0x00000000);
-        edge.setCornerRadius(radius - inset);
-        edge.setStroke(Ui.edgeWidth(c), Ui.GLASS_EDGE);
-
-        LayerDrawable glass = new LayerDrawable(new Drawable[]{base, sheen, edge});
-        glass.setLayerInset(1, inset, inset, inset, inset);
-        glass.setLayerInset(2, inset, inset, inset, inset);
-        return glass;
-    }
-
     private static GradientDrawable circleRim(Context c, int color) {
         GradientDrawable ring = new GradientDrawable();
         ring.setShape(GradientDrawable.OVAL);
@@ -175,7 +148,7 @@ final class NowPlaying extends LinearLayout {
     private final class TransportButton extends View {
         private final int action, key;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path icon = new Path();
+        private final Glyphs symbols = new Glyphs(getContext());
         private boolean playing;
 
         TransportButton(Context c, int action, int key, String description) {
@@ -220,40 +193,9 @@ final class NowPlaying extends LinearLayout {
             paint.setColor(Ui.GLASS_EDGE);
             canvas.drawCircle(cx, cy, radius, paint);
 
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(focused ? 0xFF151820 : 0xF5FFFFFF);
-            float s = radius * 0.72f;
-            if (action == PREVIOUS) {
-                icon.reset();
-                icon.moveTo(cx + s * 0.48f, cy - s * 0.74f);
-                icon.lineTo(cx - s * 0.38f, cy);
-                icon.lineTo(cx + s * 0.48f, cy + s * 0.74f);
-                icon.close();
-                canvas.drawPath(icon, paint);
-                canvas.drawRoundRect(new RectF(cx - s * 0.78f, cy - s * 0.74f,
-                        cx - s * 0.58f, cy + s * 0.74f), s * 0.1f, s * 0.1f, paint);
-            } else if (action == NEXT) {
-                icon.reset();
-                icon.moveTo(cx - s * 0.48f, cy - s * 0.74f);
-                icon.lineTo(cx + s * 0.38f, cy);
-                icon.lineTo(cx - s * 0.48f, cy + s * 0.74f);
-                icon.close();
-                canvas.drawPath(icon, paint);
-                canvas.drawRoundRect(new RectF(cx + s * 0.58f, cy - s * 0.74f,
-                        cx + s * 0.78f, cy + s * 0.74f), s * 0.1f, s * 0.1f, paint);
-            } else if (playing) {
-                canvas.drawRoundRect(new RectF(cx - s * 0.52f, cy - s * 0.72f,
-                        cx - s * 0.16f, cy + s * 0.72f), s * 0.12f, s * 0.12f, paint);
-                canvas.drawRoundRect(new RectF(cx + s * 0.16f, cy - s * 0.72f,
-                        cx + s * 0.52f, cy + s * 0.72f), s * 0.12f, s * 0.12f, paint);
-            } else {
-                icon.reset();
-                icon.moveTo(cx - s * 0.52f, cy - s * 0.78f);
-                icon.lineTo(cx + s * 0.72f, cy);
-                icon.lineTo(cx - s * 0.52f, cy + s * 0.78f);
-                icon.close();
-                canvas.drawPath(icon, paint);
-            }
+            int glyph = action == PREVIOUS ? Glyphs.PREVIOUS : action == NEXT ? Glyphs.NEXT
+                    : playing ? Glyphs.PAUSE : Glyphs.PLAY;
+            symbols.draw(canvas, glyph, cx, cy, radius * .78f, focused ? 0xFF151820 : 0xF5FFFFFF);
         }
     }
 

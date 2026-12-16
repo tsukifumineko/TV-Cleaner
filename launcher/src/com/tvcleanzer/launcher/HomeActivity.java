@@ -136,7 +136,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     @Override
     protected void onCreate(Bundle b) {
-        Glyphs.init(this);
+
         super.onCreate(b);
         // 1.43: crashed twice lately (CrashGuard): the TV's own home for a few minutes, never a loop
         CrashGuard.install(this);
@@ -924,6 +924,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int th = tw * 9 / 16;
 
         heroWash = new BannerWash(this, wallBitmap != null ? 0.35f : 0.85f);
+        if (liveWall != null && liveWall.frames()) {
+            Frost.watchVideo(heroWash);
+        } else if (wallBitmap != null) {
+            heroWash.setWallpaper(Frost.blurred(wallBitmap, screenW, getResources().getDisplayMetrics().heightPixels));
+        }
+        if (nowPlaying != null) nowPlaying.setBackground(showcaseGlass(skin, Ui.dp(this, 22), false));
         root.addView(heroWash, new FrameLayout.LayoutParams(-1, -1));
         heroPkg = null;
         // shades: dark at the bottom (the tiles), a little at the top (clock) and on the left (title)
@@ -949,7 +955,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(0, padV, 0, 0);
-        layout.addView(showcaseHeader(skin, padH), new LinearLayout.LayoutParams(-1, -2));
+        showcaseScroll.header = showcaseHeader(skin, 0);
         layout.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
         root.addView(layout, new FrameLayout.LayoutParams(-1, -1));
 
@@ -959,7 +965,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         page.setClipToPadding(false);
         page.setPadding(padH, 0, padH, padV);
         scroll.addView(page);
-
+        page.addView(showcaseScroll.header, new LinearLayout.LayoutParams(-1, -2));
         final int captionSize = new int[]{14, 17, 20}[prefs.titleSize()];
         List<AppTile> tiles = new ArrayList<>();
         favGridCols = 0;
@@ -1181,7 +1187,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
 
 
-    private void showInputMenu(View anchor, Skin skin) {
+    private void showInputMenu(View anchor) {
         if (inputs.isEmpty() || inputMenu != null) return;
         int inset = Ui.dp(this, 6);
         int height = Ui.dp(this, 44);
@@ -1192,9 +1198,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         int available = Math.max(height, root.getHeight() - y - Ui.dp(this, 16));
         ScrollView viewport = new ScrollView(this);
         int radius = Ui.dp(this, 22);
-        viewport.setBackground(new android.graphics.drawable.LayerDrawable(new Drawable[]{
-                showcaseGlass(skin, radius, false), GlassMenu.surface(this)
-        }));
+        LiquidGlass.popup(viewport, root, radius);
         viewport.setClipToOutline(true);
         viewport.setPadding(inset, inset, inset, inset);
         LinearLayout list = new LinearLayout(this);
@@ -1288,7 +1292,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void chooseInput() {
         if (sourceButton != null && sourceButton.isLaidOut()) {
-            showInputMenu(sourceButton, prefs.skin());
+            showInputMenu(sourceButton);
             return;
         }
         if (inputs.size() == 1) { openInput(inputs.get(0)); return; }
@@ -2728,7 +2732,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (!inputs.isEmpty() && prefs.inputsPos() != Prefs.INPUTS_HIDDEN) {
                 TopIcon source = new TopIcon(this, Glyphs.INPUT, 0, true);
                 source.setContentDescription(T.t("Источники"));
-                source.setOnClickListener(v -> showInputMenu(v, skin));
+                source.setOnClickListener(this::showInputMenu);
                 sourceButton = source;
                 headerGroup(header, skin, java.util.Collections.singletonList(source), h, gap);
             }
@@ -2808,7 +2812,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private AppTile dockButton(int glyph, String label, int size, Skin skin, int anim, int ringColor, boolean round) {
         AppTile t = new AppTile(this, AppEntry.special("tvcleanzer:dock" + glyph, label), size, size, skin, false, 12,
                 1.12f, anim, ringColor);
-        t.setArt(new Glyphs.Face(glyph, round), true);
+        t.setArt(new Glyphs.Face(this, glyph, round), true);
         t.setRound(round);
         if (prefs.noLabels()) t.hideLabel();
         return t;
@@ -3273,7 +3277,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (s[3] == 1) {
                 int at = sb.length();
                 sb.append('\uFFFC');
-                sb.setSpan(new VpnBadge(getResources().getDisplayMetrics().density), at, at + 1,
+                sb.setSpan(new VpnBadge(this), at, at + 1,
                         android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             return sb;
@@ -3286,7 +3290,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     static final class VpnBadge extends android.text.style.ReplacementSpan {
         private final float dp;
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        VpnBadge(float density) { dp = density; }
+        private final Glyphs symbols;
+        VpnBadge(android.content.Context context) {
+            dp = context.getResources().getDisplayMetrics().density;
+            symbols = new Glyphs(context);
+        }
 
         private void prep(android.graphics.Paint base) {
             p.set(base);
@@ -3311,18 +3319,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             p.setStyle(android.graphics.Paint.Style.FILL);
             p.setColor(TopIcon.VPN_COLOR);
             c.drawRoundRect(new android.graphics.RectF(l, cy - h / 2, l + w, cy + h / 2), h / 2, h / 2, p);
-            // padlock: shackle arc + body
             float lw = lockW(), lx = l + 7 * dp;
-            float bodyH = lw * 0.72f, bodyTop = cy - bodyH * 0.25f;
+            symbols.draw(c, Glyphs.VPN_PLATE, lx + lw / 2, cy, lw * .8f, 0xFFFFFFFF);
             p.setColor(0xFFFFFFFF);
-            c.drawRoundRect(new android.graphics.RectF(lx, bodyTop, lx + lw, bodyTop + bodyH), lw * 0.15f, lw * 0.15f, p);
-            p.setStyle(android.graphics.Paint.Style.STROKE);
-            p.setStrokeWidth(Math.max(1.5f, lw * 0.14f));
-            float sr = lw * 0.3f, scx = lx + lw / 2;
-            c.drawArc(new android.graphics.RectF(scx - sr, bodyTop - sr * 1.6f, scx + sr, bodyTop + sr * 0.4f), 180, 180, false, p);
-            c.drawLine(scx - sr, bodyTop - sr * 0.6f, scx - sr, bodyTop, p);
-            c.drawLine(scx + sr, bodyTop - sr * 0.6f, scx + sr, bodyTop, p);
-            p.setStyle(android.graphics.Paint.Style.FILL);
             c.drawText("VPN", lx + lw + 4 * dp, cy - (p.ascent() + p.descent()) / 2f, p);
         }
     }

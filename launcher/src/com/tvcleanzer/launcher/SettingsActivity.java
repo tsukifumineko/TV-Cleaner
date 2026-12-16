@@ -126,9 +126,7 @@ public class SettingsActivity extends Activity {
         p.setClipChildren(false);
         p.setClipToPadding(false);
         p.setPadding(margin, Ui.dp(this, 16), margin, margin);
-        int transparency = Math.max(1, Math.min(3, prefs.glassTransparency()));
-        LiquidGlass glass = new LiquidGlass(null, Ui.dp(this, 26), Math.max(1, Ui.dp(this, 1)), transparency);
-        p.setBackground(glass);
+        LiquidGlass glass = LiquidGlass.panel(p, Ui.dp(this, 26));
         if (!blur) {
             p.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
                 if (r <= l || b <= t) return;

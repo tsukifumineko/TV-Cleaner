@@ -6,7 +6,7 @@ import android.graphics.Paint;
 import android.view.View;
 
 /**
- * Top-bar button with a glyph (Glyphs: the icon pack and canvas glyphs), the compact twin of
+ * Top-bar button with a glyph from Material Symbols, the compact twin of
  * a Pill: network in a status colour, the VPN plate, Bluetooth, the TV's settings or the gear.
  * Both sizes use dark ink on a white disc for focus. Status colours return on blur.
  */
@@ -24,7 +24,7 @@ final class TopIcon extends View {
     static final int OK = 0xFF4ADE80, BAD = 0xFFFB923C, VPN_COLOR = 0xFF60A5FA, OFF = 0xFFF87171;
 
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Glyphs symbols;
     private final boolean mini;
     private int glyph;
     private int status; // 0 = no status dot
@@ -33,7 +33,7 @@ final class TopIcon extends View {
 
     TopIcon(Context c, int glyph, int status, boolean mini) {
         super(c);
-        Glyphs.init(c);
+        symbols = new Glyphs(c);
         this.glyph = glyph;
         this.status = status;
         this.mini = mini;
@@ -72,7 +72,7 @@ final class TopIcon extends View {
         }
         int col = status != 0 ? status : (mini ? 0xF2FFFFFF : 0xE6FFFFFF);
         if (mini && status == IDLE) col = 0x99FFFFFF;
-        float s = Math.min(h, w) * 0.29f;
-        Glyphs.drawHeader(c, glyph, cx, cy, s, active ? 0xFF151820 : col, ink, fill);
+        float s = Math.min(h, w) * 0.33f;
+        symbols.draw(c, glyph, cx, cy, s, active ? 0xFF151820 : col);
     }
 }

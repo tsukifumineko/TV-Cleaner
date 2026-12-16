@@ -28,11 +28,16 @@ final class Frost extends Drawable {
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<Frost, Boolean>());
 
     /** A glass over the video wants frames (LiveWall makes none otherwise). */
-    static boolean liveWanted() { return !onVideo.isEmpty(); }
+    private static final java.util.Set<BannerWash> banners =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<BannerWash, Boolean>());
+
+    static void watchVideo(BannerWash wash) { banners.add(wash); }
+    static boolean liveWanted() { return !onVideo.isEmpty() || !banners.isEmpty(); }
 
     /** UI thread: a new blurred frame for every glass over the video. */
     static void liveFrame(Bitmap b) {
         liveBlur = b;
+        for (BannerWash wash : banners) wash.setWallpaper(b);
         for (Frost f : new java.util.ArrayList<>(onVideo)) f.invalidateSelf();
     }
 
@@ -40,6 +45,7 @@ final class Frost extends Drawable {
     static void liveGone() {
         liveBlur = null;
         onVideo.clear();
+        banners.clear();
     }
 
     /** A glass over the video wallpaper: its picture comes from [liveFrame]. */

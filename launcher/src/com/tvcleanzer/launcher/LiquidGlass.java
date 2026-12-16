@@ -22,6 +22,32 @@ final class LiquidGlass extends Drawable {
     private Bitmap edgeMask;
     private Paint backdrop;
     private Bitmap panelImage;
+    private Bitmap wallpaper;
+    private final Paint frost = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+
+    static LiquidGlass panel(View view, float radius) {
+        android.content.Context context = view.getContext();
+        int transparency = Math.max(1, Math.min(3, new Prefs(context).glassTransparency()));
+        LiquidGlass glass = new LiquidGlass(null, radius, Math.max(1, Ui.dp(context, 1)), transparency);
+        view.setBackground(glass);
+        return glass;
+    }
+
+    static void popup(View view, View behind, float radius) {
+        LiquidGlass glass = panel(view, radius);
+        // Wait for the popup window's final screen coordinates before sampling.
+        view.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                view.getViewTreeObserver().removeOnPreDrawListener(this);
+                glass.setBackdrop(Frost.panelBlur(behind, view));
+                return true;
+            }
+        });
+    }
+
+    @Override public void getOutline(Outline outline) {
+        outline.setRoundRect(getBounds(), radius);
+    }
 
     void setBackdrop(Bitmap image) {
         backdrop = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -73,9 +99,11 @@ final class LiquidGlass extends Drawable {
         body.setShader(new LinearGradient(0, b.top, 0, b.bottom,
                 new int[]{0xF32C2D34, 0xFB101118, 0xFF090A10, 0xFA1A1B24},
                 new float[]{0f, .22f, .83f, 1f}, Shader.TileMode.CLAMP));
-        rim.setShader(new LinearGradient(b.left, b.top, b.right, b.bottom,
-                new int[]{0x68191C24, Ui.GLASS_EDGE, 0x52070A11, 0x75050810, 0x64161B24},
-                new float[]{0f, .18f, .52f, .86f, 1f}, Shader.TileMode.CLAMP));
+        float edge = Math.min(.25f, radius / b.height());
+        rim.setDither(true);
+        rim.setShader(new LinearGradient(0, b.top, 0, b.bottom,
+                new int[]{0x36C7CFDB, 0x12677484, 0x32090D16, 0x32090D16, 0x16586478, 0x30B8C2D3},
+                new float[]{0f, edge * .45f, edge, 1 - edge, 1 - edge * .45f, 1f}, Shader.TileMode.CLAMP));
     }
 
     @Override public void draw(Canvas c) {
@@ -91,50 +119,71 @@ final class LiquidGlass extends Drawable {
             }
             c.drawRoundRect(rect, r, r, backdrop);
         }
-        Bitmap frame = source == null ? null : source.frame();
-        if (frame != null && getCallback() instanceof View) {
-            if (frame != bitmap) {
-                bitmap = frame;
-                lens.setShader(new BitmapShader(frame, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
-            }
+        if (source != null && getCallback() instanceof View) {
             View host = (View) getCallback();
             host.getLocationInWindow(location);
             int x = location[0], y = location[1];
             source.getLocationInWindow(location);
-            float scale = Math.max((float) source.getWidth() / frame.getWidth(),
-                    (float) source.getHeight() / frame.getHeight());
-            float dx = location[0] - x + (source.getWidth() - frame.getWidth() * scale) / 2f;
-            float dy = location[1] - y + (source.getHeight() - frame.getHeight() * scale) / 2f;
-            boolean rendered = false;
-            if (useShader && c.isHardwareAccelerated()) {
-                try {
-                    if (effect == null) effect = new GlassShader(host.getContext(), unit);
-                    transform.setScale(scale, scale);
-                    transform.postTranslate(dx, dy);
-                    lens.getShader().setLocalMatrix(transform);
-                    effect.draw(c, rect, r, lens.getShader(), alpha * opacity / 100);
-                    rendered = true;
-                } catch (RuntimeException unsupported) {
-                    useShader = false;
-                    android.util.Log.w("LiquidGlass", "Using Canvas fallback", unsupported);
+            Bitmap wall = source.wallpaper();
+            if (wall != null) {
+                if (wallpaper != wall) {
+                    wallpaper = wall;
+                    frost.setShader(new BitmapShader(wall, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
                 }
+                transform.setScale((float) source.getWidth() / wall.getWidth(), (float) source.getHeight() / wall.getHeight());
+                transform.postTranslate(location[0] - x, location[1] - y);
+                frost.getShader().setLocalMatrix(transform);
+                frost.setAlpha(alpha);
+                c.drawRoundRect(rect, r, r, frost);
             }
-            if (!rendered) {
-                float bend = 16 * unit;
-                transform.setScale(scale, scale);
-                transform.postTranslate(dx, dy);
-                transform.postScale(1 + bend * 2 / b.width(), 1 + bend * 2 / b.height(),
-                        b.exactCenterX(), b.exactCenterY());
-                lens.getShader().setLocalMatrix(transform);
-                lens.setAlpha((90 + opacity) * alpha / 255);
-                c.drawBitmap(edge(b, r), null, rect, lens);
+            Bitmap frame = source.frame();
+            if (frame != null) drawBanner(c, b, r, host, frame, location[0] - x, location[1] - y);
+        }
+        drawSurface(c, r);
+    }
+
+    private void drawBanner(Canvas c, Rect b, float r, View host, Bitmap frame, int x, int y) {
+        if (frame != bitmap) {
+            bitmap = frame;
+            lens.setShader(new BitmapShader(frame, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+        }
+        float scale = Math.max((float) source.getWidth() / frame.getWidth(),
+                (float) source.getHeight() / frame.getHeight());
+        float dx = x + (source.getWidth() - frame.getWidth() * scale) / 2f;
+        float dy = y + (source.getHeight() - frame.getHeight() * scale) / 2f;
+        // The banner frame is pre-blurred. Cover the entire pane on Canvas TVs too.
+        transform.setScale(scale, scale);
+        transform.postTranslate(dx, dy);
+        lens.getShader().setLocalMatrix(transform);
+        lens.setAlpha(Math.round(source.getAlpha() * alpha));
+        c.drawRoundRect(rect, r, r, lens);
+        boolean rendered = false;
+        if (useShader && c.isHardwareAccelerated()) {
+            try {
+                if (effect == null) effect = new GlassShader(host.getContext(), unit);
+                effect.draw(c, rect, r, lens.getShader(), alpha * opacity / 100);
+                rendered = true;
+            } catch (RuntimeException unsupported) {
+                useShader = false;
+                android.util.Log.w("LiquidGlass", "Using Canvas fallback", unsupported);
             }
         }
-        rect.set(b);
+        if (!rendered) {
+            float bend = 16 * unit;
+            transform.postScale(1 + bend * 2 / b.width(), 1 + bend * 2 / b.height(),
+                    b.exactCenterX(), b.exactCenterY());
+            lens.getShader().setLocalMatrix(transform);
+            lens.setAlpha((24 + opacity / 3) * alpha / 255);
+            c.drawBitmap(edge(b, r), null, rect, lens);
+        }
+    }
+
+    private void drawSurface(Canvas c, float r) {
         body.setAlpha(220 * opacity * alpha / 25500);
         c.drawRoundRect(rect, r, r, body);
         rect.inset(rim.getStrokeWidth() * .5f, rim.getStrokeWidth() * .5f);
-        c.drawRoundRect(rect, r, r, rim);
+        float inner = Math.max(0, r - rim.getStrokeWidth() * .5f);
+        c.drawRoundRect(rect, inner, inner, rim);
     }
 
     @Override public void setAlpha(int alpha) {

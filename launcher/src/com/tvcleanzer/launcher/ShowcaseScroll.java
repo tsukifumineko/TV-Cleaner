@@ -11,6 +11,7 @@ import android.widget.ScrollView;
 
 /** Keeps remote focus immediate while the viewport glides to its new row. */
 final class ShowcaseScroll extends ScrollView {
+    View header;
     View favorites;
     View front;
     android.widget.TextView title;
@@ -29,15 +30,6 @@ final class ShowcaseScroll extends ScrollView {
         View current = findFocus();
         if (current != null) {
             View next = current.focusSearch(direction);
-            // The fixed header is now a sibling. Let UP reach it even mid-pan.
-            if (direction == View.FOCUS_UP && next != null && !inside(next, this)
-                    && (inside(current, favorites) || (favorites == null && inside(current, firstAppsRow)))) {
-                if (next.requestFocus(direction)) {
-                    if (pan != null) pan.cancel();
-                    scrollTo(0, 0);
-                    return true;
-                }
-            }
             if (next != null && next != current && inside(next, this)) {
                 return next.requestFocus(direction);
             }
@@ -61,7 +53,7 @@ final class ShowcaseScroll extends ScrollView {
             reserve = firstAppsRow.getPaddingTop() + first.getPaddingTop()
                     + Math.round(first.getMeasuredWidth() * 0.09f);
         }
-        int height = Math.max(0, getMeasuredHeight() - reserve);
+        int height = Math.max(0, getMeasuredHeight() - header.getMeasuredHeight() - reserve);
         if (front.getMinimumHeight() != height) {
             front.setMinimumHeight(height);
             super.onMeasure(widthSpec, heightSpec);
@@ -85,6 +77,10 @@ final class ShowcaseScroll extends ScrollView {
         super.requestChildFocus(child, focused);
         choosingFocus = false;
         if (focused instanceof AppTile && isLaidOut()) position(focused, motion);
+        else if (focused != null && inside(focused, header)) {
+            if (pan != null) pan.cancel();
+            scrollTo(0, 0);
+        }
     }
 
     private void position(View focused, boolean animate) {
@@ -101,7 +97,8 @@ final class ShowcaseScroll extends ScrollView {
         int target = getScrollY();
         if (onShelf) target = 0;
         else if (inside(focused, firstAppsRow)) {
-            target = Math.max(0, firstAppsRow.getBottom() + margin - getHeight());
+            target = favorites == null ? 0
+                    : Math.max(header.getBottom(), firstAppsRow.getBottom() + margin - getHeight());
         } else if (bounds.bottom + margin > target + getHeight()) {
             target = bounds.bottom + margin - getHeight();
         } else if (bounds.top < target) {

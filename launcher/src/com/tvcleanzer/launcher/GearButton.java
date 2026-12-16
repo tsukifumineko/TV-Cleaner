@@ -5,10 +5,10 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.view.View;
 
-/** Round focusable settings button with a gear drawn on canvas (no image assets). */
+/** Round focusable settings button with a filled gear. */
 final class GearButton extends View {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint gear = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Glyphs symbols;
     private final int accent;
 
     GearButton(Context c, int accent) {
@@ -19,7 +19,7 @@ final class GearButton extends View {
         // focused-state background: on tiles it covered the colour ring ("рамка обрезается").
         if (android.os.Build.VERSION.SDK_INT >= 26) setDefaultFocusHighlightEnabled(false);
         setClickable(true);
-        gear.setStyle(Paint.Style.STROKE);
+        symbols = new Glyphs(c);
         setOnFocusChangeListener((v, has) -> {
             animate().scaleX(has ? 1.15f : 1f).scaleY(has ? 1.15f : 1f).setDuration(160).start();
             invalidate();
@@ -33,8 +33,6 @@ final class GearButton extends View {
         fill.setColor(f ? 0xFFFFFFFF : 0x26FFFFFF);
         c.drawCircle(cx, cy, Math.min(w, getHeight()) / 2f, fill);
 
-        // the icon pack's gear (0.72; 0.68 a drawn one: eight strokes round a ring read as a sun)
-        Glyphs.init(getContext());
-        Glyphs.draw(c, Glyphs.GEAR, cx, cy, w * 0.3f, w, f ? 0xFF111111 : 0xE6FFFFFF, gear, fill);
+        symbols.draw(c, Glyphs.GEAR, cx, cy, w * .34f, f ? 0xFF111111 : 0xE6FFFFFF);
     }
 }

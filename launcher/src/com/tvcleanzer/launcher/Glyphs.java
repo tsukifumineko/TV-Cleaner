@@ -3,219 +3,43 @@ package com.tvcleanzer.launcher;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.PixelFormat;
-import android.graphics.RectF;
+import android.content.Context;
 import android.graphics.drawable.Drawable;
 
-/**
- * The launcher's glyphs. Wi-Fi, the VPN plate, Bluetooth, the gear and the VPN shield come from
- * the project's own icon pack (0.72, «TV Cleanser icons»: original vector icons, white PNGs in
- * res/drawable-nodpi, tinted to the status colour); Ethernet, the TV's settings, «more» dots and
- * an input are drawn on canvas in the same weight. TopIcon, GearButton and the dock share them.
- */
+/** Google Material Symbols, filled. Each view owns its tinted vector. */
 final class Glyphs {
-    private Glyphs() {}
-
     static final int WIFI = 0, ETHERNET = 1, VPN = 2, OFFLINE = 3, TV = 4, BT = 5, BT_OFF = 6,
-            GEAR = 7, MORE = 8, INPUT = 9, VPN_PLATE = 10, MEM = 11, POWER = 12, LIVE = 13, AV = 14;
+            GEAR = 7, MORE = 8, INPUT = 9, VPN_PLATE = 10, MEM = 11, POWER = 12, LIVE = 13, AV = 14,
+            PREVIOUS = 15, NEXT = 16, PLAY = 17, PAUSE = 18;
 
-    private static final android.graphics.Bitmap[] PACK = new android.graphics.Bitmap[12];
-    private static boolean loaded;
-    private static final Paint BMP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private static final String[] NAMES = {
+            "wifi", "lan", "vpn_lock", "wifi_off", "tv_options_input_settings", "bluetooth",
+            "bluetooth_disabled", "settings", "apps", "settings_input_hdmi", "vpn_key", "memory",
+            "power_settings_new", "live_tv", "settings_input_component", "skip_previous",
+            "skip_next", "play_arrow", "pause"
+    };
+    private final Context context;
+    private Drawable icon;
+    private int current = -1, tint;
 
-    /** Loads the pack once (any context of the launcher). */
-    static void init(android.content.Context c) {
-        if (loaded) return;
-        loaded = true;
-        try {
-            android.content.res.Resources r = c.getResources();
-            String[][] names = {{"" + WIFI, "tvc_wifi"}, {"" + BT, "tvc_bluetooth"}, {"" + GEAR, "tvc_settings"},
-                    {"" + VPN, "tvc_vpn_shield"}, {"" + VPN_PLATE, "tvc_vpn"},
-                    // drawn for the project in the pack's grid and weight (0.74): the pack has none
-                    {"" + ETHERNET, "tvc_ethernet"}, {"" + TV, "tvc_tv"}, {"" + MEM, "tvc_memory"}};
-            for (String[] n : names) {
-                int id = r.getIdentifier(n[1], "drawable", c.getPackageName());
-                if (id != 0) PACK[Integer.parseInt(n[0])] = android.graphics.BitmapFactory.decodeResource(r, id);
-            }
-        } catch (Throwable ignored) {}
-    }
+    Glyphs(Context context) { this.context = context; }
 
-    /** A pack icon for [glyph] (the slashed ones use the plain one), drawn [s] half-size like the
-     *  canvas glyphs: the pack keeps a margin round its symbols in the 32-unit box. */
-    private static boolean pack(Canvas c, int glyph, float cx, float cy, float s, int col) {
-        int key = glyph == OFFLINE ? WIFI : glyph == BT_OFF ? BT : glyph;
-        android.graphics.Bitmap b = key < PACK.length ? PACK[key] : null;
-        if (b == null) return false;
-        float half = s * 1.38f;
-        BMP.setColorFilter(new android.graphics.PorterDuffColorFilter(col, android.graphics.PorterDuff.Mode.SRC_IN));
-        c.drawBitmap(b, null, new RectF(cx - half, cy - half, cx + half, cy + half), BMP);
-        return true;
-    }
-
-    /**
-     * Draws [glyph] centred on (cx, cy), [s] = half its size, in [col].
-     * [w] is the stroke basis (the button's width for round buttons).
-     */
-    static void draw(Canvas c, int glyph, float cx, float cy, float s, float w, int col, Paint ink, Paint fill) {
-        render(c, glyph, cx, cy, s, w, col, ink, fill, false);
-    }
-
-    static void drawHeader(Canvas c, int glyph, float cx, float cy, float s, int col, Paint ink, Paint fill) {
-        render(c, glyph, cx, cy, s, s * 2.85f, col, ink, fill, true);
-    }
-
-    private static void render(Canvas c, int glyph, float cx, float cy, float s, float w,
-                               int col, Paint ink, Paint fill, boolean header) {
-        ink.setColor(col);
-        ink.setStyle(Paint.Style.STROKE);
-        ink.setStrokeCap(Paint.Cap.ROUND);
-        ink.setStrokeJoin(Paint.Join.ROUND);
-        ink.setStrokeWidth(w * 0.065f);
-        fill.setStyle(Paint.Style.FILL);
-        fill.setColor(col);
-        if ((!header || glyph == MEM || glyph == VPN_PLATE) && pack(c, glyph, cx, cy, s, col)) {
-            if (glyph == OFFLINE || glyph == BT_OFF) c.drawLine(cx - s, cy - s, cx + s, cy + s, ink);
-            return;
+    void draw(Canvas canvas, int glyph, float cx, float cy, float half, int color) {
+        if (glyph != current) {
+            int id = context.getResources().getIdentifier("ms_" + NAMES[glyph], "drawable", context.getPackageName());
+            icon = context.getDrawable(id).mutate();
+            current = glyph;
+            tint = ~color;
         }
-        switch (glyph) {
-            case WIFI:
-            case OFFLINE: {
-                float by = cy + s * 0.75f;
-                for (int i = 1; i <= 3; i++) {
-                    float r = s * 0.55f * i;
-                    c.drawArc(new RectF(cx - r, by - r, cx + r, by + r), 225, 90, false, ink);
-                }
-                c.drawCircle(cx, by - s * 0.05f, w * 0.05f, fill);
-                if (glyph == OFFLINE) c.drawLine(cx - s, cy - s, cx + s, cy + s, ink);
-                break;
-            }
-            case ETHERNET: {
-                // a plug: square socket with three pins
-                RectF r = new RectF(cx - s * 0.8f, cy - s * 0.55f, cx + s * 0.8f, cy + s * 0.75f);
-                c.drawRoundRect(r, w * 0.04f, w * 0.04f, ink);
-                for (int i = -1; i <= 1; i++) c.drawLine(cx + i * s * 0.4f, cy - s * 0.2f, cx + i * s * 0.4f, cy + s * 0.25f, ink);
-                c.drawLine(cx, cy - s * 0.55f, cx, cy - s, ink);
-                break;
-            }
-            case VPN: {
-                // a padlock
-                RectF body = new RectF(cx - s * 0.75f, cy - s * 0.1f, cx + s * 0.75f, cy + s * 0.9f);
-                c.drawRoundRect(body, w * 0.05f, w * 0.05f, ink);
-                RectF arc = new RectF(cx - s * 0.48f, cy - s * 0.95f, cx + s * 0.48f, cy + s * 0.1f);
-                c.drawArc(arc, 180, 180, false, ink);
-                c.drawCircle(cx, cy + s * 0.38f, w * 0.045f, fill);
-                break;
-            }
-            case BT:
-            case BT_OFF: {
-                // the Bluetooth rune: a vertical line with two arrowheads to the right
-                float t = cy - s, b = cy + s, x0 = cx - s * 0.12f, r = cx + s * 0.45f, l = cx - s * 0.55f;
-                Path p = new Path();
-                p.moveTo(l, cy - s * 0.5f);
-                p.lineTo(r, cy + s * 0.5f);
-                p.lineTo(x0, b);
-                p.lineTo(x0, t);
-                p.lineTo(r, cy - s * 0.5f);
-                p.lineTo(l, cy + s * 0.5f);
-                c.drawPath(p, ink);
-                if (glyph == BT_OFF) c.drawLine(cx - s, cy - s, cx + s, cy + s, ink);
-                break;
-            }
-            case POWER: {
-                // 1.42: the power sign — a ring open at the top and a stroke into the gap
-                float r = s * 0.78f;
-                c.drawArc(new RectF(cx - r, cy - r * 0.9f, cx + r, cy + r * 1.1f), -60, 300, false, ink);
-                c.drawLine(cx, cy - s * 0.95f, cx, cy - s * 0.05f, ink);
-                break;
-            }
-            case GEAR: {
-                // a solid gear with a hole (the old one, eight strokes round a ring, read as a sun)
-                if (header) {
-                    c.drawCircle(cx, cy, s * .67f, ink);
-                    c.drawCircle(cx, cy, s * .26f, ink);
-                    ink.setStrokeWidth(s * .26f);
-                    for (int i = 0; i < 8; i++) {
-                        double a = i * Math.PI / 4;
-                        float dx = (float) Math.cos(a)*s, dy = (float) Math.sin(a)*s;
-                        c.drawLine(cx + .67f*dx, cy + .67f*dy, cx + .86f*dx, cy + .86f*dy, ink);
-                    }
-                } else c.drawPath(gear(cx, cy, s), fill);
-                break;
-            }
-            case MORE: {
-                float r = s * 0.16f;
-                for (int i = -1; i <= 1; i++) c.drawCircle(cx + i * s * 0.62f, cy, r, fill);
-                break;
-            }
-            case LIVE: {
-                c.drawRoundRect(new RectF(cx-s, cy-s*.55f, cx+s, cy+s*.85f), s*.15f, s*.15f, ink);
-                c.drawLine(cx, cy-s*.55f, cx-s*.5f, cy-s, ink);
-                c.drawLine(cx, cy-s*.55f, cx+s*.5f, cy-s, ink);
-                break;
-            }
-            case AV: {
-                for (int i = -1; i <= 1; i++) {
-                    float x = cx + i * s * .72f;
-                    c.drawLine(x, cy-s, x, cy+s, ink);
-                    c.drawRoundRect(new RectF(x-s*.22f, cy-s*.55f, x+s*.22f, cy+s*.3f), s*.1f, s*.1f, fill);
-                }
-                break;
-            }
-            case INPUT: {
-                // HDMI plug with transparent contacts on both light and dark surfaces.
-                c.save();
-                c.translate(cx, cy);
-                c.scale(s, s);
-                android.graphics.Path plug = new android.graphics.Path();
-                plug.moveTo(-.8f, -.47f);
-                plug.lineTo(.8f, -.47f);
-                plug.lineTo(.8f, .12f);
-                plug.lineTo(.35f, .74f);
-                plug.lineTo(.35f, 1.12f);
-                plug.lineTo(-.35f, 1.12f);
-                plug.lineTo(-.35f, .74f);
-                plug.lineTo(-.8f, .12f);
-                plug.close();
-                c.drawPath(plug, fill);
-                ink.setStrokeWidth(.17f);
-                c.drawRoundRect(new RectF(-.55f, -1.02f, .55f, -.42f), .08f, .08f, ink);
-                for (int i = -1; i <= 1; i++) c.drawLine(i*.29f, -.72f, i*.29f, -.44f, ink);
-                c.restore();
-                break;
-            }
-            default: { // TV: a screen on a stand with two slider knobs
-                RectF scr = new RectF(cx - s, cy - s * 0.75f, cx + s, cy + s * 0.55f);
-                c.drawRoundRect(scr, w * 0.04f, w * 0.04f, ink);
-                c.drawLine(cx - s * 0.45f, cy + s * 0.95f, cx + s * 0.45f, cy + s * 0.95f, ink);
-                ink.setStrokeWidth(w * 0.05f);
-                c.drawLine(cx - s * 0.55f, cy - s * 0.3f, cx + s * 0.55f, cy - s * 0.3f, ink);
-                c.drawLine(cx - s * 0.55f, cy + s * 0.15f, cx + s * 0.55f, cy + s * 0.15f, ink);
-                c.drawCircle(cx + s * 0.2f, cy - s * 0.3f, w * 0.05f, fill);
-                c.drawCircle(cx - s * 0.25f, cy + s * 0.15f, w * 0.05f, fill);
-                break;
-            }
+        if (tint != color) {
+            icon.setTint(color);
+            tint = color;
         }
-    }
-
-    /** Eight teeth round a body, a hole in the middle (even-odd fill). */
-    static Path gear(float cx, float cy, float s) {
-        Path p = new Path();
-        int n = 8;
-        float ro = s, ri = s * 0.74f;
-        double step = Math.PI * 2 / n, tip = step * 0.20, base = step * 0.31;
-        for (int i = 0; i < n; i++) {
-            double a = step * i - Math.PI / 2;
-            float x0 = cx + (float) (Math.cos(a - base) * ri), y0 = cy + (float) (Math.sin(a - base) * ri);
-            if (i == 0) p.moveTo(x0, y0); else p.lineTo(x0, y0);
-            p.lineTo(cx + (float) (Math.cos(a - tip) * ro), cy + (float) (Math.sin(a - tip) * ro));
-            p.lineTo(cx + (float) (Math.cos(a + tip) * ro), cy + (float) (Math.sin(a + tip) * ro));
-            p.lineTo(cx + (float) (Math.cos(a + base) * ri), cy + (float) (Math.sin(a + base) * ri));
-        }
-        p.close();
-        p.addCircle(cx, cy, s * 0.32f, Path.Direction.CW);
-        p.setFillType(Path.FillType.EVEN_ODD);
-        return p;
+        int size = Math.max(1, Math.round(half * 2));
+        int left = Math.round(cx - size * .5f), top = Math.round(cy - size * .5f);
+        icon.setBounds(left, top, left + size, top + size);
+        icon.draw(canvas);
     }
 
     /** A dock button's face: a grey glass square (or circle) with a white glyph, the size of an
@@ -224,10 +48,10 @@ final class Glyphs {
         private final int glyph;
         private final boolean round;
         private final Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Glyphs symbols;
 
-        Face(int glyph, boolean round) {
+        Face(Context context, int glyph, boolean round) {
+            symbols = new Glyphs(context);
             this.glyph = glyph;
             this.round = round;
         }
@@ -240,10 +64,10 @@ final class Glyphs {
             if (round) c.drawCircle(cx, cy, Math.min(w, h) / 2f, bg);
             else c.drawRect(b, bg);
             float s = Math.min(w, h) * (glyph == MORE ? 0.30f : 0.27f);
-            Glyphs.draw(c, glyph, cx, cy, s, Math.min(w, h) * 0.7f, 0xF2FFFFFF, ink, fill);
+            symbols.draw(c, glyph, cx, cy, s * 1.15f, (bg.getAlpha() << 24) | 0xFFFFFF);
         }
 
-        @Override public void setAlpha(int a) { bg.setAlpha(a); ink.setAlpha(a); fill.setAlpha(a); }
+        @Override public void setAlpha(int a) { bg.setAlpha(a); }
         @Override public void setColorFilter(ColorFilter cf) {}
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
