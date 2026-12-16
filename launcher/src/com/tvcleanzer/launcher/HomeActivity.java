@@ -57,10 +57,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final Map<String, Boolean> bannerCache = new HashMap<>();
     /** «Витрина»: the blurred colour wash behind the focused app, per package. */
     private final Map<String, android.graphics.Bitmap> heroCache = new HashMap<>();
-    private final android.widget.ImageView[] heroViews = new android.widget.ImageView[2];
-    private int heroFront;
+    private BannerWash heroWash;
     private String heroPkg;
-    private float heroAlpha = 0.95f;
+
     private final Runnable heroUpdate = this::updateHero;
     private List<AppEntry> apps = new ArrayList<>();
     /** The "Apps" grid as shown (own order first), for moving tiles left/right. */
@@ -931,17 +930,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int tw = (screenW - 2 * padH) / perRow;
         final int th = tw * 9 / 16;
 
-        // The colour wash: two layers that cross-fade when the focus moves.
-        heroAlpha = wallBitmap != null ? 0.35f : 0.85f;
-        for (int i = 0; i < 2; i++) {
-            android.widget.ImageView iv = new android.widget.ImageView(this);
-            iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
-            iv.setAlpha(0f);
-            heroViews[i] = iv;
-            root.addView(iv, new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        }
-        heroFront = 0;
+        heroWash = new BannerWash(this, wallBitmap != null ? 0.35f : 0.85f);
+        root.addView(heroWash, new FrameLayout.LayoutParams(-1, -1));
         heroPkg = null;
         // shades: dark at the bottom (the tiles), a little at the top (clock) and on the left (title)
         View down = new View(this);
@@ -966,7 +956,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(0, padV, 0, 0);
-        layout.addView(showcaseHeader(skin, padH), new LinearLayout.LayoutParams(-1, -2));
+        showcaseScroll.header = showcaseHeader(skin, 0);
         layout.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
         root.addView(layout, new FrameLayout.LayoutParams(-1, -1));
 
@@ -976,6 +966,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         page.setClipToPadding(false);
         page.setPadding(padH, 0, padH, padV);
         scroll.addView(page);
+        page.addView(showcaseScroll.header, new LinearLayout.LayoutParams(-1, -2));
         final int captionSize = new int[]{14, 17, 20}[prefs.titleSize()];
         List<AppTile> tiles = new ArrayList<>();
         favGridCols = 0;
@@ -983,6 +974,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             LinearLayout front = new LinearLayout(this);
             front.setOrientation(LinearLayout.VERTICAL);
             front.setGravity(Gravity.BOTTOM);
+            front.setClipChildren(false);
             page.addView(front, new LinearLayout.LayoutParams(-1, -2));
             TextView title = Ui.text(this, captionSize * 2.35f, 0xFFFFFFFF, "sans-serif");
             title.setSingleLine(true);
@@ -993,11 +985,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             front.addView(title, new LinearLayout.LayoutParams(-1, -2));
             showcaseScroll.title = title;
 
-            HorizontalScrollView shelf = new HorizontalScrollView(this);
+            HorizontalScrollView shelf = new HorizontalScrollView(this) {
+                @Override protected void dispatchDraw(android.graphics.Canvas canvas) {
+                    // Only let the halo escape at the ends, never the next offscreen banner.
+                    int x = getScrollX();
+                    int bleed = Ui.dp(getContext(), 48);
+                    int save = canvas.save();
+                    canvas.clipRect(x == 0 ? -bleed : x, -bleed,
+                            x + getWidth() + (canScrollHorizontally(1) ? 0 : bleed), getHeight() + bleed);
+                    super.dispatchDraw(canvas);
+                    canvas.restoreToCount(save);
+                }
+            };
             shelf.setHorizontalScrollBarEnabled(false);
             shelf.setOverScrollMode(View.OVER_SCROLL_NEVER);
             shelf.setBackground(showcaseGlass(skin, Ui.dp(this, 24), false));
             shelf.setFillViewport(true);
+            shelf.setClipChildren(false);
+            shelf.setClipToPadding(false);
             LinearLayout strip = row();
             for (AppEntry app : favorites) {
                 AppTile tile = showcaseTile(app, tw, th, skin, captionSize, anim, ringColor);
@@ -1134,12 +1139,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         heroPkg = t.app.pkg;
         main.removeCallbacks(heroUpdate);
-        main.postDelayed(heroUpdate, heroCache.containsKey(t.app.pkg) ? 60 : 160);
+        main.postDelayed(heroUpdate, heroCache.containsKey(t.app.pkg) ? 0 : 80);
     }
 
     private void updateHero() {
         final String pkg = heroPkg;
-        if (pkg == null || heroViews[0] == null) return;
+        if (pkg == null || heroWash == null) return;
         android.graphics.Bitmap b = heroCache.get(pkg);
         if (b != null) { showHero(b); return; }
         AppEntry found = null;
@@ -1160,23 +1165,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void showHero(android.graphics.Bitmap b) {
-        android.widget.ImageView front = heroViews[heroFront], back = heroViews[1 - heroFront];
-        if (front == null || back == null || front.getParent() == null) return;
-        if (front.getTag() == b && front.getAlpha() > 0f) return;
-        back.setImageBitmap(b);
-        back.setTag(b);
-        int dur = prefs.anim() == Prefs.ANIM_OFF ? 0 : (prefs.anim() == Prefs.ANIM_SOFT ? 700 : 450);
-        back.animate().cancel();
-        front.animate().cancel();
-        if (dur == 0) {
-            back.setAlpha(heroAlpha);
-            front.setAlpha(0f);
-        } else {
-            back.setAlpha(0f);
-            back.animate().alpha(heroAlpha).setDuration(dur).start();
-            front.animate().alpha(0f).setDuration(dur).start();
-        }
-        heroFront = 1 - heroFront;
+        if (heroWash == null) return;
+        int anim = prefs.anim();
+        heroWash.show(b, anim == Prefs.ANIM_OFF ? 0 : anim == Prefs.ANIM_SOFT ? 900 : 620);
     }
 
     /** Back up to a favourite from the apps below: show the clock and the top bar too
@@ -1248,13 +1239,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             option.setPadding(inset, 0, inset * 2, 0);
             option.setFocusable(true);
             if (android.os.Build.VERSION.SDK_INT >= 26) option.setDefaultFocusHighlightEnabled(false);
-            TopIcon icon = new TopIcon(this, tv ? Glyphs.TV : Glyphs.INPUT, 0, true);
+            int glyph = tv ? Glyphs.LIVE : rank == 0 ? Glyphs.INPUT : Glyphs.AV;
+            TopIcon icon = new TopIcon(this, glyph, 0, true);
             icon.setClickable(false);
             icon.setFocusable(false);
             option.addView(icon, height * 3 / 4, height * 3 / 4);
             TextView label = Ui.text(this, 15, 0xFFFFFFFF, "sans-serif-medium");
             label.setSingleLine(true);
             label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            label.setText(item.label);
+            label.setPaddingRelative(inset, 0, inset, 0);
             option.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
             boolean connected = false;
             if (manager != null && !tv && !item.id.startsWith("vendor:")) {
@@ -1271,7 +1265,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 view.setBackground(focused ? Ui.round(0xF5FFFFFF, Ui.dp(this, 12)) : null);
                 int ink = focused ? 0xFF121624 : 0xFFFFFFFF;
                 label.setTextColor(ink);
-                icon.set(tv ? Glyphs.TV : Glyphs.INPUT, ink);
+                icon.set(glyph, ink);
                 state.setTextColor(focused ? 0xFF14683E : 0xFF49DB88);
             });
             option.setOnClickListener(v -> {
@@ -1980,7 +1974,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         placeNowPlaying();
 
-        heroViews[0] = heroViews[1] = null;
+        heroWash = null;
         main.removeCallbacks(heroUpdate);
         if (!kids) {
             buildShowcaseHome(skin, screenW, padH, padV, anim, ringColor, focusPkg);

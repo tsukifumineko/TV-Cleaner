@@ -26,7 +26,7 @@ final class Glow extends View {
         this.pad = pad;
         this.radius = radius;
         setLayerType(LAYER_TYPE_SOFTWARE, null);
-        paint.setMaskFilter(new BlurMaskFilter(pad * 0.8f, BlurMaskFilter.Blur.OUTER));
+        paint.setMaskFilter(new BlurMaskFilter(pad * 0.48f, BlurMaskFilter.Blur.OUTER));
         setColor(0xFFFFFFFF);
         setAlpha(0f);
     }

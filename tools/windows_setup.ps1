@@ -38,6 +38,21 @@ Edit-File 'windows\CMakeLists.txt' {
 
 flutter pub get
 if ($LASTEXITCODE -ne 0) { throw 'pub get failed' }
-dart run flutter_launcher_icons
-if ($LASTEXITCODE -ne 0) { throw 'icons failed' }
+& "$PSScriptRoot/windows_icon.ps1"
+Edit-File 'windows\runner\main.cpp' {
+  param($t)
+  if ($t.Contains('WM_SETICON')) { return $t }
+  if (-not $t.Contains('window.SetQuitOnClose(true);')) { throw 'Unexpected Flutter Windows runner' }
+  $icons = @'
+  // Load both sizes directly from the multi-resolution resource.
+  HWND hwnd = window.GetHandle();
+  const auto loadIconSize = [](int size) {
+    return reinterpret_cast<LPARAM>(LoadImageW(GetModuleHandleW(nullptr),
+        MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON, size, size, 0));
+  };
+  SendMessageW(hwnd, WM_SETICON, ICON_SMALL, loadIconSize(GetSystemMetrics(SM_CXSMICON)));
+  SendMessageW(hwnd, WM_SETICON, ICON_BIG, loadIconSize(GetSystemMetrics(SM_CXICON)));
+'@
+  "#include `"resource.h`"`n" + $t.Replace('window.SetQuitOnClose(true);', "window.SetQuitOnClose(true);`n$icons")
+}
 Write-Host 'Windows runner ready.'

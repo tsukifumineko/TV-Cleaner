@@ -11,6 +11,7 @@ import android.widget.ScrollView;
 
 /** Keeps remote focus immediate while the viewport glides to its new row. */
 final class ShowcaseScroll extends ScrollView {
+    View header;
     View favorites;
     View front;
     android.widget.TextView title;
@@ -52,7 +53,7 @@ final class ShowcaseScroll extends ScrollView {
             reserve = firstAppsRow.getPaddingTop() + first.getPaddingTop()
                     + Math.round(first.getMeasuredWidth() * 0.09f);
         }
-        int height = Math.max(0, getMeasuredHeight() - reserve);
+        int height = Math.max(0, getMeasuredHeight() - header.getMeasuredHeight() - reserve);
         if (front.getMinimumHeight() != height) {
             front.setMinimumHeight(height);
             super.onMeasure(widthSpec, heightSpec);
@@ -62,11 +63,26 @@ final class ShowcaseScroll extends ScrollView {
 
     @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         super.onLayout(changed, left, top, right, bottom);
+        pinHeader(getScrollY());
         View focused = findFocus();
         if (focused instanceof AppTile && (changed || !positioned)) {
             positioned = true;
             position(focused, false);
         }
+    }
+
+    // Hold the header through the first grid row, then scroll it away with
+    // the shelf. Never translate into the title, even on a short viewport.
+    private void pinHeader(int y) {
+        if (header == null || title == null || firstAppsRow == null) return;
+        int first = firstAppsRow.getBottom() + getChildAt(0).getPaddingBottom() - getHeight();
+        int room = front.getTop() + title.getTop() - header.getBottom();
+        header.setTranslationY(Math.max(0, Math.min(y, Math.min(first, room))));
+    }
+
+    @Override protected void onScrollChanged(int x, int y, int oldX, int oldY) {
+        super.onScrollChanged(x, y, oldX, oldY);
+        pinHeader(y);
     }
 
     private boolean positioned;
@@ -76,6 +92,10 @@ final class ShowcaseScroll extends ScrollView {
         super.requestChildFocus(child, focused);
         choosingFocus = false;
         if (focused instanceof AppTile && isLaidOut()) position(focused, motion);
+        else if (focused != null && inside(focused, header)) {
+            if (pan != null) pan.cancel();
+            scrollTo(0, 0);
+        }
     }
 
     private void position(View focused, boolean animate) {

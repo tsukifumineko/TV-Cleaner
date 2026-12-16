@@ -18,7 +18,7 @@ final class Glyphs {
     private Glyphs() {}
 
     static final int WIFI = 0, ETHERNET = 1, VPN = 2, OFFLINE = 3, TV = 4, BT = 5, BT_OFF = 6,
-            GEAR = 7, MORE = 8, INPUT = 9, VPN_PLATE = 10, MEM = 11, POWER = 12;
+            GEAR = 7, MORE = 8, INPUT = 9, VPN_PLATE = 10, MEM = 11, POWER = 12, LIVE = 13, AV = 14;
 
     private static final android.graphics.Bitmap[] PACK = new android.graphics.Bitmap[12];
     private static boolean loaded;
@@ -130,13 +130,40 @@ final class Glyphs {
                 for (int i = -1; i <= 1; i++) c.drawCircle(cx + i * s * 0.62f, cy, r, fill);
                 break;
             }
+            case LIVE: {
+                c.drawRoundRect(new RectF(cx-s, cy-s*.55f, cx+s, cy+s*.85f), s*.15f, s*.15f, ink);
+                c.drawLine(cx, cy-s*.55f, cx-s*.5f, cy-s, ink);
+                c.drawLine(cx, cy-s*.55f, cx+s*.5f, cy-s, ink);
+                break;
+            }
+            case AV: {
+                for (int i = -1; i <= 1; i++) {
+                    float x = cx + i * s * .72f;
+                    c.drawLine(x, cy-s, x, cy+s, ink);
+                    c.drawRoundRect(new RectF(x-s*.22f, cy-s*.55f, x+s*.22f, cy+s*.3f), s*.1f, s*.1f, fill);
+                }
+                break;
+            }
             case INPUT: {
-                // a screen with an arrow coming in from the left
-                RectF scr = new RectF(cx - s * 0.55f, cy - s * 0.8f, cx + s, cy + s * 0.8f);
-                c.drawRoundRect(scr, w * 0.05f, w * 0.05f, ink);
-                c.drawLine(cx - s, cy, cx + s * 0.3f, cy, ink);
-                c.drawLine(cx + s * 0.3f, cy, cx - s * 0.05f, cy - s * 0.35f, ink);
-                c.drawLine(cx + s * 0.3f, cy, cx - s * 0.05f, cy + s * 0.35f, ink);
+                // HDMI plug with transparent contacts on both light and dark surfaces.
+                c.save();
+                c.translate(cx, cy);
+                c.scale(s, s);
+                android.graphics.Path plug = new android.graphics.Path();
+                plug.moveTo(-.8f, -.47f);
+                plug.lineTo(.8f, -.47f);
+                plug.lineTo(.8f, .12f);
+                plug.lineTo(.35f, .74f);
+                plug.lineTo(.35f, 1.12f);
+                plug.lineTo(-.35f, 1.12f);
+                plug.lineTo(-.35f, .74f);
+                plug.lineTo(-.8f, .12f);
+                plug.close();
+                c.drawPath(plug, fill);
+                ink.setStrokeWidth(.17f);
+                c.drawRoundRect(new RectF(-.55f, -1.02f, .55f, -.42f), .08f, .08f, ink);
+                for (int i = -1; i <= 1; i++) c.drawLine(i*.29f, -.72f, i*.29f, -.44f, ink);
+                c.restore();
                 break;
             }
             default: { // TV: a screen on a stand with two slider knobs
