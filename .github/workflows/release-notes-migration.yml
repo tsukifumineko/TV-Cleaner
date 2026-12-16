@@ -1,0 +1,68 @@
+name: Translate archived release notes
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-notes-migration.yml']
+permissions:
+  contents: write
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const convert = (release, latest) => {
+              const tag = release.tag_name;
+              const body = release.body.replace(/\r/g, '').trim();
+              if (body.includes('## English\n\n- ')) return body;
+              const changes = {
+                'v0.2.0-beta.1': [
+                  ['Centered first-column captions under their banners.', 'Short app grids now sit in the center below the settings bar.'],
+                  ['Подписи в первой колонке выровнены по центру баннеров.', 'Короткая сетка приложений теперь располагается по центру под панелью настроек.']
+                ],
+                'v0.2.0-beta.2': [
+                  ['Replaced the TV-Cleaner app icon.', 'The launcher and Windows app now use cobalt blue accents.'],
+                  ['Обновили значок TV-Cleaner.', 'В лаунчере и приложении для Windows появились синие акценты в цвет значка.']
+                ]
+              };
+              if (changes[tag] || tag === 'v0.2.0-beta.3') {
+                const notes = changes[tag] ? changes[tag].map((lines,i) =>
+                  '## ' + (i ? 'Русский' : 'English') + '\n\n- ' + lines.join('\n- ')).join('\n\n') : latest.trim();
+                const info = body.slice(body.indexOf('\n\n')).trim();
+                return notes + '\n\n---\n\n' + info;
+              }
+              if (!/^v0\.0\.1(-beta\.(0[1-9]|1[01]))?$/.test(tag)) return body;
+              const sections = body.split('## Русский');
+              if (sections.length !== 2) throw Error(tag);
+              return sections.map((section,i) => {
+                const parts = section.replace('## English','').trim().split(/\n\s*\n/);
+                const intro = parts.shift();
+                const index = parts.findIndex(s=>s.trim().startsWith('**Windows'));
+                if (index < 0) throw Error(tag);
+                const lines = parts.splice(0,index).join('\n').split('\n').filter(Boolean);
+                if (!lines.length && tag === 'v0.0.1-beta.01') lines.push(...(i ?
+                  ['Витрина объединила избранное, приложения и HDMI на одном экране.', 'Добавлена регулировка прозрачности светлого и тёмного стекла от 0 до 80%.'] :
+                  ['Showcase brings favorites, apps and HDMI inputs together on the home screen.', 'Light and dark glass now support transparency settings from 0% to 80%.']));
+                if (!lines.length) throw Error(tag);
+                return ['## ' + (i ? 'Русский' : 'English'), lines.map(s=>'- '+s.replace(/^- /,'')).join('\n'),intro,...parts].join('\n\n');
+              }).join('\n\n');
+            };
+            const latest = require('fs').readFileSync('docs/releases/v0.2.0-beta.3.md','utf8');
+            const repo = context.repo;
+            const {data} = await github.rest.repos.listReleases({...repo,per_page:100});
+            const updates = [];
+            for (const release of data.filter(r=>!r.draft)) {
+              const body = convert(release,latest);
+              if (body === release.body.replace(/\r/g,'').trim()) continue;
+              const hashes = s => JSON.stringify(s.match(/[a-f0-9]{64}/g));
+              if (hashes(body) !== hashes(release.body) || !body.includes('## English\n\n- ') || !body.includes('## Русский\n\n- ')) throw Error(release.tag_name);
+              updates.push({release_id:release.id,body});
+            }
+            for (const update of updates) {
+              const {data:r} = await github.rest.repos.updateRelease({...repo,...update});
+              core.info(r.tag_name);
+            }

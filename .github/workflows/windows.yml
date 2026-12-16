@@ -189,6 +189,28 @@ jobs:
             ${{ env.ZIP }}
             dist/TV-Cleaner-Launcher.apk
 
+      - name: Prepare bilingual release notes
+        if: env.RELEASE_TAG != ''
+        shell: pwsh
+        run: |
+          $notes = Get-Content -Raw -Encoding utf8 "docs/releases/$env:RELEASE_TAG.md" -ErrorAction Stop
+          foreach ($language in 'English','Русский') {
+            if ($notes -notmatch "(?m)^## $language\s+[-*] \S") { throw "Missing $language change list" }
+          }
+          @"
+          $notes
+
+          ---
+
+          **Windows x64** — Extract the ZIP and run TV-Cleaner.exe / Распакуйте ZIP и запустите TV-Cleaner.exe.
+
+          SHA-256 — $env:SHA
+
+          **Android TV** — Install / Установите TV-Cleaner-Launcher.apk ($env:LAUNCHER_VERSION, versionCode $env:LAUNCHER_CODE).
+
+          SHA-256 — $env:LSHA
+          "@ | Set-Content -Encoding utf8 dist/notes.md
+
       - name: Publish GitHub release
         if: env.RELEASE_TAG != ''
         uses: softprops/action-gh-release@v2
@@ -201,13 +223,4 @@ jobs:
             dist/TV-Cleaner-Launcher.apk
           name: "TV-Cleaner ${{ env.RELEASE_TAG }}"
           prerelease: ${{ contains(env.RELEASE_TAG, '-beta.') }}
-          body: |
-            Обновили избранное и прокрутку приложений. В верхней панели теперь есть меню источников, компактные часы с датой и погода с прогнозом на день.
-
-            Настройка лаунчера с телефона Android запланирована, но пока не входит в готовые возможности этого выпуска. Сейчас изменять настройки лаунчера можно через Windows-приложение после подключения к ТВ.
-
-            **Windows x64** — распакуйте ZIP целиком и запустите TV-Cleaner.exe. SHA-256: ${{ env.SHA }}
-
-            **Android TV** — установите TV-Cleaner-Launcher.apk (${{ env.LAUNCHER_VERSION }}, versionCode ${{ env.LAUNCHER_CODE }}). SHA-256: ${{ env.LSHA }}
-
-            Пожалуйста, сообщайте о проблемах через Issues, приложив модель ТВ, версию прошивки и шаги воспроизведения.
+          body_path: dist/notes.md
