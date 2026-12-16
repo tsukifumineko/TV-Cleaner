@@ -482,7 +482,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // screen moves (the block's place was tuned with UMID)
         // 1.61: a one-line weather inside the thin clock glass: the plate keeps inside it (Sergey:
         // «обводка ниже рамки блока»)
-        final int ph = Ui.dp(this, 12), pv = v instanceof TextView && prefs.oneLine() ? Ui.dp(this, 2) : Ui.dp(this, 6);
+        final int ph = Ui.dp(this, 7), pv = Ui.dp(this, 2);
         final float r = Ui.dp(this, 200); // 1.55: a full pill (an owner: «нет полного закругления»)
         // 1.57: the two-line block a rounded card, not a capsule (Karaganda: «здесь менее закруглённые»)
         final boolean line = v instanceof TextView || v == weatherChip;
@@ -508,10 +508,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             // 1.50: an InsetDrawable gives the view its insets as padding: the text moved (negative:
             // the weather picture cut off on the left, Hyundai) — this one gives none
-            // 1.67: the picked weather grows a little, like a tile (Karaganda: «лучше сделать
-            // увеличение текста при выборе»); the one-line one less, it sits in the clock's glass
-            // 1.69: not in the one-line glass — it pushed past the glass into the corner (Sergey: «косяк»)
-            float grow = !has || !line || prefs.oneLine() ? 1f : 1.15f;
+            float grow = has && line && !prefs.oneLine() ? 1.02f : 1f;
             // 1.86: a line at the screen's left edge grows to the right. Grown about its middle, a
             // long line («-6° · переменная облачность») went past the edge and the plate's corner was
             // cut off (TCL Smart TV Pro, the «Часы» look)
@@ -546,6 +543,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // glass block's padding)
             android.view.ViewParent up = x.getParent();
             for (int k = 0; k < 4 && up instanceof ViewGroup; k++, up = up.getParent()) {
+                if (up instanceof android.widget.ScrollView) break;
                 ((ViewGroup) up).setClipChildren(false);
                 ((ViewGroup) up).setClipToPadding(false);
             }

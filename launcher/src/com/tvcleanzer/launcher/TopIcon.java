@@ -8,10 +8,7 @@ import android.view.View;
 /**
  * Top-bar button with a glyph (Glyphs: the icon pack and canvas glyphs), the compact twin of
  * a Pill: network in a status colour, the VPN plate, Bluetooth, the TV's settings or the gear.
- * Round: a 46 dp circle like the gear (owners who like it minimal asked for icons instead of
- * «Wi-Fi» and «Настройки ТВ»). Mini (0.68, the default): a white symbol in the corner panel
- * (one shared glass under all of them, HomeActivity.corner); focus is a white rounded frame
- * with a light fill, the symbol stays white (the icon pack's «remote focus»).
+ * Both sizes use dark ink on a white disc for focus. Status colours return on blur.
  */
 final class TopIcon extends View {
     static final int WIFI = Glyphs.WIFI, ETHERNET = Glyphs.ETHERNET, VPN = Glyphs.VPN, OFFLINE = Glyphs.OFFLINE,
@@ -63,46 +60,16 @@ final class TopIcon extends View {
 
     @Override
     protected void onDraw(Canvas c) {
-        if (mini) { drawMini(c); return; }
         float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h / 2f;
-        boolean f = isFocused();
-        fill.setStyle(Paint.Style.FILL);
-        fill.setColor(f ? 0xFFFFFFFF : 0x26FFFFFF);
-        c.drawCircle(cx, cy, Math.min(w, h) / 2f, fill);
-        // the glyph itself in the status colour (white when there is no status)
-        int col = status != 0 ? status : (f ? 0xFF111111 : 0xE6FFFFFF);
-        if (f && status != 0) col = darker(status);
-        Glyphs.draw(c, glyph, cx, cy, w * 0.30f, w, col, ink, fill);
-    }
-
-    private void drawMini(Canvas c) {
-        float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h / 2f;
-        if (isSelected()) {
+        boolean active = isFocused() || isSelected();
+        if (active || !mini) {
             fill.setStyle(Paint.Style.FILL);
-            fill.setColor(0xFFFFFFFF);
+            fill.setColor(active ? 0xFFFFFFFF : 0x26FFFFFF);
             c.drawCircle(cx, cy, Math.min(w, h) / 2f, fill);
-        } else if (isFocused()) {
-            // the pack's remote focus: a white frame, a light fill, the symbol stays white
-            float sw = Math.max(2f, h * 0.035f);
-            float rad = (Math.min(w, h) - sw) / 2f;
-            fill.setStyle(Paint.Style.FILL);
-            fill.setColor(0x21FFFFFF);
-            c.drawCircle(cx, cy, rad, fill);
-            fill.setStyle(Paint.Style.STROKE);
-            fill.setStrokeWidth(sw);
-            fill.setColor(0xE6FFFFFF);
-            c.drawCircle(cx, cy, rad, fill);
         }
-        // a traffic light (0.75, the owner: «главное, чтобы был светофор»): green all right,
-        // orange trouble, red down, blue a device / VPN, grey off; white where there is no state
-        int col = isSelected() ? 0xFF151820 : status == IDLE ? 0x99FFFFFF : status != 0 ? status : 0xF2FFFFFF;
-        float s = h * 0.3f;
-        // canvas glyphs in the pack's weight (≈ 2.2 units of 26)
-        Glyphs.draw(c, glyph, cx, cy, s, s * 2.6f, col, ink, fill);
-    }
-
-    private static int darker(int c) {
-        int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
-        return 0xFF000000 | (r * 7 / 10 << 16) | (g * 7 / 10 << 8) | (b * 7 / 10);
+        int col = status != 0 ? status : (mini ? 0xF2FFFFFF : 0xE6FFFFFF);
+        if (mini && status == IDLE) col = 0x99FFFFFF;
+        float s = (mini ? h : w) * 0.30f;
+        Glyphs.draw(c, glyph, cx, cy, s, mini ? s * 2.6f : w, active ? 0xFF151820 : col, ink, fill);
     }
 }

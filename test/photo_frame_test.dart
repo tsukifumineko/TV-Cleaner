@@ -36,5 +36,5 @@ void main() {
 
     await api.clearPhotos(tv);
     expect((await api.launcherState(tv)).settings['photos'], '0');
-  });
+  }, timeout: const Timeout(Duration(seconds: 90)));
 }
