@@ -19,6 +19,39 @@ final class LiquidGlass extends Drawable {
     private boolean useShader = android.os.Build.VERSION.SDK_INT >= 33;
     private Bitmap bitmap;
     private int alpha = 255;
+    private Bitmap edgeMask;
+    private Paint backdrop;
+    private Bitmap panelImage;
+
+    void setBackdrop(Bitmap image) {
+        backdrop = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        if (image == null) {
+            backdrop.setColor(0xF0101420);
+        } else {
+            backdrop.setShader(new BitmapShader(image, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+            panelImage = image;
+        }
+        invalidateSelf();
+    }
+
+    // One cached alpha ramp along the whole perimeter, including the corners.
+    // The blurred cutout is rasterized once, independently of the changing banner.
+    private Bitmap edge(Rect bounds, float radius) {
+        if (edgeMask == null) {
+            edgeMask = Bitmap.createBitmap(bounds.width(), bounds.height(), Bitmap.Config.ALPHA_8);
+            Canvas mask = new Canvas(edgeMask);
+            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            RectF area = new RectF(0, 0, bounds.width(), bounds.height());
+            mask.drawRoundRect(area, radius, radius, paint);
+            float depth = Math.min(12 * unit, radius * .75f);
+            float inset = depth * .32f;
+            area.inset(inset, inset);
+            paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));
+            paint.setMaskFilter(new BlurMaskFilter(Math.max(1f, depth * .6f), BlurMaskFilter.Blur.NORMAL));
+            mask.drawRoundRect(area, radius - inset, radius - inset, paint);
+        }
+        return edgeMask;
+    }
 
     LiquidGlass(BannerWash source, float radius, float unit, int transparency) {
         this.source = source;
@@ -35,6 +68,8 @@ final class LiquidGlass extends Drawable {
 
     @Override protected void onBoundsChange(Rect b) {
         if (b.isEmpty()) return;
+        edgeMask = null;
+        body.setDither(true);
         body.setShader(new LinearGradient(0, b.top, 0, b.bottom,
                 new int[]{0xF32C2D34, 0xFB101118, 0xFF090A10, 0xFA1A1B24},
                 new float[]{0f, .22f, .83f, 1f}, Shader.TileMode.CLAMP));
@@ -48,6 +83,14 @@ final class LiquidGlass extends Drawable {
         if (b.isEmpty()) return;
         float r = Math.min(radius, Math.min(b.width(), b.height()) / 2f);
         rect.set(b);
+        if (backdrop != null) {
+            if (backdrop.getShader() != null) {
+                transform.setScale(b.width() / (float) panelImage.getWidth(), b.height() / (float) panelImage.getHeight());
+                transform.postTranslate(b.left, b.top);
+                backdrop.getShader().setLocalMatrix(transform);
+            }
+            c.drawRoundRect(rect, r, r, backdrop);
+        }
         Bitmap frame = source == null ? null : source.frame();
         if (frame != null && getCallback() instanceof View) {
             if (frame != bitmap) {
@@ -77,25 +120,14 @@ final class LiquidGlass extends Drawable {
                 }
             }
             if (!rendered) {
-                // Sample progressively further inside at the curved perimeter.
-                // Nested strokes avoid full-screen render passes on older TV GPUs.
-                float depth = Math.min(12 * unit, r * .65f);
-                lens.setStyle(Paint.Style.STROKE);
-                lens.setStrokeWidth(depth / 6f + .5f);
-                for (int i = 0; i < 6; i++) {
-                    float t = (i + .5f) / 6f;
-                    float inset = depth * t;
-                    float bend = 24 * unit * (1 - t) * (1 - t);
-                    transform.setScale(scale, scale);
-                    transform.postTranslate(dx, dy);
-                    transform.postScale(1 + bend * 2 / b.width(), 1 + bend * 2 / b.height(),
-                            b.exactCenterX(), b.exactCenterY());
-                    lens.getShader().setLocalMatrix(transform);
-                    lens.setAlpha(Math.round((1 - t) * (90 + opacity) * alpha / 255f));
-                    rect.set(b);
-                    rect.inset(inset, inset);
-                    c.drawRoundRect(rect, r - inset, r - inset, lens);
-                }
+                float bend = 16 * unit;
+                transform.setScale(scale, scale);
+                transform.postTranslate(dx, dy);
+                transform.postScale(1 + bend * 2 / b.width(), 1 + bend * 2 / b.height(),
+                        b.exactCenterX(), b.exactCenterY());
+                lens.getShader().setLocalMatrix(transform);
+                lens.setAlpha((90 + opacity) * alpha / 255);
+                c.drawBitmap(edge(b, r), null, rect, lens);
             }
         }
         rect.set(b);

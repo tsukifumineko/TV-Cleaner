@@ -31,9 +31,7 @@ public class SettingsActivity extends Activity {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
         setContentView(root);
-        // 1.94: where the TV can blur what is behind a window (Android 12+, and switched on by its
-        // maker), the window is the panel itself and the home screen is blurred under it;
-        // everywhere else the panel is see-through only
+        // Use the system compositor when available, otherwise blur our own home view.
         if (android.os.Build.VERSION.SDK_INT >= 31) {
             try {
                 if (getWindowManager().isCrossWindowBlurEnabled()) {
@@ -48,6 +46,7 @@ public class SettingsActivity extends Activity {
     }
 
     private boolean blur;
+    private android.graphics.Bitmap backdrop;
 
     private void blurRadius(int dp) {
         if (!blur || android.os.Build.VERSION.SDK_INT < 31) return;
@@ -75,6 +74,7 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onStop() {
         showing = false;
+        backdrop = null;
         super.onStop();
     }
 
@@ -95,6 +95,7 @@ public class SettingsActivity extends Activity {
         if (on) {
             if (panel != null) panel.setVisibility(View.INVISIBLE);
             blurRadius(0);
+            backdrop = null;
             Toast.makeText(this, T.t("Любая кнопка пульта вернёт настройки"), Toast.LENGTH_SHORT).show();
         } else {
             build();
@@ -118,16 +119,26 @@ public class SettingsActivity extends Activity {
         int margin = Ui.dp(this, 12);
         root.setPadding(0, margin, margin, margin);
         if (!blur) root.addView(new View(this), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.56f));
-        blurRadius(16);
+        blurRadius(36);
 
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.VERTICAL);
         p.setClipChildren(false);
         p.setClipToPadding(false);
         p.setPadding(margin, Ui.dp(this, 16), margin, margin);
-        // Keep the live launcher visible even on TVs without cross-window blur.
         int transparency = Math.max(1, Math.min(3, prefs.glassTransparency()));
-        p.setBackground(new LiquidGlass(null, Ui.dp(this, 26), Math.max(1, Ui.dp(this, 1)), transparency));
+        LiquidGlass glass = new LiquidGlass(null, Ui.dp(this, 26), Math.max(1, Ui.dp(this, 1)), transparency);
+        p.setBackground(glass);
+        if (!blur) {
+            p.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+                if (r <= l || b <= t) return;
+                if (backdrop == null || backdrop.getWidth() != (r - l) / Frost.SCALE
+                        || backdrop.getHeight() != (b - t) / Frost.SCALE) {
+                    backdrop = Frost.panelBlur(HomeActivity.settingsBackdrop(), v);
+                }
+                glass.setBackdrop(backdrop);
+            });
+        }
         panel = p;
         root.addView(p, blur
                 ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -783,7 +794,6 @@ public class SettingsActivity extends Activity {
             val.setTextColor(has ? 0xFF333333 : 0x99FFFFFF);
             if (hint != null) hint.setTextColor(has ? 0xFF444444 : 0xB8FFFFFF);
 
-            v.animate().scaleX(has ? 1.03f : 1f).scaleY(has ? 1.03f : 1f).setDuration(150).start();
         });
         if (action != null) {
             row.setOnClickListener(v -> {

@@ -57,6 +57,34 @@ final class Frost extends Drawable {
         for (int i = 0; i < 2; i++) box(px, w, h, 1);
         b.setPixels(px, 0, w, 0, 0, w, h);
     }
+    // Only the area under the panel, once per opening on TVs without window blur.
+    static Bitmap panelBlur(View home, View panel) {
+        if (home == null || !home.isShown() || home.getWidth() == 0) return null;
+        int[] pos = new int[2];
+        home.getLocationOnScreen(pos);
+        int x = pos[0], y = pos[1];
+        panel.getLocationOnScreen(pos);
+        int w = Math.max(1, panel.getWidth() / SCALE);
+        int h = Math.max(1, panel.getHeight() / SCALE);
+        try {
+            Bitmap small = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(small);
+            canvas.drawColor(0xFF101420);
+            canvas.scale((float) w / panel.getWidth(), (float) h / panel.getHeight());
+            canvas.translate(x - pos[0], y - pos[1]);
+            home.draw(canvas);
+            int[] pixels = new int[w * h];
+            small.getPixels(pixels, 0, w, 0, 0, w, h);
+            int radius = Math.max(2, Ui.dp(panel.getContext(), 14) / SCALE);
+            for (int i = 0; i < 3; i++) box(pixels, w, h, radius);
+            small.setPixels(pixels, 0, w, 0, 0, w, h);
+            return small;
+        } catch (RuntimeException | OutOfMemoryError unavailable) {
+            // Software Canvas cannot read hardware-only artwork on some TVs.
+            return null;
+        }
+    }
+
     private static Bitmap cacheSrc, cacheOut;
     private static int cacheW, cacheH;
 

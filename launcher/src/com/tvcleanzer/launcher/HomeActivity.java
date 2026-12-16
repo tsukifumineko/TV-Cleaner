@@ -949,7 +949,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(0, padV, 0, 0);
-        showcaseScroll.header = showcaseHeader(skin, 0);
+        layout.addView(showcaseHeader(skin, padH), new LinearLayout.LayoutParams(-1, -2));
         layout.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
         root.addView(layout, new FrameLayout.LayoutParams(-1, -1));
 
@@ -959,7 +959,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         page.setClipToPadding(false);
         page.setPadding(padH, 0, padH, padV);
         scroll.addView(page);
-        page.addView(showcaseScroll.header, new LinearLayout.LayoutParams(-1, -2));
+
         final int captionSize = new int[]{14, 17, 20}[prefs.titleSize()];
         List<AppTile> tiles = new ArrayList<>();
         favGridCols = 0;
@@ -1417,14 +1417,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return resumed || (visible && SettingsActivity.showing);
     }
 
+    private static java.lang.ref.WeakReference<View> visibleHome = new java.lang.ref.WeakReference<>(null);
+
+    static View settingsBackdrop() {
+        return visibleHome.get();
+    }
+
     @Override
     protected void onStart() {
         super.onStart();
+        visibleHome = new java.lang.ref.WeakReference<>(root);
         visible = true;
     }
 
     @Override
     protected void onStop() {
+        if (visibleHome.get() == root) visibleHome.clear();
         visible = false;
         super.onStop();
     }
