@@ -13,6 +13,21 @@ final class BannerWash extends ImageView {
     private final ValueAnimator fade = ValueAnimator.ofFloat(0f, 1f);
     private Bitmap frame, start, target;
     private Canvas output;
+    private final java.util.WeakHashMap<LiquidGlass, Boolean> surfaces = new java.util.WeakHashMap<>();
+    private final android.view.ViewTreeObserver.OnScrollChangedListener onScroll = this::refreshGlass;
+
+    Bitmap frame() { return frame; }
+
+    void track(LiquidGlass glass) { surfaces.put(glass, true); }
+
+    private void refreshGlass() {
+        for (LiquidGlass glass : surfaces.keySet()) glass.invalidateSelf();
+    }
+
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        getViewTreeObserver().addOnScrollChangedListener(onScroll);
+    }
 
     BannerWash(Context context, float opacity) {
         super(context);
@@ -23,6 +38,7 @@ final class BannerWash extends ImageView {
             mix.setAlpha(Math.round(255 * a.getAnimatedFraction()));
             output.drawBitmap(target, 0, 0, mix);
             invalidate();
+            refreshGlass();
         });
     }
 
@@ -34,6 +50,7 @@ final class BannerWash extends ImageView {
             start = next.copy(Bitmap.Config.ARGB_8888, true);
             output = new Canvas(frame);
             setImageBitmap(frame);
+            refreshGlass();
             target = next;
             if (duration > 0) {
                 float opacity = getAlpha();
@@ -46,6 +63,7 @@ final class BannerWash extends ImageView {
         if (duration == 0) {
             output.drawBitmap(next, 0, 0, null);
             invalidate();
+            refreshGlass();
             return;
         }
         // A key repeat can interrupt a transition at any point.
@@ -56,6 +74,7 @@ final class BannerWash extends ImageView {
 
     @Override protected void onDetachedFromWindow() {
         fade.cancel();
+        getViewTreeObserver().removeOnScrollChangedListener(onScroll);
         animate().cancel();
         super.onDetachedFromWindow();
     }

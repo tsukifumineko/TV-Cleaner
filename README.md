@@ -9,13 +9,15 @@ TV-Cleaner is a personal Android TV launcher project focused on a customizable h
 The top of the next row is visible below Favorites. Press **Down** on the remote to bring it into view. The background follows the selected app.
 
 <details>
-<summary>Show the app grid with light glass</summary>
+<summary>Show the app grid with dark glass</summary>
 
 ![The first row of apps with Google Play selected below Favorites](docs/launcher-apps.svg)
 
 </details>
 
-*Illustrations of the launcher. App banners, TV inputs and weather depend on your setup.*
+*Illustrations based on a TV running the launcher. App banners, inputs and weather depend on your setup.*
+
+Dark glass is the default for new installations. Android 13 and later use the [AndroidLiquidGlassView shader](https://github.com/QmDeve/AndroidLiquidGlassView) for refraction and subtle color separation. Older TVs use a lighter Canvas effect. You can switch to light glass in the appearance settings.
 
 ## What is included
 

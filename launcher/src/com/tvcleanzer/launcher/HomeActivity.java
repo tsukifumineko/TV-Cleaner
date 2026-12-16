@@ -2595,6 +2595,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private android.graphics.drawable.Drawable showcaseGlass(Skin skin, float radius, boolean focused) {
+        if (!focused && !prefs.lightGlass()) {
+            return new LiquidGlass(heroWash, radius, Math.max(1, Ui.dp(this, 1)), prefs.glassTransparency());
+        }
         return Ui.showcaseGlass(radius, skin.accent, prefs.lightGlass(), prefs.glassTransparency(),
                 Math.max(1, Ui.dp(this, 1)), focused);
     }

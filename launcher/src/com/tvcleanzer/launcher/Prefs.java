@@ -353,7 +353,7 @@ final class Prefs {
     /** Every glass on the home screen (0.72: favourites, the dock, under the clock, the corner
      *  icons; before only the favourites): 0 light glass (default), 1 transparent, 2 dark. */
     static final int SHELF_GLASS = 0, SHELF_CLEAR = 1, SHELF_DARK = 2, SHELF_FROST = 3; // 3: 1.54 «Матовое»
-    int shelf()              { return clamp(sp.getInt(SHELF, SHELF_GLASS), 0, 3); }
+    int shelf()              { return clamp(sp.getInt(SHELF, SHELF_DARK), 0, 3); }
     void setShelf(int v)     { sp.edit().putInt(SHELF, clamp(v, 0, 3)).apply(); }
 
     boolean lightGlass() { return shelf() == SHELF_GLASS; }

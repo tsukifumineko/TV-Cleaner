@@ -1036,25 +1036,43 @@ class _SkinPreview extends StatelessWidget {
     final focusScale = switch (look.anim) { 2 => 1.0, 1 => 1.03, _ => 1.06 };
     final favs = const [5, 4, 3][look.tiles];
     final live = look.ambient && look.anim != 2;
+    final opacity = 1 - look.glassTransparency * .2;
     final glass = BoxDecoration(
-      color: (look.shelf == 0 ? Colors.white : Colors.black)
-          .withValues(alpha: (look.shelf == 0 ? .50 : .78) * (1 - look.glassTransparency * .2)),
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: look.shelf == 0
+            ? [Colors.white.withValues(alpha: .50 * opacity), Colors.white.withValues(alpha: .20 * opacity)]
+            : [const Color(0xFF2C2D34), const Color(0xFF090A10), const Color(0xFF1A1B24)]
+                .map((color) => color.withValues(alpha: .86 * opacity)).toList(),
+      ),
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: Colors.white24, width: .8),
     );
 
-    Widget tile({bool focused = false, double radius = 8}) {
-      final edge = focused && ring != Colors.transparent
-          ? ring
-          : skin.accent.withValues(alpha: focused ? .86 : .42);
+    Widget tile(int index, bool favorite, bool focused) {
+      const names = ['RUTUBE', 'LM', 'КИНОПОИСК', 'Y', 'TV'];
+      const colors = [Color(0xFFB200BF), Color(0xFF00CB99), Color(0xFF121425), Color(0xFFC22BBB), Color(0xFFE51044)];
       final box = AnimatedContainer(
         duration: _d,
         curve: Curves.easeOut,
         decoration: BoxDecoration(
-          color: focused ? skin.accent.withValues(alpha: .20) : skin.tile,
-          borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: edge, width: focused && ring != Colors.transparent ? 2 : 1),
+          gradient: LinearGradient(
+            begin: Alignment.bottomLeft,
+            end: Alignment.topRight,
+            colors: favorite
+                ? [colors[index], index == 0 ? const Color(0xFF1510A8) : colors[index].withValues(alpha: .72)]
+                : [skin.tile, skin.accent],
+          ),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: focused ? ring : Colors.transparent, width: 1.5),
+          boxShadow: focused && look.ringGlow
+              ? const [BoxShadow(color: Color(0xD9ED00CD), blurRadius: 9)] : null,
         ),
+        child: Center(child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(names[index], style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w800)),
+        )),
       );
       if (!focused || !look.ringDot) return box;
       // «Точка»: the blue dot down and to the right of the selected tile
@@ -1090,7 +1108,7 @@ class _SkinPreview extends StatelessWidget {
         Expanded(child: AnimatedScale(
           scale: favorites && index == 0 ? focusScale : 1,
           duration: _d,
-          child: tile(focused: favorites && index == 0),
+          child: tile(index, favorites, favorites && index == 0),
         )),
       ],
     ]);
@@ -1100,7 +1118,7 @@ class _SkinPreview extends StatelessWidget {
       child: AnimatedContainer(
         duration: _d,
         curve: Curves.easeOut,
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: skin.accent.withValues(alpha: .36)),
@@ -1119,16 +1137,21 @@ class _SkinPreview extends StatelessWidget {
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              if (look.showClock)
-                const Expanded(child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text('20:45   15.12', style: TextStyle(fontSize: 12, color: Colors.white)),
-                ))
-              else
-                const Spacer(),
+              Expanded(child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: DefaultTextStyle(
+                  style: const TextStyle(fontSize: 7, color: Colors.white),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    if (look.greeting) Text(tr('Добрый вечер').toUpperCase()),
+                    if (look.showClock) const Text('19:38   16.12.26', style: TextStyle(fontSize: 11)),
+                    if (look.weatherCity.isNotEmpty)
+                      Text('☁  −19° · −15° / −24°${look.showCity ? ' · ${look.weatherCity}' : ''}'),
+                  ]),
+                ),
+              )),
               if (look.inputs != 2) ...[
-                group([const Icon(Icons.input_rounded)]),
+                group([const Icon(Icons.settings_input_hdmi_rounded)]),
                 const Gap(4),
               ],
               if (!look.cleanBar) ...[
@@ -1148,7 +1171,7 @@ class _SkinPreview extends StatelessWidget {
               ]),
             ]),
             const Spacer(),
-            const Text('TV-Cleaner', style: TextStyle(fontSize: 15, color: Colors.white)),
+            const Text('RUTUBE', style: TextStyle(fontSize: 15, color: Colors.white)),
             const Gap(5),
             Container(
               height: 40,
