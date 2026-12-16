@@ -2,23 +2,6 @@
 
 TV-Cleaner is a personal Android TV launcher project focused on a customizable home screen and a Windows companion app for ADB setup. It is currently in beta testing. Configuring the launcher from an Android phone is planned for a future release.
 
-## Launcher preview
-
-![TV-Cleaner home screen with the clock, local weather and a dark glass favorites shelf](docs/launcher-home.svg)
-
-The top of the next row is visible below Favorites. Press **Down** on the remote to bring it into view. The background follows the selected app.
-
-<details>
-<summary>Show the app grid with dark glass</summary>
-
-![The first row of apps with Google Play selected below Favorites](docs/launcher-apps.svg)
-
-</details>
-
-*Illustrations based on a TV running the launcher. App banners, inputs and weather depend on your setup.*
-
-Dark glass is the default for new installations. Android 13 and later use the [AndroidLiquidGlassView shader](https://github.com/QmDeve/AndroidLiquidGlassView) for refraction and subtle color separation. Older TVs use a lighter Canvas effect. You can switch to light glass in the appearance settings.
-
 ## What is included
 
 - **TV-Cleaner for Windows** — a companion app for discovering and pairing with Android TV over ADB, managing apps, running maintenance tools, and configuring the launcher.
