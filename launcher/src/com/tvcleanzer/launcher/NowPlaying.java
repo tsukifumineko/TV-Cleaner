@@ -86,7 +86,7 @@ final class NowPlaying extends LinearLayout {
         art.setClipToOutline(true);
         cover.addView(art, new FrameLayout.LayoutParams(as, as));
         View artRim = new View(c);
-        artRim.setBackground(circleRim(c, 0x8AFFFFFF));
+        artRim.setBackground(circleRim(c, Ui.GLASS_EDGE));
         artRim.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         cover.addView(artRim, new FrameLayout.LayoutParams(as, as));
         addView(cover, new LayoutParams(as, as));
@@ -136,7 +136,7 @@ final class NowPlaying extends LinearLayout {
         GradientDrawable edge = new GradientDrawable();
         edge.setColor(0x00000000);
         edge.setCornerRadius(radius - inset);
-        edge.setStroke(Math.max(1, Ui.dp(c, 1)), 0x78FFFFFF);
+        edge.setStroke(Ui.edgeWidth(c), Ui.GLASS_EDGE);
 
         LayerDrawable glass = new LayerDrawable(new Drawable[]{base, sheen, edge});
         glass.setLayerInset(1, inset, inset, inset, inset);
@@ -148,7 +148,7 @@ final class NowPlaying extends LinearLayout {
         GradientDrawable ring = new GradientDrawable();
         ring.setShape(GradientDrawable.OVAL);
         ring.setColor(0x00000000);
-        ring.setStroke(Math.max(1, Ui.dp(c, 1)), color);
+        ring.setStroke(Ui.edgeWidth(c), color);
         return ring;
     }
 
@@ -157,7 +157,7 @@ final class NowPlaying extends LinearLayout {
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{0x2AFFFFFF, 0x12FFFFFF});
         g.setCornerRadius(radius);
-        g.setStroke(Math.max(1, Ui.dp(c, 1)), 0x8CFFFFFF);
+        g.setStroke(Ui.edgeWidth(c), Ui.GLASS_EDGE);
         return g;
     }
 
@@ -212,16 +212,16 @@ final class NowPlaying extends LinearLayout {
             boolean focused = isFocused();
 
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(focused ? 0x3AFFFFFF : 0x14FFFFFF);
+            paint.setColor(focused ? 0xFFFFFFFF : 0x14FFFFFF);
             canvas.drawCircle(cx, cy, radius, paint);
 
             paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(Ui.dp(getContext(), focused ? 1.7f : 1f));
-            paint.setColor(focused ? 0xF0FFFFFF : 0x72FFFFFF);
+            paint.setStrokeWidth(Ui.edgeWidth(getContext()));
+            paint.setColor(Ui.GLASS_EDGE);
             canvas.drawCircle(cx, cy, radius, paint);
 
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(0xF5FFFFFF);
+            paint.setColor(focused ? 0xFF151820 : 0xF5FFFFFF);
             float s = radius * 0.72f;
             if (action == PREVIOUS) {
                 icon.reset();

@@ -130,6 +130,7 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("btPill")) p.setBtPill(intent.getBooleanExtra("btPill", true));
         if (intent.hasExtra("cleanBar")) p.setCleanBar(intent.getBooleanExtra("cleanBar", false));
         if (intent.hasExtra("titleSize")) p.setTitleSize(intent.getIntExtra("titleSize", 1));
+        if (intent.hasExtra("favoriteFont")) p.setFavoriteFont(intent.getIntExtra("favoriteFont", 2));
         if (intent.hasExtra("heroTitle")) p.setHeroTitle(intent.getBooleanExtra("heroTitle", true));
         if (intent.hasExtra("greeting")) p.setGreeting(intent.getBooleanExtra("greeting", true));
         if (intent.hasExtra("barClock")) p.setBarClock(intent.getIntExtra("barClock", 0));

@@ -589,7 +589,7 @@ final class LanRemote {
             GradientDrawable bg = new GradientDrawable();
             bg.setColor(0xF0181C24);
             bg.setCornerRadius(20 * dp);
-            bg.setStroke(Math.round(1 * dp), 0x33FFFFFF);
+            bg.setStroke(Ui.edgeWidth(c), Ui.GLASS_EDGE);
             box.setBackground(bg);
             TextView title = new TextView(c);
             title.setText(T.t("Код для телефона"));

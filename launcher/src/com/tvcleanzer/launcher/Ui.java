@@ -13,6 +13,13 @@ import android.widget.TextView;
 final class Ui {
     private Ui() {}
 
+    static final int GLASS_EDGE = 0x600D101B;
+    static final float EDGE_DP = .65f;
+
+    static int edgeWidth(Context c) {
+        return Math.max(1, dp(c, EDGE_DP));
+    }
+
     /** View.FOCUS_* for an arrow key, 0 for any other key. */
     static int focusDir(int keyCode) {
         switch (keyCode) {
@@ -56,34 +63,33 @@ final class Ui {
     static GradientDrawable glass(float radiusPx) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(0x1AFFFFFF);
-        g.setStroke(1, 0x26FFFFFF);
+        g.setStroke(1, GLASS_EDGE);
         g.setCornerRadius(radiusPx);
         return g;
     }
 
     /** Smoked, theme-tinted glass for top-bar actions and TV inputs. The base may be [Frost],
-     *  so a photo or live wallpaper stays visible beneath the dark veil and accent hairline. */
+     *  so a photo or live wallpaper stays visible beneath the dark veil and graphite hairline. */
     static Drawable themedGlass(Drawable base, int accent, float radiusPx, int strokePx) {
         GradientDrawable smoke = round(0x38040A12, radiusPx);
         GradientDrawable tint = round(withAlpha(accent, 0x12), radiusPx);
-        GradientDrawable edge = ring(withAlpha(accent, 0x70), Math.max(1, strokePx), radiusPx);
+        GradientDrawable edge = ring(GLASS_EDGE, Math.max(1, Math.round(strokePx * EDGE_DP)), radiusPx);
         return new LayerDrawable(new Drawable[]{base, smoke, tint, edge});
     }
 
-    /** Focused glass remains dark for contrast, with a clear theme-colour edge instead of a white
-     *  flash. The small scale/elevation transition is handled by Pill. */
+    /** A stronger tint keeps focus visible without brightening the edge. */
     static Drawable themedFocus(int accent, float radiusPx, int strokePx) {
         return themedFocus(round(0xC90A101A, radiusPx), accent, radiusPx, strokePx);
     }
 
     static Drawable themedFocus(Drawable base, int accent, float radiusPx, int strokePx) {
         GradientDrawable smoke = round(0x38040A12, radiusPx);
-        GradientDrawable tint = round(withAlpha(accent, 0x20), radiusPx);
-        GradientDrawable edge = ring(withAlpha(accent, 0xE0), Math.max(1, strokePx), radiusPx);
+        GradientDrawable tint = round(withAlpha(accent, 0x65), radiusPx);
+        GradientDrawable edge = ring(GLASS_EDGE, Math.max(1, Math.round(strokePx * EDGE_DP)), radiusPx);
         return new LayerDrawable(new Drawable[]{base, smoke, tint, edge});
     }
 
-    /** A translucent surface with a directional highlight and a single bright rim. */
+    /** A translucent surface with a directional highlight and a graphite rim. */
     static GradientDrawable showcaseGlass(float radius, int accent, boolean light,
                                           int transparency, int stroke, boolean focused) {
         int opacity = 100 - transparency * 20;
@@ -94,8 +100,8 @@ final class Ui {
                         withAlpha(tint, (light ? 102 : 191) * opacity / 100),
                         withAlpha(tint, (light ? 50 : 152) * opacity / 100)});
         surface.setCornerRadius(radius);
-        surface.setStroke(stroke, focused ? withAlpha(blend(accent, 0xFFFFFFFF, 58), 238)
-                : withAlpha(0xFFE4EFFF, 30 + opacity / 3));
+        if (focused) surface.setColor(blend(0xFF202632, accent, 38));
+        if (stroke > 0) surface.setStroke(Math.max(1, Math.round(stroke * EDGE_DP)), GLASS_EDGE);
         return surface;
     }
 
@@ -116,13 +122,13 @@ final class Ui {
         } else if (look == Prefs.SHELF_FROST) {
             // 1.57: barely tinted — the blurred photo under it is the glass (testers: «мутное»)
             g.setColor(0x08FFFFFF);
-            g.setStroke(1, 0x24FFFFFF);
+            g.setStroke(1, GLASS_EDGE);
         } else if (look == Prefs.SHELF_DARK) {
             g.setColor(0x73000000);
-            g.setStroke(1, 0x1FFFFFFF);
+            g.setStroke(1, GLASS_EDGE);
         } else {
             g.setColor(0x1AFFFFFF);
-            g.setStroke(1, 0x26FFFFFF);
+            g.setStroke(1, GLASS_EDGE);
         }
         return g;
     }

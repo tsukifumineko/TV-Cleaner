@@ -527,6 +527,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           join([tr('Витрина'), 'HDMI: ${inputsL[sourceIndex]}']), [
         _pills(tr('Размер названия'), const ['14', '17', '20'], look.titleSize,
             (v) => _setLook(look.copyWith(titleSize: v)), need: 207),
+        _pills(tr('Шрифт избранного'), fontL, look.favoriteFont,
+            (v) => _setLook(look.copyWith(favoriteFont: v)), need: 217),
         _pills(tr('Источники (HDMI)'), inputsL, sourceIndex, (v) => _setLook(look.copyWith(inputs: v == 0 ? 0 : 2))),
       ]),
       _group('bar', Icons.view_day_rounded, tr('Верхняя панель'),
@@ -1047,7 +1049,7 @@ class _SkinPreview extends StatelessWidget {
                 .map((color) => color.withValues(alpha: .86 * opacity)).toList(),
       ),
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: Colors.white24, width: .8),
+      border: Border.all(color: const Color(0x600D101B), width: .65),
     );
 
     Widget tile(int index, bool favorite, bool focused) {
@@ -1150,25 +1152,34 @@ class _SkinPreview extends StatelessWidget {
                   ]),
                 ),
               )),
-              group([
-                if (look.inputs != 2) ...[const Icon(Icons.settings_input_hdmi_rounded), const Gap(7)],
-                if (!look.cleanBar) ...[
+              if (look.inputs != 2) ...[
+                group([const Icon(Icons.settings_input_hdmi_rounded)]),
+                const Gap(4),
+              ],
+              if (!look.cleanBar) ...[
+                group([
                   const Icon(Icons.wifi_rounded),
                   if (look.btPill) ...[
-                    const Gap(7),
+                    const Gap(5),
                     const Icon(Icons.bluetooth_rounded),
                     if (look.btBattery) const Text('85%', style: TextStyle(fontSize: 8)),
                   ],
-                  const Gap(7),
-                  const Icon(Icons.tv_rounded),
-                  const Gap(7),
-                ],
+                ]),
+                const Gap(4),
+              ],
+              group([
+                if (!look.cleanBar) ...[const Icon(Icons.tv_rounded), const Gap(5)],
                 const Icon(Icons.settings_outlined),
-                if (!look.cleanBar) ...[const Gap(7), const Icon(Icons.tune_rounded)],
               ]),
             ]),
             const Spacer(),
-            const Text('RUTUBE', style: TextStyle(fontSize: 15, color: Colors.white)),
+            Transform.scale(
+              scaleX: look.favoriteFont == 3 ? .8 : 1,
+              alignment: Alignment.centerLeft,
+              child: Text('RUTUBE', style: TextStyle(fontSize: 15, color: Colors.white,
+                fontWeight: const [FontWeight.w100, FontWeight.w300, FontWeight.w400,
+                  FontWeight.w400, FontWeight.w700][look.favoriteFont])),
+            ),
             const Gap(5),
             Container(
               height: 40,

@@ -8,7 +8,7 @@ import android.view.View;
 /**
  * Top-bar button with a glyph (Glyphs: the icon pack and canvas glyphs), the compact twin of
  * a Pill: network in a status colour, the VPN plate, Bluetooth, the TV's settings or the gear.
- * Both sizes use white ink on a translucent capsule for focus. Status colours return on blur.
+ * Both sizes use dark ink on a white disc for focus. Status colours return on blur.
  */
 final class TopIcon extends View {
     static final int WIFI = Glyphs.WIFI, ETHERNET = Glyphs.ETHERNET, VPN = Glyphs.VPN, OFFLINE = Glyphs.OFFLINE,
@@ -41,7 +41,6 @@ final class TopIcon extends View {
         if (android.os.Build.VERSION.SDK_INT >= 26) setDefaultFocusHighlightEnabled(false);
         setClickable(true);
         setOnFocusChangeListener((v, has) -> {
-            if (getParent() instanceof HeaderStrip) ((HeaderStrip) getParent()).invalidate();
             invalidate();
             if (hook != null) hook.focused(has);
         });
@@ -49,7 +48,6 @@ final class TopIcon extends View {
 
     @Override public void setSelected(boolean selected) {
         super.setSelected(selected);
-        if (getParent() instanceof HeaderStrip) ((HeaderStrip) getParent()).invalidate();
         invalidate();
     }
 
@@ -67,14 +65,14 @@ final class TopIcon extends View {
     protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h / 2f;
         boolean active = isFocused() || isSelected();
-        if (!(getParent() instanceof HeaderStrip) && (active || !mini)) {
+        if (active || !mini) {
             fill.setStyle(Paint.Style.FILL);
-            fill.setColor(active ? HeaderStrip.HIGHLIGHT : 0x18FFFFFF);
+            fill.setColor(active ? 0xFFFFFFFF : 0x18FFFFFF);
             c.drawCircle(cx, cy, Math.min(w, h) / 2f, fill);
         }
         int col = status != 0 ? status : (mini ? 0xF2FFFFFF : 0xE6FFFFFF);
         if (mini && status == IDLE) col = 0x99FFFFFF;
         float s = Math.min(h, w) * 0.29f;
-        Glyphs.drawHeader(c, glyph, cx, cy, s, active ? 0xFFFFFFFF : col, ink, fill);
+        Glyphs.drawHeader(c, glyph, cx, cy, s, active ? 0xFF151820 : col, ink, fill);
     }
 }

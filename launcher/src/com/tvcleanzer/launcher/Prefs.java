@@ -256,6 +256,8 @@ final class Prefs {
     /** «Витрина»: the focused app's name in large letters above the tiles (0.33+). */
     int titleSize() { return clamp(sp.getInt("titleSize", 1), 0, 2); }
     void setTitleSize(int size) { sp.edit().putInt("titleSize", clamp(size, 0, 2)).apply(); }
+    int favoriteFont() { return clamp(sp.getInt("favoriteFont", 2), 0, 4); }
+    void setFavoriteFont(int font) { sp.edit().putInt("favoriteFont", clamp(font, 0, 4)).apply(); }
 
     boolean heroTitle()      { return sp.getBoolean(HERO_TITLE, true); }
     /** Top bar (0.61+): the greeting line, the clock size (0 large, 1 medium, 2 small), date and

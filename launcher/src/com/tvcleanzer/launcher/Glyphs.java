@@ -18,7 +18,7 @@ final class Glyphs {
     private Glyphs() {}
 
     static final int WIFI = 0, ETHERNET = 1, VPN = 2, OFFLINE = 3, TV = 4, BT = 5, BT_OFF = 6,
-            GEAR = 7, MORE = 8, INPUT = 9, VPN_PLATE = 10, MEM = 11, POWER = 12, LIVE = 13, AV = 14, CONTROLS = 15;
+            GEAR = 7, MORE = 8, INPUT = 9, VPN_PLATE = 10, MEM = 11, POWER = 12, LIVE = 13, AV = 14;
 
     private static final android.graphics.Bitmap[] PACK = new android.graphics.Bitmap[12];
     private static boolean loaded;
@@ -79,14 +79,6 @@ final class Glyphs {
             return;
         }
         switch (glyph) {
-            case CONTROLS: {
-                for (int i = -1; i <= 1; i += 2) {
-                    float y = cy + s * .49f * i;
-                    c.drawRoundRect(cx - s, y - .35f*s, cx + s, y + .35f*s, .35f*s, .35f*s, ink);
-                    c.drawCircle(cx + i*.59f*s, y, .18f*s, fill);
-                }
-                break;
-            }
             case WIFI:
             case OFFLINE: {
                 float by = cy + s * 0.75f;

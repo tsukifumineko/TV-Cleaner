@@ -64,7 +64,7 @@ public class SettingsActivity extends Activity {
     private boolean peek, peekClose;
     private View panel;
     private String pendingHint;   // a line under the name of the next row
-    private int pendingIcon;      // a drawable at the left of the next row
+
 
     @Override
     protected void onStart() {
@@ -115,7 +115,8 @@ public class SettingsActivity extends Activity {
         Skin skin = prefs.skin();
         root.removeAllViews();
         root.setBackground(null);
-        root.setPadding(0, 0, 0, 0);
+        int margin = Ui.dp(this, 12);
+        root.setPadding(0, margin, margin, margin);
         if (!blur) root.addView(new View(this), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.56f));
         blurRadius(16);
 
@@ -123,8 +124,10 @@ public class SettingsActivity extends Activity {
         p.setOrientation(LinearLayout.VERTICAL);
         p.setClipChildren(false);
         p.setClipToPadding(false);
-        p.setPadding(Ui.dp(this, 20), Ui.dp(this, 26), Ui.dp(this, 20), Ui.dp(this, 18));
-        p.setBackground(GlassMenu.surface(this));
+        p.setPadding(margin, Ui.dp(this, 16), margin, margin);
+        // Keep the live launcher visible even on TVs without cross-window blur.
+        int transparency = Math.max(1, Math.min(3, prefs.glassTransparency()));
+        p.setBackground(new LiquidGlass(null, Ui.dp(this, 26), Math.max(1, Ui.dp(this, 1)), transparency));
         panel = p;
         root.addView(p, blur
                 ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -158,8 +161,22 @@ public class SettingsActivity extends Activity {
         svlp.topMargin = Ui.dp(this, 12);
         p.addView(sv, svlp);
 
+        TextView summary = Ui.text(this, 13, 0xE6FFFFFF, "sans-serif");
         if (section == null) {
-            for (String id : SECTIONS) addSection(skin, id);
+            for (int i = 0; i < SECTIONS.length; i += 2) {
+                LinearLayout pair = new LinearLayout(this);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+                if (i > 0) lp.topMargin = Ui.dp(this, 8);
+                list.addView(pair, lp);
+                addSection(pair, i, summary);
+                if (i + 1 < SECTIONS.length) addSection(pair, i + 1, summary);
+            }
+            summary.setPadding(margin, Ui.dp(this, 6), margin, 0);
+            summary.setMaxLines(2);
+            summary.setMinLines(2);
+            summary.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            summary.setText(sectionSummary(SECTIONS[sectionFocus]));
+            p.addView(summary);
         } else {
             rows(skin, section);
         }
@@ -176,17 +193,48 @@ public class SettingsActivity extends Activity {
         flp.leftMargin = Ui.dp(this, 12);
         p.addView(foot, flp);
 
-        int fi = Math.max(0, Math.min(section == null ? sectionFocus : focusIndex, list.getChildCount() - 1));
+        if (section == null) {
+            LinearLayout pair = (LinearLayout) list.getChildAt(sectionFocus / 2);
+            pair.getChildAt(sectionFocus % 2).requestFocus();
+            return;
+        }
+        int fi = Math.max(0, Math.min(focusIndex, list.getChildCount() - 1));
         while (fi < list.getChildCount() - 1 && !list.getChildAt(fi).isFocusable()) fi++;
         View v = list.getChildAt(fi);
         if (v != null) v.requestFocus();
     }
 
-    private void addSection(Skin skin, final String id) {
-        final int index = list.getChildCount();
-        pendingHint = sectionSummary(id);
-        pendingIcon = getResources().getIdentifier("set_" + id, "drawable", getPackageName());
-        View row = addRow(skin, sectionName(id), "›", null);
+    private void addSection(LinearLayout pair, int index, TextView summary) {
+        String id = SECTIONS[index];
+        String detail = sectionSummary(id);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setGravity(Gravity.CENTER);
+        int gap = Ui.dp(this, 8);
+        row.setPadding(gap, gap, gap, gap);
+        row.setMinimumHeight(Ui.dp(this, 70));
+        row.setFocusable(true);
+        if (android.os.Build.VERSION.SDK_INT >= 26) row.setDefaultFocusHighlightEnabled(false);
+        android.widget.ImageView icon = new android.widget.ImageView(this);
+        icon.setImageResource(getResources().getIdentifier("set_" + id, "drawable", getPackageName()));
+        icon.setColorFilter(0xFFE1E9FF);
+        int size = Ui.dp(this, 25);
+        row.addView(icon, size, size);
+        TextView name = Ui.text(this, 14, 0xFFFFFFFF, "sans-serif-medium");
+        name.setText(sectionName(id));
+        name.setGravity(Gravity.CENTER);
+        name.setPadding(0, Ui.dp(this, 4), 0, 0);
+        row.addView(name);
+        GlassMenu.style(row, false);
+        LinearLayout.LayoutParams cell = new LinearLayout.LayoutParams(0, -1, 1f);
+        if (index % 2 != 0) cell.setMarginStart(gap);
+        pair.addView(row, cell);
+        row.setOnFocusChangeListener((v, focused) -> {
+            GlassMenu.style(v, focused);
+            icon.setColorFilter(focused ? 0xFF151820 : 0xFFE1E9FF);
+            name.setTextColor(focused ? 0xFF151820 : 0xFFFFFFFF);
+            if (focused) summary.setText(detail);
+        });
         row.setOnClickListener(v -> {
             sectionFocus = index;
             focusIndex = 0;
@@ -194,7 +242,8 @@ public class SettingsActivity extends Activity {
             build();
         });
         row.setOnKeyListener((v, code, e) -> {
-            if (e.getAction() != KeyEvent.ACTION_DOWN || code != KeyEvent.KEYCODE_DPAD_LEFT) return false;
+            if (index % 2 != 0 || e.getAction() != KeyEvent.ACTION_DOWN
+                    || code != KeyEvent.KEYCODE_DPAD_LEFT) return false;
             sectionFocus = index;
             setPeek(true);
             return true;
@@ -296,6 +345,8 @@ public class SettingsActivity extends Activity {
         }
         addChoice(skin, T.t("Размер названия"), new String[]{"14", "17", "20"},
                 prefs.titleSize(), prefs::setTitleSize);
+        addChoice(skin, T.t("Шрифт избранного"), Prefs.CLOCK_FONT_NAMES,
+                prefs.favoriteFont(), prefs::setFavoriteFont);
         addToggle(skin, T.t("Источники (ТВ, HDMI)"), prefs.inputsPos() != Prefs.INPUTS_HIDDEN,
                 T.t("Вверху"), T.t("Скрыты"), enabled -> prefs.setInputsPos(enabled ? Prefs.INPUTS_TOP : Prefs.INPUTS_HIDDEN));
         addRow(skin, T.t("Скрытые приложения"), hidden == 0 ? T.t("Нет") : T.f("Скрыто: {0}", hidden), this::pickHidden);
@@ -697,17 +748,7 @@ public class SettingsActivity extends Activity {
         if (android.os.Build.VERSION.SDK_INT >= 26) row.setDefaultFocusHighlightEnabled(false);
         row.setClickable(true);
         GlassMenu.style(row, false);
-        // 1.94: the section's sign (res/drawable/set_<id>.xml, white lines tinted here)
-        final android.widget.ImageView icon = pendingIcon == 0 ? null : new android.widget.ImageView(this);
-        final int accent = skin.accent;
-        if (icon != null) {
-            icon.setImageResource(pendingIcon);
-            icon.setColorFilter(accent);
-            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(Ui.dp(this, 26), Ui.dp(this, 26));
-            ilp.rightMargin = Ui.dp(this, 14);
-            row.addView(icon, ilp);
-        }
-        pendingIcon = 0;
+
 
         TextView n = Ui.text(this, 17, 0xFFFFFFFF, "sans-serif-medium");
         n.setText(name);
@@ -741,7 +782,7 @@ public class SettingsActivity extends Activity {
             n.setTextColor(has ? 0xFF111111 : 0xFFFFFFFF);
             val.setTextColor(has ? 0xFF333333 : 0x99FFFFFF);
             if (hint != null) hint.setTextColor(has ? 0xFF444444 : 0xB8FFFFFF);
-            if (icon != null) icon.setColorFilter(has ? 0xFF111111 : accent);
+
             v.animate().scaleX(has ? 1.03f : 1f).scaleY(has ? 1.03f : 1f).setDuration(150).start();
         });
         if (action != null) {
@@ -803,14 +844,12 @@ public class SettingsActivity extends Activity {
             pick.set(1 - cur);
             return;
         }
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle(title)
-                .setSingleChoiceItems(labels, cur, (d, which) -> {
-                    d.dismiss();
+        new GlassMenu(this).setTitle(title)
+                .choices(labels, cur, (d, which) -> {
                     pick.set(which);
                     build();
                 })
-                .setNegativeButton(T.t("Отмена"), null)
+                .cancelButton()
                 .show();
     }
 

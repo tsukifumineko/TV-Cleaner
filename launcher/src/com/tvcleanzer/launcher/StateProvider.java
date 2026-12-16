@@ -88,6 +88,7 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"splash", p.splash() ? 1 : 0});
             c.addRow(new Object[]{"appsBelow", p.appsBelow() ? 1 : 0});
             c.addRow(new Object[]{"titleSize", p.titleSize()});
+            c.addRow(new Object[]{"favoriteFont", p.favoriteFont()});
             c.addRow(new Object[]{"heroTitle", p.heroTitle() ? 1 : 0});
             c.addRow(new Object[]{"greeting", p.greeting() ? 1 : 0});
             c.addRow(new Object[]{"barClock", p.barClock()});

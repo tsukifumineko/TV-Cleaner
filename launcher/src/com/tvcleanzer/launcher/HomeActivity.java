@@ -525,7 +525,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             } else {
                 x.animate().scaleX(grow).scaleY(grow).setDuration(160).start();
             }
-            android.graphics.drawable.GradientDrawable plate = Ui.round(0xBF4D586C, rr);
+            android.graphics.drawable.GradientDrawable plate = Ui.round(0xFFFFFFFF, rr);
 
             focusInk(x, has);
             x.setBackground(has ? new android.graphics.drawable.InsetDrawable(plate,
@@ -553,7 +553,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
-    private static final int INK = 0xFFFFFFFF;
+    private static final int INK = 0xFF151820;
     private final java.util.Map<TextView, Object[]> inkWas = new java.util.WeakHashMap<>();
 
     private void focusInk(View v, boolean on) {
@@ -969,7 +969,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             front.setGravity(Gravity.BOTTOM);
             front.setClipChildren(false);
             page.addView(front, new LinearLayout.LayoutParams(-1, -2));
-            TextView title = Ui.text(this, captionSize * 2.35f, 0xFFFFFFFF, "sans-serif");
+            int font = prefs.favoriteFont();
+            TextView title = Ui.text(this, captionSize * 2.35f, 0xFFFFFFFF, Prefs.CLOCK_FONTS[font]);
+            if (font == 4) title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             title.setSingleLine(true);
             title.setEllipsize(android.text.TextUtils.TruncateAt.END);
             title.setPaddingRelative(Ui.dp(this, 10), 0, Ui.dp(this, 10), Ui.dp(this, 16));
@@ -2616,9 +2618,23 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         corner(skin, withGear, withMore, null);
     }
 
+    private void headerGroup(LinearLayout header, Skin skin, List<View> items, int size, int gap) {
+        if (items.isEmpty()) return;
+        LinearLayout group = row();
+        group.setGravity(Gravity.CENTER_VERTICAL);
+        group.setPadding(gap, gap, gap, gap);
+        group.setBackground(showcaseGlass(skin, size, false));
+        for (View item : items) {
+            group.addView(item, new LinearLayout.LayoutParams(item instanceof TopIcon ? size : -2, size));
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.setMarginStart(Ui.dp(this, 10));
+        header.addView(group, lp);
+    }
+
     private void corner(Skin skin, boolean withGear, boolean withMore, LinearLayout header) {
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        LinearLayout row = new HeaderStrip(this, prefs.anim() != Prefs.ANIM_OFF);
+        LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setClipChildren(false);
@@ -2706,23 +2722,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 source.setContentDescription(T.t("Источники"));
                 source.setOnClickListener(v -> showInputMenu(v, skin));
                 sourceButton = source;
-                items.add(0, source);
+                headerGroup(header, skin, java.util.Collections.singletonList(source), h, gap);
             }
-            if (!clean && !prefs.kids()) {
-                TopIcon controls = new TopIcon(this, Glyphs.CONTROLS, 0, true);
-                controls.setContentDescription(T.t("Настройки"));
-                controls.setOnClickListener(v -> controlCenter());
-                items.add(controls);
-            }
-            if (items.isEmpty()) return;
-            row.setBackground(showcaseGlass(skin, h, false));
-            row.setPadding(gap, gap, gap, gap);
+            List<View> connections = new ArrayList<>();
+            List<View> settings = new ArrayList<>();
             for (View item : items) {
-                int width = item instanceof TopIcon ? h + Ui.dp(this, 12) : ViewGroup.LayoutParams.WRAP_CONTENT;
-                row.addView(item, new LinearLayout.LayoutParams(width, h));
+                if (item == netMini || item == vpnMini || item == btIcon || item == btBatteryView) {
+                    connections.add(item);
+                } else {
+                    settings.add(item);
+                }
             }
             if (netMini != null) miniNet(netMini);
-            header.addView(row, new LinearLayout.LayoutParams(-2, -2));
+            headerGroup(header, skin, connections, h, gap);
+            headerGroup(header, skin, settings, h, gap);
             return;
         }
         if (items.isEmpty()) return;
@@ -2780,23 +2793,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
     }
 
-    /** A word in the corner panel (memory): white, the pack's focus frame round it. */
-    private TextView miniText(String s, int h) {
-        final TextView t = Ui.text(this, 14, 0xF2FFFFFF, "sans-serif-medium");
-        t.setText(s);
-        t.setSingleLine(true);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(Ui.dp(this, 10), 0, Ui.dp(this, 10), 0);
-        t.setFocusable(true);
-        t.setClickable(true);
-        if (android.os.Build.VERSION.SDK_INT >= 26) t.setDefaultFocusHighlightEnabled(false);
-        final android.graphics.drawable.GradientDrawable ring = new android.graphics.drawable.GradientDrawable();
-        ring.setColor(0x21FFFFFF);
-        ring.setCornerRadius(h * 0.31f);
-        ring.setStroke(Math.max(2, Math.round(h * 0.035f)), 0xE6FFFFFF);
-        t.setOnFocusChangeListener((v, has) -> t.setBackground(has ? ring : null));
-        return t;
-    }
+
 
     /** A dock button that is not an app: a grey square (or circle) with a glyph, exactly the
      *  size of the app icons beside it; its name shows under it on focus. */
@@ -3037,16 +3034,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** OK on the pill: switch it, or open the TV's Bluetooth settings (pair a device). */
-    private void controlCenter() {
-        GlassMenu panel = new GlassMenu(this);
-        int[] net = netState();
-        String name = net[3] == 1 ? "VPN" : net[2] == NET_OFF ? T.t("Нет сети") : net[4] == 2 ? "Ethernet" : "Wi-Fi";
-        panel.controls(this::powerMenu, net[0], name, this::netClick, this::bluetoothMenu);
-        if (sourceButton != null && !inputs.isEmpty()) panel.action(Glyphs.INPUT, T.t("Источники"), this::chooseInput);
-        panel.action(Glyphs.TV, T.t("Настройки ТВ"), () -> openSettings(Settings.ACTION_SETTINGS));
-        panel.action(Glyphs.GEAR, T.t("Настройки лаунчера"), () -> startActivity(new Intent(this, SettingsActivity.class)));
-        panel.show();
-    }
+
 
     private void bluetoothMenu() {
         final boolean on = Bt.state(this) != Bt.OFF;

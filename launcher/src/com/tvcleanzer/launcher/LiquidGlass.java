@@ -29,7 +29,7 @@ final class LiquidGlass extends Drawable {
         color.setSaturation(1.38f);
         lens.setColorFilter(new ColorMatrixColorFilter(color));
         rim.setStyle(Paint.Style.STROKE);
-        rim.setStrokeWidth(unit);
+        rim.setStrokeWidth(unit * Ui.EDGE_DP);
         if (source != null) source.track(this);
     }
 
@@ -39,7 +39,7 @@ final class LiquidGlass extends Drawable {
                 new int[]{0xF32C2D34, 0xFB101118, 0xFF090A10, 0xFA1A1B24},
                 new float[]{0f, .22f, .83f, 1f}, Shader.TileMode.CLAMP));
         rim.setShader(new LinearGradient(b.left, b.top, b.right, b.bottom,
-                new int[]{0xE0FFFFFF, 0x4DD8E2FF, 0x2698B0CC, 0x70DDE7FF, 0xB0FFFFFF},
+                new int[]{0x68191C24, Ui.GLASS_EDGE, 0x52070A11, 0x75050810, 0x64161B24},
                 new float[]{0f, .18f, .52f, .86f, 1f}, Shader.TileMode.CLAMP));
     }
 
@@ -101,7 +101,7 @@ final class LiquidGlass extends Drawable {
         rect.set(b);
         body.setAlpha(220 * opacity * alpha / 25500);
         c.drawRoundRect(rect, r, r, body);
-        rect.inset(unit * .5f, unit * .5f);
+        rect.inset(rim.getStrokeWidth() * .5f, rim.getStrokeWidth() * .5f);
         c.drawRoundRect(rect, r, r, rim);
     }
 

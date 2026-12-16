@@ -41,14 +41,14 @@ final class GlassMenu {
 
     static GradientDrawable surface(Context c) {
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xEE465365, 0xF0263042, 0xF0202632});
+                new int[]{0xCA222937, 0xCF101520, 0xD51A1E2A});
         g.setCornerRadius(Ui.dp(c, 22));
-        g.setStroke(Math.max(1, Ui.dp(c, .8f)), 0x35FFFFFF);
+        g.setStroke(Ui.edgeWidth(c), Ui.GLASS_EDGE);
         return g;
     }
 
     static void style(View card, boolean focused) {
-        card.setBackground(Ui.round(focused ? 0xFFEBEFF5 : 0x80121A24, Ui.dp(card.getContext(), 13)));
+        card.setBackground(Ui.round(focused ? 0xFFFFFFFF : 0x80121A24, Ui.dp(card.getContext(), 13)));
     }
 
     GlassMenu setTitle(String title) {
@@ -63,6 +63,17 @@ final class GlassMenu {
         for (int i = 0; i < labels.length; i++) {
             final int index = i;
             add(card(-1, labels[i], false, () -> listener.onClick(dialog, index)));
+        }
+        return this;
+    }
+
+    GlassMenu choices(String[] labels, int selected, DialogInterface.OnClickListener listener) {
+        for (int i = 0; i < labels.length; i++) {
+            final int index = i;
+            View option = card(-1, (i == selected ? "✓  " : "") + labels[i], false,
+                    () -> listener.onClick(dialog, index));
+            if (i == selected) first = option;
+            add(option);
         }
         return this;
     }
@@ -111,26 +122,6 @@ final class GlassMenu {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         if (body.getChildCount() > 0) lp.topMargin = gap;
         body.addView(row, lp);
-    }
-
-    void action(int glyph, String name, Runnable run) {
-        add(card(glyph, name, false, run));
-    }
-
-    void controls(Runnable power, int glyph, String network, Runnable connect, Runnable bluetooth) {
-        LinearLayout row = new LinearLayout(context);
-        LinearLayout stack = new LinearLayout(context);
-        stack.setOrientation(LinearLayout.VERTICAL);
-        View net = card(glyph, network, false, connect);
-        stack.addView(net, -1, -2);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = gap;
-        stack.addView(card(Glyphs.BT, "Bluetooth", false, bluetooth), lp);
-        LinearLayout.LayoutParams left = new LinearLayout.LayoutParams(0, -1, 1f);
-        left.setMarginEnd(gap);
-        row.addView(card(Glyphs.POWER, T.t("Питание"), true, power), left);
-        row.addView(stack, new LinearLayout.LayoutParams(0, -2, 1.4f));
-        add(row);
     }
 
     GlassMenu cancelButton() {
