@@ -221,7 +221,7 @@ public class SettingsActivity extends Activity {
                 return T.t("Витрина");
             case "home":
                 return T.t("Размер плиток") + ": " + pick(new String[]{T.t("Мелкие"), T.t("Обычные"), T.t("Крупные")}, prefs.tileSize())
-                        + " · " + T.t("Источники (ТВ, HDMI)") + ": " + pick(new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")}, prefs.inputsPos());
+                        + " · " + T.t("Источники (ТВ, HDMI)") + ": " + (prefs.inputsPos() == Prefs.INPUTS_HIDDEN ? T.t("Скрыты") : T.t("Вверху"));
             case "top":
                 return T.t("Часы вверху") + ": " + pick(new String[]{T.t("Крупные"), T.t("Средние"), T.t("Мелкие")}, prefs.barClock())
                         + " · " + T.t("Погода") + ": " + (prefs.hasWeather() ? prefs.weatherCity() : T.t("Выключена"));
@@ -296,8 +296,8 @@ public class SettingsActivity extends Activity {
         }
         addChoice(skin, T.t("Размер названия"), new String[]{"14", "17", "20"},
                 prefs.titleSize(), prefs::setTitleSize);
-        addChoice(skin, T.t("Источники (ТВ, HDMI)"), new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")},
-                prefs.inputsPos(), prefs::setInputsPos);
+        addToggle(skin, T.t("Источники (ТВ, HDMI)"), prefs.inputsPos() != Prefs.INPUTS_HIDDEN,
+                T.t("Вверху"), T.t("Скрыты"), enabled -> prefs.setInputsPos(enabled ? Prefs.INPUTS_TOP : Prefs.INPUTS_HIDDEN));
         addRow(skin, T.t("Скрытые приложения"), hidden == 0 ? T.t("Нет") : T.f("Скрыто: {0}", hidden), this::pickHidden);
         addRow(skin, T.t("Избранное"), T.t("Сбросить"), () -> {
             prefs.resetFavorites();
@@ -334,13 +334,10 @@ public class SettingsActivity extends Activity {
         addToggle(skin, T.t("Приветствие"), prefs.greeting(), T.t("Показывать"), T.t("Скрыто"), prefs::setGreeting);
         addChoice(skin, T.t("Часы вверху"), new String[]{T.t("Крупные"), T.t("Средние"), T.t("Мелкие")},
                 prefs.barClock(), prefs::setBarClock);
-        addToggle(skin, T.t("Дата и погода"), prefs.oneLine(), T.t("В одну строку"), T.t("Столбиком"), prefs::setOneLine);
         if (prefs.hasWeather()) {
             addToggle(skin, T.t("Название города"), prefs.showCity(), T.t("Показывать"), T.t("Скрыто"), prefs::setShowCity);
         }
-        if (!prefs.oneLine()) {
-            addToggle(skin, T.t("Шрифт даты"), prefs.dateBold(), T.t("Жирный"), T.t("Тонкий"), prefs::setDateBold);
-        }
+        addToggle(skin, T.t("Шрифт даты"), prefs.dateBold(), T.t("Жирный"), T.t("Тонкий"), prefs::setDateBold);
         addToggle(skin, T.t("Стекло под часами"), prefs.clockGlass(), T.t("Включено"), T.t("Выключено"), prefs::setClockGlass);
         pendingHint = T.t("Убирает значки сети и «Настройки ТВ», остаётся одна шестерёнка.");
         addToggle(skin, T.t("Только шестерёнка вверху"), prefs.cleanBar(), T.t("Включено"), T.t("Выключено"), prefs::setCleanBar);
@@ -350,13 +347,8 @@ public class SettingsActivity extends Activity {
             prefs.setGearTop(v);
             if (!v) Toast.makeText(this, T.t("Настройки лаунчера: удерживайте ОК на «Настройки ТВ»"), Toast.LENGTH_LONG).show();
         });
-        // «Часы» has no top bar, only the corner (0.98, an owner: «нажимаю — ничего не меняется»)
-        if (!prefs.cleanBar() && prefs.style() != Prefs.STYLE_CLOCK) {
-            addChoice(skin, T.t("Верхняя панель"), new String[]{T.t("Значки"), T.t("Мини в углу"), T.t("Текст")},
-                    prefs.barStyle() - 1, i -> prefs.setBarStyle(i + 1));
-        }
         addToggle(skin, T.t("Память на главном экране"), prefs.memPill(), T.t("Показывать"), T.t("Скрыто"), prefs::setMemPill);
-        if (prefs.memPill() && !prefs.cleanBar() && (prefs.barStyle() != Prefs.BAR_WORDS || prefs.style() == Prefs.STYLE_CLOCK)) {
+        if (prefs.memPill() && !prefs.cleanBar()) {
             addToggle(skin, T.t("Цифры памяти при наведении"), prefs.memLabel(), T.t("Показывать"), T.t("Скрыто"), prefs::setMemLabel);
         }
         if (!prefs.cleanBar() && Bt.adapter(this) != null) {

@@ -28,7 +28,7 @@ final class Weather {
         if (System.currentTimeMillis() - p.weatherTs() < maxAge) return false;
         String q = String.format(Locale.US,
                 "api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
-                        + "&current=temperature_2m,weather_code&timezone=auto",
+                        + "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto",
                 p.weatherLat(), p.weatherLon());
         String err;
         try {
@@ -61,7 +61,7 @@ final class Weather {
             c.setConnectTimeout(8000);
             c.setReadTimeout(8000);
             // api.met.no asks every client to name itself
-            c.setRequestProperty("User-Agent", "TV-Cleaner-Launcher/0.2.0-beta.2");
+            c.setRequestProperty("User-Agent", "TV-Cleaner-Launcher/0.2.0-beta.3");
             int code = c.getResponseCode();
             if (code != 200) throw new java.io.IOException("HTTP " + code);
             InputStream in = c.getInputStream();
@@ -228,8 +228,18 @@ final class Weather {
     }
 
     private static void fetch(String url, Prefs p) throws Exception {
-        JSONObject cur = new JSONObject(get(url)).getJSONObject("current");
-        p.setWeatherNow((int) Math.round(cur.getDouble("temperature_2m")), cur.getInt("weather_code"));
+        JSONObject report = new JSONObject(get(url));
+        JSONObject cur = report.getJSONObject("current");
+        JSONObject daily = report.optJSONObject("daily");
+        String range = "";
+        if (daily != null) {
+            org.json.JSONArray high = daily.optJSONArray("temperature_2m_max");
+            org.json.JSONArray low = daily.optJSONArray("temperature_2m_min");
+            if (high != null && low != null && !Double.isNaN(high.optDouble(0)) && !Double.isNaN(low.optDouble(0))) {
+                range = Math.round(high.optDouble(0)) + "° / " + Math.round(low.optDouble(0)) + "°";
+            }
+        }
+        p.setWeatherNow((int) Math.round(cur.getDouble("temperature_2m")), cur.getInt("weather_code"), range);
     }
 
     private static String name(Exception e) {
@@ -244,7 +254,9 @@ final class Weather {
         if (p.weatherTs() == 0) return p.weatherError().isEmpty() ? null : city(p) + T.t("погода недоступна");
         if (System.currentTimeMillis() - p.weatherTs() > 6 * 60 * 60 * 1000L) return null; // too old
         int t = p.weatherTemp();
-        return (t > 0 ? "+" : "") + t + "° · " + describe(p.weatherCode()) + (p.showCity() ? " · " + p.weatherCity() : "");
+        String range = p.weatherRange();
+        return t + "°, " + describe(p.weatherCode()) + (range.isEmpty() ? "" : " · " + range)
+                + (p.showCity() ? " · " + p.weatherCity() : "");
     }
 
     /** «+16°» for the top bar's weather block (1.31), or null with no fresh answer. */

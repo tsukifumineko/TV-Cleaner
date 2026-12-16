@@ -508,8 +508,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   /// Fine settings in five folding groups, each with a one-line summary of what is set.
   List<Widget> _lookGroups(LauncherLook look) {
     String join(List<String> xs) => xs.where((s) => s.isNotEmpty).join(' · ');
-    final inputsL = [tr('Вверху'), tr('Внизу'), tr('Скрыты')];
-    final barStyleI = look.barStyle == 3 ? 2 : look.barStyle == 2 ? 1 : 0;
+    final inputsL = [tr('Вверху'), tr('Скрыты')];
+    final sourceIndex = look.inputs == 2 ? 1 : 0;
+
     final sizeL = [tr('Меньше'), tr('Обычные'), tr('Крупнее'), tr('Огромные')];
     final sizeI = const [80, 100, 130, 160].indexOf(look.clockSize).clamp(0, 3);
     final fontL = [tr('Тонкий'), tr('Лёгкий'), tr('Обычный'), tr('Узкий'), tr('Жирный')];
@@ -523,10 +524,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
 
     return [
       _group('home', Icons.dashboard_rounded, tr('Главный экран'),
-          join([tr('Витрина'), 'HDMI: ${inputsL[look.inputs]}']), [
+          join([tr('Витрина'), 'HDMI: ${inputsL[sourceIndex]}']), [
         _pills(tr('Размер названия'), const ['14', '17', '20'], look.titleSize,
             (v) => _setLook(look.copyWith(titleSize: v)), need: 207),
-        _pills(tr('Источники (HDMI)'), inputsL, look.inputs, (v) => _setLook(look.copyWith(inputs: v))),
+        _pills(tr('Источники (HDMI)'), inputsL, sourceIndex, (v) => _setLook(look.copyWith(inputs: v == 0 ? 0 : 2))),
       ]),
       _group('bar', Icons.view_day_rounded, tr('Верхняя панель'),
           join([
@@ -555,12 +556,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ),
         _sw(tr('Память на главном экране'), tr('Нажатие закрывает приложения в фоне и освобождает память'), look.memPill,
             (v) => _setLook(look.copyWith(memPill: v)), need: 36),
-        if (look.memPill && !look.cleanBar && look.barStyle != 3)
+        if (look.memPill && !look.cleanBar)
           _sw(tr('Цифры памяти при наведении'), null, look.memLabel, (v) => _setLook(look.copyWith(memLabel: v)), need: 99),
-        // «Часы» has only the corner icons; text capsules are a third, responsive option.
-        if (!look.cleanBar)
-          _pills(tr('Значки вверху'), [tr('Значки'), tr('Мини в углу'), tr('Текст')], barStyleI,
-              (v) => _setLook(look.copyWith(barStyle: v + 1)), need: 68),
         if (!look.cleanBar)
           _sw(tr('Bluetooth на главном экране'),
               tr('Включён ли и что подключено; нажатие — включить, выключить или открыть настройки'), look.btPill,
@@ -1039,8 +1036,12 @@ class _SkinPreview extends StatelessWidget {
     final focusScale = switch (look.anim) { 2 => 1.0, 1 => 1.03, _ => 1.06 };
     final favs = const [5, 4, 3][look.tiles];
     final live = look.ambient && look.anim != 2;
-    final textBar = look.barStyle == 3;
-    final miniBar = look.barStyle == 2;
+    final glass = BoxDecoration(
+      color: (look.shelf == 0 ? Colors.white : Colors.black)
+          .withValues(alpha: (look.shelf == 0 ? .50 : .78) * (1 - look.glassTransparency * .2)),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: Colors.white24, width: .8),
+    );
 
     Widget tile({bool focused = false, double radius = 8}) {
       final edge = focused && ring != Colors.transparent
@@ -1074,85 +1075,25 @@ class _SkinPreview extends StatelessWidget {
       ]);
     }
 
-    Widget statusPill(String label) => AnimatedContainer(
+    Widget group(List<Widget> children) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: glass,
+      child: IconTheme(
+        data: const IconThemeData(size: 10, color: Colors.white),
+        child: Row(mainAxisSize: MainAxisSize.min, children: children),
+      ),
+    );
+
+    Widget tiles(bool favorites) => Row(children: [
+      for (var index = 0; index < favs; index++) ...[
+        if (index != 0) const Gap(7),
+        Expanded(child: AnimatedScale(
+          scale: favorites && index == 0 ? focusScale : 1,
           duration: _d,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          decoration: BoxDecoration(
-            color: const Color(0x9A040A12),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: skin.accent.withValues(alpha: .48), width: .8),
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              width: 4,
-              height: 4,
-              decoration: BoxDecoration(color: skin.accent, shape: BoxShape.circle),
-            ),
-            const Gap(3),
-            Text(label, style: const TextStyle(fontSize: 8, color: Colors.white)),
-          ]),
-        );
-
-    Widget statusIcon(IconData icon) => AnimatedContainer(
-          duration: _d,
-          width: 20,
-          height: 20,
-          decoration: BoxDecoration(
-            color: const Color(0x70040A12),
-            borderRadius: BorderRadius.circular(7),
-            border: Border.all(color: skin.accent.withValues(alpha: .40), width: .8),
-          ),
-          child: Icon(icon, size: 10, color: Colors.white70),
-        );
-
-    Widget sourcePill(String label) => AnimatedContainer(
-          duration: _d,
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-          decoration: BoxDecoration(
-            color: const Color(0x9A040A12),
-            borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: skin.accent.withValues(alpha: .55), width: .8),
-          ),
-          child: Text(label, style: const TextStyle(fontSize: 8, color: Colors.white)),
-        );
-
-    final Widget statusBar = textBar
-        ? Row(mainAxisSize: MainAxisSize.min, children: [
-            statusPill('Wi-Fi'),
-            const Gap(4),
-            statusPill('RAM'),
-          ])
-        : miniBar
-            ? Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0x88040A12),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: skin.accent.withValues(alpha: .32), width: .8),
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.wifi_rounded, size: 10, color: Colors.white70),
-                  const Gap(5),
-                  Icon(Icons.bluetooth_rounded, size: 10, color: Colors.white70),
-                  const Gap(5),
-                  Icon(Icons.settings_rounded, size: 10, color: Colors.white70),
-                ]),
-              )
-            : Row(mainAxisSize: MainAxisSize.min, children: [
-                statusIcon(Icons.wifi_rounded),
-                const Gap(4),
-                statusIcon(Icons.memory_rounded),
-              ]);
-
-    final sources = Row(children: [
-              Text(tr('Источники'), style: const TextStyle(fontSize: 10, color: Colors.white60)),
-              const Spacer(),
-              sourcePill('HDMI 1'),
-              const Gap(4),
-              sourcePill('HDMI 2'),
-              const Gap(4),
-              sourcePill('AV'),
-            ]);
+          child: tile(focused: favorites && index == 0),
+        )),
+      ],
+    ]);
 
     return AspectRatio(
       aspectRatio: 16 / 9,
@@ -1178,27 +1119,50 @@ class _SkinPreview extends StatelessWidget {
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              const Text('20:45',
-                  style: TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w600)),
-              const Spacer(),
-              statusBar,
-            ]),
-            if (look.inputs == 0) ...[const Gap(9), sources],
-            const Spacer(),
-            Text(tr('Избранное'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xEBFFFFFF))),
-            const Gap(5),
-            SizedBox(
-              height: 36,
-              child: Row(children: [
-                Expanded(child: AnimatedScale(
-                    scale: focusScale, duration: _d, child: tile(focused: true))),
-                for (var i = 1; i < favs; i++) ...[
-                  const Gap(7),
-                  Expanded(child: tile()),
-                ],
+              if (look.showClock)
+                const Expanded(child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text('20:45   15.12', style: TextStyle(fontSize: 12, color: Colors.white)),
+                ))
+              else
+                const Spacer(),
+              if (look.inputs != 2) ...[
+                group([const Icon(Icons.input_rounded)]),
+                const Gap(4),
+              ],
+              if (!look.cleanBar) ...[
+                group([
+                  const Icon(Icons.wifi_rounded),
+                  if (look.btPill) ...[
+                    const Gap(4),
+                    const Icon(Icons.bluetooth_rounded),
+                    if (look.btBattery) const Text('85%', style: TextStyle(fontSize: 8)),
+                  ],
+                ]),
+                const Gap(4),
+              ],
+              group([
+                if (!look.cleanBar) ...[const Icon(Icons.tune_rounded), const Gap(4)],
+                const Icon(Icons.settings_rounded),
               ]),
+            ]),
+            const Spacer(),
+            const Text('TV-Cleaner', style: TextStyle(fontSize: 15, color: Colors.white)),
+            const Gap(5),
+            Container(
+              height: 40,
+              padding: const EdgeInsets.all(5),
+              decoration: glass,
+              child: tiles(true),
             ),
-            if (look.inputs == 1) ...[const Gap(9), sources],
+            const Gap(8),
+            SizedBox(height: 7, child: ClipRect(child: OverflowBox(
+              alignment: Alignment.topCenter,
+              minHeight: 30,
+              maxHeight: 30,
+              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 5), child: tiles(false)),
+            ))),
           ]),
         ]),
       ),

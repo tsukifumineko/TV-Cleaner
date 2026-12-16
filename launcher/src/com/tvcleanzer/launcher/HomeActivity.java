@@ -79,8 +79,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private boolean appsLoaded;
     private ScrollView scroll;
     private View favTitle, favShelf;   // the favourites block of the tiles home (null without one)
-    private ViewGroup showcaseBottomPanel;
-    private HorizontalScrollView inputsScroll;
+    private View sourceButton;
+    private android.widget.PopupWindow inputMenu;
     /** The first row of apps under the favourites (0.96: ▼ from the favourites lands there at once). */
     private LinearLayout firstGridRow;
     private boolean focusHooked;
@@ -927,16 +927,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      */
     private void buildShowcaseHome(Skin skin, int screenW, int padH, int padV, int anim, int ringColor, String focusPkg) {
         final Set<String> hidden = prefs.hidden();
-        final int screenH = getResources().getDisplayMetrics().heightPixels;
-        final int size = prefs.tileSize();
-        final int perRow = GRID_COLUMNS[size] - 1;     // 6 / 5 / 4 large tiles across
-        final int contentW = screenW - 2 * padH;
-        final int gap = Ui.dp(this, 20);
-        final int tw = (contentW - gap * (perRow - 1)) / perRow;
-        final int th = tw * 3 / 5;
-        final int favoriteGap = Ui.dp(this, 6);
-        final int favPerRow = Math.max(1, Math.min(perRow, favorites.size()));
-        final int favoriteWidth = (contentW - favoriteGap * (favPerRow - 1)) / favPerRow;
+        final int perRow = GRID_COLUMNS[prefs.tileSize()] - 2;
+        final int tw = (screenW - 2 * padH) / perRow;
+        final int th = tw * 9 / 16;
 
         // The colour wash: two layers that cross-fade when the focus moves.
         heroAlpha = wallBitmap != null ? 0.35f : 0.85f;
@@ -968,142 +961,79 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         favShelf = null;
         ShowcaseScroll showcaseScroll = new ShowcaseScroll(this, anim != Prefs.ANIM_OFF);
         scroll = showcaseScroll;
-        scroll.setClipChildren(false);
-        scroll.setClipToPadding(false);
         scroll.setVerticalScrollBarEnabled(false);
-        scroll.setFillViewport(true);
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(0, padV, 0, 0);
+        layout.addView(showcaseHeader(skin, padH), new LinearLayout.LayoutParams(-1, -2));
+        layout.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+        root.addView(layout, new FrameLayout.LayoutParams(-1, -1));
+
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setClipChildren(false);
         page.setClipToPadding(false);
-        page.setPadding(padH, padV, padH, padV * 3);
+        page.setPadding(padH, 0, padH, padV);
         scroll.addView(page);
-        cornerTop = padV; // 1.65: «Витрина» too — the corner level with the clock's glass, the bar clear of it
-        boolean separatePage = !showGrid && !favorites.isEmpty();
-        LinearLayout front = new LinearLayout(this);
-        front.setOrientation(LinearLayout.VERTICAL);
-        front.setClipChildren(false);
-        front.setClipToPadding(false);
-        page.addView(front, new LinearLayout.LayoutParams(-1, -2));
-        if (separatePage) {
-            showcaseBottomPanel = front;
-            showcaseScroll.addOnLayoutChangeListener((v, l, t, r, bottom, ol, ot, or, ob) -> {
-                int available = Math.max(0, bottom - t - page.getPaddingTop());
-                if (front.getMinimumHeight() != available) front.setMinimumHeight(available);
-            });
-        }
-        front.addView(topBar(skin));
-        cornerTop = -1;
-        final int inputsPos = prefs.inputsPos();
-        if (inputsPos == Prefs.INPUTS_TOP) addInputs(front, Ui.dp(this, 26), showcaseTextInset());
-        if (separatePage) {
-            front.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
-            front.setPadding(0, 0, 0, padV / 2 + (inputsPos == Prefs.INPUTS_BOTTOM && !inputs.isEmpty() ? 0 : Ui.dp(this, 14)));
-        }
         final int captionSize = new int[]{14, 17, 20}[prefs.titleSize()];
-        final AppTile.Hook hook = this::showcaseFocused;
-        final int zoomPad = Math.round(th * 0.09f) + Ui.dp(this, 8) + (prefs.ringGlow() ? Math.round(th * 0.2f) : 0);
         List<AppTile> tiles = new ArrayList<>();
-
-        // One row of large tiles: the favourites
         favGridCols = 0;
         if (!showGrid && !favorites.isEmpty()) {
-            TextView favoritesHeading = showcaseSectionTitle(T.t("Избранное"), Ui.dp(this, 8));
-            favoritesHeading.setPaddingRelative(showcaseTextInset(), 0, 0, 0);
-            if (android.os.Build.VERSION.SDK_INT >= 28) favoritesHeading.setAccessibilityHeading(true);
-            front.addView(favoritesHeading);
-            HorizontalScrollView hs = new HorizontalScrollView(this);
-            hs.setHorizontalScrollBarEnabled(false);
-            hs.setOverScrollMode(View.OVER_SCROLL_NEVER);
-            hs.setClipChildren(false);
-            hs.setClipToPadding(false);
-            // the zoomed tile and its ring stay whole at both ends
-            hs.setPadding(zoomPad, zoomPad, zoomPad, zoomPad);
-            LinearLayout row = row();
-            for (int i = 0; i < favorites.size(); i++) {
-                AppTile t = tile(favorites.get(i), favoriteWidth, th, skin, false, captionSize, 1.10f, anim, ringColor);
-                t.showcaseGlass(skin, prefs);
-                t.hook = hook;
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                if (i == 0) t.alignBannerStart(lp, showcaseTextInset());
-                else lp.setMarginStart(favoriteGap);
-                row.addView(t, lp);
-                tiles.add(t);
+            LinearLayout front = new LinearLayout(this);
+            front.setOrientation(LinearLayout.VERTICAL);
+            front.setGravity(Gravity.BOTTOM);
+            page.addView(front, new LinearLayout.LayoutParams(-1, -2));
+            TextView title = Ui.text(this, captionSize * 2.35f, 0xFFFFFFFF, "sans-serif");
+            title.setSingleLine(true);
+            title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            title.setPaddingRelative(Ui.dp(this, 10), 0, Ui.dp(this, 10), Ui.dp(this, 16));
+            title.setText(favorites.get(0).label);
+            title.setShadowLayer(Ui.dp(this, 6), 0, Ui.dp(this, 1), 0x66000000);
+            front.addView(title, new LinearLayout.LayoutParams(-1, -2));
+            showcaseScroll.title = title;
+
+            HorizontalScrollView shelf = new HorizontalScrollView(this);
+            shelf.setHorizontalScrollBarEnabled(false);
+            shelf.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            shelf.setBackground(showcaseGlass(skin, Ui.dp(this, 24), false));
+            shelf.setFillViewport(true);
+            LinearLayout strip = row();
+            for (AppEntry app : favorites) {
+                AppTile tile = showcaseTile(app, tw, th, skin, captionSize, anim, ringColor);
+                tile.hideLabel();
+                strip.addView(tile);
+                tiles.add(tile);
             }
-            hs.addView(row);
-            favShelf = hs;
-            showcaseScroll.favorites = hs;
-            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            slp.topMargin = Ui.dp(this, 6) - zoomPad;
-            slp.bottomMargin = -zoomPad + Ui.dp(this, 4);
-            slp.leftMargin = -zoomPad;
-            slp.rightMargin = -zoomPad;
-            front.addView(hs, slp);
+            shelf.addView(strip);
+            front.addView(shelf, new LinearLayout.LayoutParams(-1, -2));
+            favShelf = shelf;
+            showcaseScroll.favorites = shelf;
+            showcaseScroll.front = front;
         }
 
-        if (!showGrid && inputsPos == Prefs.INPUTS_BOTTOM) {
-            addInputs(front, Ui.dp(this, 18), showcaseTextInset());
-        }
-
-        // All other apps, same tiles, a grid below
         List<AppEntry> rest = new ArrayList<>();
-        for (AppEntry a : apps) if (!hidden.contains(a.pkg) && (showGrid || !favorites.contains(a))) rest.add(a);
-        rest = ordered(rest);
-        gridOrder = rest;
-        gridCols = perRow;
-        if (!rest.isEmpty()) {
-            LinearLayout appsPage = new LinearLayout(this);
-            appsPage.setOrientation(LinearLayout.VERTICAL);
-            appsPage.setClipChildren(false);
-            appsPage.setClipToPadding(false);
-            page.addView(appsPage, new LinearLayout.LayoutParams(-1, -2));
-            if (separatePage) {
-                showcaseScroll.appsPage = appsPage;
-                appsPage.setGravity(Gravity.CENTER_VERTICAL);
-                appsPage.setPadding(0, padV + Ui.dp(this, 46), 0, padV);
-                showcaseScroll.addOnLayoutChangeListener((v, l, t, r, bottom, ol, ot, or, ob) -> {
-                    int height = bottom - t;
-                    if (appsPage.getMinimumHeight() != height) appsPage.setMinimumHeight(height);
-                });
-            }
-            TextView appsTitle = showcaseSectionTitle(T.t("Приложения"), Ui.dp(this, 24));
-            if (android.os.Build.VERSION.SDK_INT >= 28) appsTitle.setAccessibilityHeading(true);
-            LinearLayout.LayoutParams titleLayout = new LinearLayout.LayoutParams(-1, -2);
-            titleLayout.topMargin = Ui.dp(this, 24);
-            appsPage.addView(appsTitle, titleLayout);
-            showcaseScroll.appsHeading = appsTitle;
-            LinearLayout row = null;
-            View firstRow = null;
-            for (int i = 0; i < rest.size(); i++) {
-                if (i % perRow == 0) {
-                    row = row();
-                    row.setPadding(0, Ui.dp(this, 12) + Math.round(th * 0.06f), 0, Ui.dp(this, 4));
-                    appsPage.addView(row);
-                    if (firstRow == null) {
-                        firstRow = row;
-                        firstGridRow = row;
-                        showcaseScroll.firstAppsRow = row;
-                    }
-                }
-                AppTile t = tile(rest.get(i), tw, th, skin, false, captionSize, 1.10f, anim, ringColor);
-                t.showcaseGlass(skin, prefs);
-                if (i == 0) {
-                    titleLayout.setMarginStart(showcaseTextInset());
-                    appsTitle.setLayoutParams(titleLayout);
-                }
-                t.hook = hook;
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                if (i % perRow == 0) t.alignBannerStart(lp, showcaseTextInset());
-                else lp.setMarginStart(gap);
-                row.addView(t, lp);
-                tiles.add(t);
-            }
+        for (AppEntry app : apps) {
+            if (!hidden.contains(app.pkg) && (showGrid || !favorites.contains(app))) rest.add(app);
         }
-        root.addView(scroll, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        gridOrder = ordered(rest);
+        gridCols = perRow;
+        LinearLayout gridRow = null;
+        for (int i = 0; i < gridOrder.size(); i++) {
+            if (i % perRow == 0) {
+                gridRow = row();
+                int space = Ui.dp(this, i == 0 && favShelf != null ? 20 : 6);
+                gridRow.setPadding(0, space, 0, 0);
+                page.addView(gridRow, new LinearLayout.LayoutParams(-1, -2));
+                if (i == 0) {
+                    firstGridRow = gridRow;
+                    showcaseScroll.firstAppsRow = gridRow;
+                }
+            }
+            AppTile tile = showcaseTile(gridOrder.get(i), tw, th, skin, captionSize, anim, ringColor);
+            gridRow.addView(tile);
+            tiles.add(tile);
+        }
 
         AppTile target = null;
         for (AppTile t : tiles) if (t.app.pkg.equals(focusPkg)) { target = t; break; }
@@ -1118,8 +1048,90 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (resumed) startAmbient();
     }
 
-    /** Title at once; the background a moment later (fast scrolling does not flash colours). */
+    private AppTile showcaseTile(AppEntry app, int width, int height, Skin skin, int caption,
+                                 int anim, int ringColor) {
+        AppTile tile = tile(app, width, height, skin, false, caption, 1.10f, anim, ringColor);
+        tile.showcaseGlass(skin, prefs);
+        tile.hook = this::showcaseFocused;
+        tile.setOnHoverListener((view, event) -> {
+            if (event.getActionMasked() == android.view.MotionEvent.ACTION_HOVER_ENTER) {
+                view.requestFocusFromTouch();
+            }
+            return false;
+        });
+        return tile;
+    }
+
+    private View showcaseHeader(Skin skin, int padH) {
+        LinearLayout header = row();
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(padH, 0, padH, Ui.dp(this, 8));
+        LinearLayout info = new LinearLayout(this);
+        info.setOrientation(LinearLayout.VERTICAL);
+        header.addView(info, new LinearLayout.LayoutParams(0, -2, 1f));
+        greetView = null;
+        weatherView = null;
+        weatherSep = null;
+        if (prefs.greeting()) {
+            greetView = Ui.text(this, 12, 0xBFFFFFFF, "sans-serif-medium");
+            greetView.setText(greeting().toUpperCase());
+            greetView.setLetterSpacing(0.13f);
+            greetView.setPadding(0, 0, 0, Ui.dp(this, 4));
+            info.addView(greetView);
+        }
+        if (prefs.showClock()) {
+            LinearLayout line = row();
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            TextClock time = bigClock(new int[]{24, 21, 18}[prefs.barClock()]);
+            if (prefs.clockFont() == 0) time.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
+            if (!prefs.clock24()) {
+                time.setFormat12Hour("h:mm a");
+                time.setFormat24Hour("h:mm a");
+            }
+            line.addView(time);
+            String format = android.text.format.DateFormat.getBestDateTimePattern(
+                    java.util.Locale.getDefault(), "yMMMMEEEEd");
+            TextClock date = dateLine(format);
+            date.setAllCaps(false);
+            date.setMinWidth(0);
+            date.setLetterSpacing(0);
+            date.setTypeface(android.graphics.Typeface.DEFAULT, prefs.dateBold() ? 1 : 0);
+            date.setTextColor(0xD6FFFFFF);
+            date.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            date.setPaddingRelative(Ui.dp(this, 12), 0, 0, 0);
+            line.addView(date);
+            info.addView(line);
+            weatherView = Ui.text(this, 15, 0xCFFFFFFF, "sans-serif-medium");
+            weatherView.setSingleLine(true);
+            weatherView.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            LinearLayout weather = weatherChip(weatherView);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, -2);
+            params.topMargin = Ui.dp(this, 6);
+            info.addView(weather, params);
+            forecastOnOk(weather);
+            updateWeatherView();
+        }
+        if (prefs.clockGlass() && prefs.showClock()) {
+            info.setBackground(showcaseGlass(skin, Ui.dp(this, 18), false));
+            info.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
+        }
+        memPill = null;
+        btPill = null;
+        btIcon = null;
+        btBatteryView = null;
+        netPill = null;
+        netIcon = null;
+        netMini = null;
+        vpnMini = null;
+        memIcon = null;
+        corner(skin, true, false, header);
+        return header;
+    }
+
     private void showcaseFocused(AppTile t) {
+        if (scroll instanceof ShowcaseScroll && favShelf != null && inside(t, favShelf)) {
+            ((ShowcaseScroll) scroll).title.setText(t.app.label);
+        }
         heroPkg = t.app.pkg;
         main.removeCallbacks(heroUpdate);
         main.postDelayed(heroUpdate, heroCache.containsKey(t.app.pkg) ? 60 : 160);
@@ -1181,7 +1193,122 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
+    private void addHeaderGroup(LinearLayout header, Skin skin, List<View> items, int size, int gap) {
+        if (items.isEmpty()) return;
+        LinearLayout group = row();
+        group.setGravity(Gravity.CENTER_VERTICAL);
+        group.setBackground(showcaseGlass(skin, size, false));
+        group.setPadding(gap, gap, gap, gap);
+        for (View item : items) {
+            group.addView(item, new LinearLayout.LayoutParams(item instanceof TopIcon ? size : -2, size));
+        }
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, -2);
+        params.setMarginStart(Ui.dp(this, 10));
+        header.addView(group, params);
+    }
+
+    private void showInputMenu(View anchor, Skin skin) {
+        if (inputs.isEmpty() || inputMenu != null) return;
+        int inset = Ui.dp(this, 6);
+        int height = Ui.dp(this, 44);
+        int width = Math.min(Ui.dp(this, 292), root.getWidth() - 2 * inset);
+        int[] location = new int[2];
+        anchor.getLocationInWindow(location);
+        int y = location[1] + anchor.getHeight() + Ui.dp(this, 12);
+        int available = Math.max(height, root.getHeight() - y - Ui.dp(this, 16));
+        ScrollView viewport = new ScrollView(this);
+        int radius = Ui.dp(this, 18);
+        viewport.setBackground(new android.graphics.drawable.LayerDrawable(new Drawable[]{
+                Ui.round(0xE00D1019, radius), showcaseGlass(skin, radius, false)
+        }));
+        viewport.setPadding(inset, inset, inset, inset);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        viewport.addView(list);
+        android.widget.PopupWindow popup = new android.widget.PopupWindow(viewport, width,
+                Math.min(available, height * inputs.size() + 2 * inset), true);
+        popup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
+        popup.setOutsideTouchable(true);
+        popup.setInputMethodMode(android.widget.PopupWindow.INPUT_METHOD_NOT_NEEDED);
+        android.media.tv.TvInputManager manager = (android.media.tv.TvInputManager) getSystemService(TV_INPUT_SERVICE);
+        List<Inputs.Item> choices = new ArrayList<>(inputs);
+        java.util.Collections.sort(choices, (left, right) -> Integer.compare(inputRank(left), inputRank(right)));
+        int lastRank = -1;
+        for (Inputs.Item item : choices) {
+            int rank = inputRank(item);
+            if (lastRank >= 0 && rank != lastRank) {
+                View divider = new View(this);
+                divider.setBackgroundColor(0x35FFFFFF);
+                list.addView(divider, new LinearLayout.LayoutParams(-1, 1));
+            }
+            lastRank = rank;
+            boolean tv = item.id.startsWith("tv:");
+            LinearLayout option = row();
+            option.setGravity(Gravity.CENTER_VERTICAL);
+            option.setPadding(inset, 0, inset * 2, 0);
+            option.setFocusable(true);
+            if (android.os.Build.VERSION.SDK_INT >= 26) option.setDefaultFocusHighlightEnabled(false);
+            TopIcon icon = new TopIcon(this, tv ? Glyphs.TV : Glyphs.INPUT, 0, true);
+            icon.setClickable(false);
+            icon.setFocusable(false);
+            option.addView(icon, height * 3 / 4, height * 3 / 4);
+            TextView label = Ui.text(this, 15, 0xFFFFFFFF, "sans-serif-medium");
+            label.setSingleLine(true);
+            label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            option.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
+            boolean connected = false;
+            if (manager != null && !tv && !item.id.startsWith("vendor:")) {
+                try {
+                    connected = manager.getInputState(item.id) == android.media.tv.TvInputManager.INPUT_STATE_CONNECTED;
+                } catch (IllegalArgumentException | SecurityException ignored) {}
+            }
+            TextView state = Ui.text(this, 11, 0xFF49DB88, "sans-serif");
+            if (connected) {
+                state.setText("●  " + T.t("Подключено"));
+                option.addView(state);
+            }
+            option.setOnFocusChangeListener((view, focused) -> {
+                view.setBackground(focused ? Ui.round(0xF5FFFFFF, Ui.dp(this, 12)) : null);
+                int ink = focused ? 0xFF121624 : 0xFFFFFFFF;
+                label.setTextColor(ink);
+                icon.set(tv ? Glyphs.TV : Glyphs.INPUT, ink);
+                state.setTextColor(focused ? 0xFF14683E : 0xFF49DB88);
+            });
+            option.setOnClickListener(v -> {
+                popup.dismiss();
+                openInput(item);
+            });
+            if (tv) option.setOnLongClickListener(v -> {
+                popup.dismiss();
+                chooseTvApp();
+                return true;
+            });
+            list.addView(option, new LinearLayout.LayoutParams(-1, height));
+        }
+        popup.setHeight(Math.min(available, height * choices.size() + 2 * inset
+                + list.getChildCount() - choices.size()));
+        popup.setOnDismissListener(() -> {
+            inputMenu = null;
+            anchor.setSelected(false);
+            if (anchor.isAttachedToWindow()) anchor.requestFocus();
+        });
+        inputMenu = popup;
+        anchor.setSelected(true);
+        int x = Math.max(inset, Math.min(location[0] - inset, root.getWidth() - width - inset));
+        popup.showAtLocation(root, Gravity.TOP | Gravity.LEFT, x, y);
+        list.getChildAt(0).requestFocus();
+    }
+
+    private static int inputRank(Inputs.Item item) {
+        if (item.id.startsWith("tv:")) return 2;
+        return item.label.toUpperCase(java.util.Locale.ROOT).contains("HDMI") ? 0 : 1;
+    }
+
     private void chooseInput() {
+        if (sourceButton != null && sourceButton.isLaidOut()) {
+            showInputMenu(sourceButton, prefs.skin());
+            return;
+        }
         if (inputs.size() == 1) { openInput(inputs.get(0)); return; }
         String[] names = new String[inputs.size()];
         for (int i = 0; i < names.length; i++) names[i] = inputs.get(i).label;
@@ -1258,6 +1385,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     @Override
     protected void onPause() {
         if (aside) { super.onPause(); return; }
+        if (inputMenu != null) inputMenu.dismiss();
         HomeWatch.snapshot(this); // 1.79: what to show at once when the stock home pushes in
         resumed = false;
         if (weatherFx != null) weatherFx.stop();
@@ -1328,6 +1456,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     public void onBackPressed() {
         if (aside) return;
         if (showGrid) { showGrid = false; build(); return; }
+        if (scroll instanceof ShowcaseScroll && favShelf != null && getCurrentFocus() instanceof AppTile
+                && !inside(getCurrentFocus(), favShelf)) {
+            AppTile favorite = nearestTile(favShelf, getCurrentFocus());
+            if (favorite != null && favorite.requestFocus()) return;
+        }
         if (scroll != null && scroll.getScrollY() > 0) {
             scroll.smoothScrollTo(0, 0);
             focusFirst();
@@ -1381,15 +1514,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // the second screen» it took two presses — the first only scrolled the page)
         if (code == KeyEvent.KEYCODE_DPAD_DOWN && e.getAction() == KeyEvent.ACTION_DOWN && favGridCols == 0
                 && before instanceof AppTile && favShelf != null && inside(before, favShelf)) {
-            // In the bottom dock the source chips are visibly the next row below the favourites.
-            if (bottomDockHasInputs()) {
-                View source = nearestFocusable(inputsScroll, before);
-                if (source != null && source.requestFocus()) {
-                    Ui.navSound(before, source, View.FOCUS_DOWN);
-                    return true;
-                }
-            }
-            if (showcaseBottomPanel != null && inside(favShelf, showcaseBottomPanel)) {
+            if (scroll instanceof ShowcaseScroll) {
                 AppTile app = nearestTile(firstGridRow, before);
                 if (app != null && app.requestFocus()) {
                     Ui.navSound(before, app, View.FOCUS_DOWN);
@@ -1431,25 +1556,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 return true;
             }
         }
-        if (e.getAction() == KeyEvent.ACTION_DOWN && before != null && bottomDockHasInputs()) {
-            if (code == KeyEvent.KEYCODE_DPAD_UP && inside(before, inputsScroll)) {
-                AppTile favorite = nearestTile(favShelf, before);
-                if (favorite != null && favorite.requestFocus()) {
-                    Ui.navSound(before, favorite, View.FOCUS_UP);
-                    return true;
-                }
-            } else if (code == KeyEvent.KEYCODE_DPAD_DOWN
-                    && inside(before, inputsScroll)) {
-                AppTile app = nearestTile(firstGridRow, before);
-                if (app != null && app.requestFocus()) {
-                    Ui.navSound(before, app, View.FOCUS_DOWN);
-                    return true;
-                }
-            }
-        }
-        if (e.getAction() == KeyEvent.ACTION_DOWN && code == KeyEvent.KEYCODE_DPAD_UP
-                && before instanceof AppTile && firstGridRow != null && inside(before, firstGridRow)
-                && favShelf != null && showcaseBottomPanel != null && inside(favShelf, showcaseBottomPanel)) {
+        if (dir == View.FOCUS_UP && before instanceof AppTile && firstGridRow != null
+                && inside(before, firstGridRow) && favShelf != null && scroll instanceof ShowcaseScroll) {
             AppTile favorite = nearestTile(favShelf, before);
             if (favorite != null && favorite.requestFocus()) {
                 Ui.navSound(before, favorite, View.FOCUS_UP);
@@ -1459,26 +1567,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         boolean handled = super.dispatchKeyEvent(e);
         if (handled && dir != 0) Ui.navSound(before, getCurrentFocus(), dir);
         return handled;
-    }
-
-    private boolean bottomDockHasInputs() {
-        return prefs.inputsPos() == Prefs.INPUTS_BOTTOM && showcaseBottomPanel != null && inputsScroll != null && inside(inputsScroll, showcaseBottomPanel);
-    }
-
-    private View nearestFocusable(ViewGroup group, View from) {
-        if (group == null || from == null) return null;
-        int[] p = new int[2];
-        from.getLocationOnScreen(p);
-        int x = p[0] + from.getWidth() / 2;
-        View best = null;
-        int distance = Integer.MAX_VALUE;
-        for (View candidate : group.getFocusables(View.FOCUS_DOWN)) {
-            if (candidate == group || candidate == from || !candidate.isShown()) continue;
-            candidate.getLocationOnScreen(p);
-            int d = Math.abs(p[0] + candidate.getWidth() / 2 - x);
-            if (d < distance) { distance = d; best = candidate; }
-        }
-        return best;
     }
 
     private AppTile nearestTile(View container, View from) {
@@ -1829,8 +1917,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ambientGlows.clear();
         root.removeAllViews();
         firstGridRow = null;
-        showcaseBottomPanel = null;
-        inputsScroll = null;
+        if (inputMenu != null) inputMenu.dismiss();
+        sourceButton = null;
         root.setBackground(live ? null : Ui.background(skin));
 
         if (live) {
@@ -2542,6 +2630,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** [withMore]: «Все приложения» in the corner too (the dock without ⚙ and ⋯, 1.46). */
     private void corner(Skin skin, boolean withGear, boolean withMore) {
+        corner(skin, withGear, withMore, null);
+    }
+
+    private void corner(Skin skin, boolean withGear, boolean withMore, LinearLayout header) {
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -2624,6 +2716,25 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             TopIcon gear = new TopIcon(this, TopIcon.GEAR, 0, true);
             wireGear(gear);
             items.add(gear);
+        }
+        if (header != null) {
+            if (!inputs.isEmpty() && prefs.inputsPos() != Prefs.INPUTS_HIDDEN) {
+                TopIcon source = new TopIcon(this, Glyphs.INPUT, 0, true);
+                source.setContentDescription(T.t("Источники"));
+                source.setOnClickListener(v -> showInputMenu(v, skin));
+                sourceButton = source;
+                addHeaderGroup(header, skin, java.util.Collections.singletonList(source), h, gap);
+            }
+            List<View> connection = new ArrayList<>();
+            List<View> controls = new ArrayList<>();
+            for (View item : items) {
+                if (item == netMini || item == btIcon || item == btBatteryView) connection.add(item);
+                else controls.add(item);
+            }
+            if (netMini != null) miniNet(netMini);
+            addHeaderGroup(header, skin, connection, h, gap);
+            addHeaderGroup(header, skin, controls, h, gap);
+            return;
         }
         if (items.isEmpty()) return;
         for (int i = 0; i < items.size(); i++) {
@@ -3236,10 +3347,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return T.t("Добрый вечер");
     }
 
-    private int showcaseTextInset() {
-        return prefs.clockGlass() && prefs.showClock() ? Ui.dp(this, prefs.oneLine() ? 14 : 16) : 0;
-    }
-
     private void addInputs(LinearLayout page) {
         addInputs(page, Ui.dp(this, 26), 0);
     }
@@ -3280,40 +3387,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 pill.enter(i);
             }
             ins.setFillViewport(true);
-            inputsScroll = ins;
+
             irow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
             ins.addView(irow);
             LinearLayout.LayoutParams buttons = new LinearLayout.LayoutParams(0, -2, 1f);
             buttons.setMarginStart(Ui.dp(this, 16));
             strip.addView(ins, buttons);
         }
-    }
-
-    /** Keep the apps grid below the first viewport when favourites are fixed in the bottom dock. */
-    private void pushShowcaseAppsBelow(final View appsTop) {
-        if (appsTop == null) return;
-        final int[] extra = {0};
-        appsTop.getViewTreeObserver().addOnGlobalLayoutListener(
-                new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
-            @Override public void onGlobalLayout() {
-                if (!appsTop.isAttachedToWindow()) {
-                    appsTop.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                    return;
-                }
-                ScrollView sc = scroll;
-                int viewportH = sc != null && sc.getHeight() > 0 ? sc.getHeight()
-                        : getResources().getDisplayMetrics().heightPixels;
-                if (appsTop.getHeight() == 0) return;
-                int baseTop = appsTop.getTop() - extra[0];
-                int next = Math.max(0, viewportH + Ui.dp(HomeActivity.this, 26) - baseTop);
-                if (Math.abs(next - extra[0]) > 1) {
-                    LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) appsTop.getLayoutParams();
-                    lp.topMargin += next - extra[0];
-                    extra[0] = next;
-                    appsTop.setLayoutParams(lp);
-                }
-            }
-        });
     }
 
     /**
@@ -3373,14 +3453,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 }
             }
         });
-    }
-
-    private TextView showcaseSectionTitle(String text, int topMargin) {
-        TextView heading = sectionTitle(text, topMargin);
-        heading.setTextSize(20);
-        heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        heading.setTextColor(0xEBFFFFFF);
-        return heading;
     }
 
     private TextView sectionTitle(String s, int topMargin) {

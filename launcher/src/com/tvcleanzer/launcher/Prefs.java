@@ -87,7 +87,7 @@ final class Prefs {
     /** 1.46: ⚙ and ⋯ in the clock home's dock; off — they sit in the top right corner. */
     boolean dockButtons()    { return sp.getBoolean("dockButtons", true); }
     void setDockButtons(boolean v) { sp.edit().putBoolean("dockButtons", v).apply(); }
-    boolean btBattery()      { return sp.getBoolean("btBattery", false); }
+    boolean btBattery()      { return sp.getBoolean("btBattery", true); }
     void setBtBattery(boolean v) { sp.edit().putBoolean("btBattery", v).apply(); }
     boolean nowPlaying()     { return sp.getBoolean("nowPlaying", false); }
     void setNowPlaying(boolean v) { sp.edit().putBoolean("nowPlaying", v).apply(); }
@@ -114,10 +114,8 @@ final class Prefs {
     boolean ambient()        { return sp.getBoolean(AMBIENT, true); }
     void setAmbient(boolean v) { sp.edit().putBoolean(AMBIENT, v).apply(); }
     int inputsPos()          {
-        // In the Showcase, the Sources strip belongs below the Favorites shelf by default.
-        // An explicit saved choice remains authoritative.
-        int defaultPos = style() == STYLE_SHOWCASE ? INPUTS_BOTTOM : INPUTS_TOP;
-        return clamp(sp.getInt(INPUTS_POS, defaultPos), 0, 2);
+        int position = clamp(sp.getInt(INPUTS_POS, INPUTS_TOP), 0, 2);
+        return !kids() && position == INPUTS_BOTTOM ? INPUTS_TOP : position;
     }
     void setInputsPos(int v) { sp.edit().putInt(INPUTS_POS, clamp(v, 0, 2)).apply(); }
     /** Favourites: 0 = one scrolling row, 4/5/6 = a grid with that many per row (several rows). */
@@ -190,8 +188,12 @@ final class Prefs {
         sp.edit().putString(W_CITY, city == null ? "" : city).putFloat(W_LAT, lat).putFloat(W_LON, lon)
                 .putLong(W_TS, 0).remove(W_ERR).apply();
     }
+    String weatherRange() { return sp.getString("weatherRange", ""); }
     void setWeatherNow(int temp, int code) {
-        sp.edit().putInt(W_TEMP, temp).putInt(W_CODE, code).putLong(W_TS, System.currentTimeMillis())
+        setWeatherNow(temp, code, "");
+    }
+    void setWeatherNow(int temp, int code, String range) {
+        sp.edit().putString("weatherRange", range).putInt(W_TEMP, temp).putInt(W_CODE, code).putLong(W_TS, System.currentTimeMillis())
                 .remove(W_ERR).apply();
     }
 

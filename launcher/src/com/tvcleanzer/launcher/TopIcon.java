@@ -77,7 +77,11 @@ final class TopIcon extends View {
 
     private void drawMini(Canvas c) {
         float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h / 2f;
-        if (isFocused()) {
+        if (isSelected()) {
+            fill.setStyle(Paint.Style.FILL);
+            fill.setColor(0xFFFFFFFF);
+            c.drawCircle(cx, cy, Math.min(w, h) / 2f, fill);
+        } else if (isFocused()) {
             // the pack's remote focus: a white frame, a light fill, the symbol stays white
             float sw = Math.max(2f, h * 0.035f);
             float rad = (Math.min(w, h) - sw) / 2f;
@@ -91,7 +95,7 @@ final class TopIcon extends View {
         }
         // a traffic light (0.75, the owner: «главное, чтобы был светофор»): green all right,
         // orange trouble, red down, blue a device / VPN, grey off; white where there is no state
-        int col = status == IDLE ? 0x99FFFFFF : status != 0 ? status : 0xF2FFFFFF;
+        int col = isSelected() ? 0xFF151820 : status == IDLE ? 0x99FFFFFF : status != 0 ? status : 0xF2FFFFFF;
         float s = h * 0.3f;
         // canvas glyphs in the pack's weight (≈ 2.2 units of 26)
         Glyphs.draw(c, glyph, cx, cy, s, s * 2.6f, col, ink, fill);
