@@ -26,6 +26,7 @@ final class TopIcon extends View {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Glyphs symbols;
     private final boolean mini;
+    private final int ink, idle;
     private int glyph;
     private int status; // 0 = no status dot
 
@@ -37,6 +38,8 @@ final class TopIcon extends View {
         this.glyph = glyph;
         this.status = status;
         this.mini = mini;
+        ink = GlassMenu.ink(c);
+        idle = GlassMenu.idle(c);
         setFocusable(true);
         if (android.os.Build.VERSION.SDK_INT >= 26) setDefaultFocusHighlightEnabled(false);
         setClickable(true);
@@ -67,11 +70,11 @@ final class TopIcon extends View {
         boolean active = isFocused() || isSelected();
         if (active || !mini) {
             fill.setStyle(Paint.Style.FILL);
-            fill.setColor(active ? 0xFFFFFFFF : 0x18FFFFFF);
+            fill.setColor(active ? 0xFFFFFFFF : idle);
             c.drawCircle(cx, cy, Math.min(w, h) / 2f, fill);
         }
-        int col = status != 0 ? status : (mini ? 0xF2FFFFFF : 0xE6FFFFFF);
-        if (mini && status == IDLE) col = 0x99FFFFFF;
+        int col = status != 0 ? status : ink;
+        if (mini && status == IDLE) col = Ui.withAlpha(ink, 0x99);
         float s = Math.min(h, w) * 0.33f;
         symbols.draw(c, glyph, cx, cy, s, active ? 0xFF151820 : col);
     }

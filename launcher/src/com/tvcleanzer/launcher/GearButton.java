@@ -9,11 +9,12 @@ import android.view.View;
 final class GearButton extends View {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Glyphs symbols;
-    private final int accent;
+    private final int idle, ink;
 
     GearButton(Context c, int accent) {
         super(c);
-        this.accent = accent;
+        idle = GlassMenu.idle(c);
+        ink = GlassMenu.ink(c);
         setFocusable(true);
         // Android 8+ paints a grey "default focus highlight" over focusable views without a
         // focused-state background: on tiles it covered the colour ring ("рамка обрезается").
@@ -30,9 +31,9 @@ final class GearButton extends View {
     protected void onDraw(Canvas c) {
         float w = getWidth(), cx = w / 2f, cy = getHeight() / 2f;
         boolean f = hasFocus() || isFocused();
-        fill.setColor(f ? 0xFFFFFFFF : 0x26FFFFFF);
+        fill.setColor(f ? 0xFFFFFFFF : idle);
         c.drawCircle(cx, cy, Math.min(w, getHeight()) / 2f, fill);
 
-        symbols.draw(c, Glyphs.GEAR, cx, cy, w * .34f, f ? 0xFF111111 : 0xE6FFFFFF);
+        symbols.draw(c, Glyphs.GEAR, cx, cy, w * .34f, f ? 0xFF111111 : ink);
     }
 }

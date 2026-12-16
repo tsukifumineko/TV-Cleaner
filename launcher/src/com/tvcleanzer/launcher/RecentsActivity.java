@@ -98,7 +98,7 @@ public class RecentsActivity extends Activity {
             return;
         }
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xE6080B12);
+        root.setBackgroundColor(GlassMenu.screen(this));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -107,12 +107,12 @@ public class RecentsActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText(T.t("Недавние приложения"));
-        title.setTextColor(0xFFFFFFFF);
+        title.setTextColor(GlassMenu.ink(this));
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
         col.addView(title);
 
         note = new TextView(this);
-        note.setTextColor(0x99FFFFFF);
+        note.setTextColor(Ui.withAlpha(GlassMenu.ink(this), 0xBB));
         note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         note.setText(T.t("ОК — открыть, «Меню» или долгое ОК — закрыть"));
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
@@ -130,15 +130,15 @@ public class RecentsActivity extends Activity {
 
         TextView all = new TextView(this);
         all.setText(T.t("Закрыть все"));
-        all.setTextColor(0xFFFFFFFF);
+        all.setTextColor(GlassMenu.ink(this));
         all.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         int ph = Ui.dp(this, 22), pv = Ui.dp(this, 10);
         all.setPadding(ph, pv, ph, pv);
         all.setFocusable(true);
-        all.setBackground(Ui.round(0x33FFFFFF, Ui.dp(this, 22)));
+        GlassMenu.style(all, false);
         all.setOnFocusChangeListener((v, f) -> {
-            v.setBackground(Ui.round(f ? 0xFFFFFFFF : 0x33FFFFFF, Ui.dp(this, 22)));
-            ((TextView) v).setTextColor(f ? 0xFF000000 : 0xFFFFFFFF);
+            GlassMenu.style(v, f);
+            ((TextView) v).setTextColor(f ? 0xFF000000 : GlassMenu.ink(this));
         });
         all.setOnClickListener(v -> {
             note.setText(T.t("Закрываем…"));
@@ -183,7 +183,7 @@ public class RecentsActivity extends Activity {
             card.setFocusable(true);
             int p = Ui.dp(this, 6);
             card.setPadding(p, p, p, p);
-            card.setBackground(Ui.round(0x00000000, Ui.dp(this, 16)));
+            GlassMenu.style(card, false);
             ImageView iv = new ImageView(this);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             Drawable icon = IconArt.icon(pm, a);
@@ -194,7 +194,7 @@ public class RecentsActivity extends Activity {
             card.addView(iv, new LinearLayout.LayoutParams(w, h));
             TextView t = new TextView(this);
             t.setText(a.label);
-            t.setTextColor(0xCCFFFFFF);
+            t.setTextColor(GlassMenu.ink(this));
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             t.setSingleLine(true);
             t.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -203,7 +203,8 @@ public class RecentsActivity extends Activity {
             tlp.topMargin = Ui.dp(this, 8);
             card.addView(t, tlp);
             card.setOnFocusChangeListener((v, f) -> {
-                v.setBackground(Ui.round(f ? 0x40FFFFFF : 0x00000000, Ui.dp(this, 16)));
+                GlassMenu.style(v, f);
+                t.setTextColor(f ? 0xFF111827 : GlassMenu.ink(this));
                 v.animate().scaleX(f ? 1.06f : 1f).scaleY(f ? 1.06f : 1f).setDuration(120).start();
             });
             card.setOnClickListener(v -> {

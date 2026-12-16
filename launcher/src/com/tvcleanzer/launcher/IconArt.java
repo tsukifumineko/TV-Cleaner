@@ -281,7 +281,7 @@ final class IconArt {
      *  stretched back in steps (bilinear), so only its colours stay — no letters or tile shapes.
      *  Never bright: a white icon (video, store apps) made the whole screen white and the clock
      *  unreadable (an owner's video), so every pixel is held below ~40 % brightness. */
-    static Bitmap wash(Drawable d) {
+    static Bitmap wash(Drawable d, int blur) {
         if (d == null) return null;
         try {
             Bitmap tiny = Bitmap.createBitmap(8, 5, Bitmap.Config.ARGB_8888);
@@ -302,23 +302,28 @@ final class IconArt {
             // A small Gaussian kernel blends neighbouring artwork colours before upscaling.
             int[] blurred = new int[px.length];
             int[] kernel = {1, 4, 6, 4, 1};
-            for (int y = 0; y < 5; y++) {
-                for (int x = 0; x < 8; x++) {
-                    int red = 0, green = 0, blue = 0;
-                    for (int dy = -2; dy <= 2; dy++) {
-                        int row = Math.max(0, Math.min(4, y + dy)) * 8;
-                        for (int dx = -2; dx <= 2; dx++) {
-                            int color = px[row + Math.max(0, Math.min(7, x + dx))];
-                            int weight = kernel[dx + 2] * kernel[dy + 2];
-                            red += android.graphics.Color.red(color) * weight;
-                            green += android.graphics.Color.green(color) * weight;
-                            blue += android.graphics.Color.blue(color) * weight;
+            for (int pass = 0; pass < blur; pass++) {
+                for (int y = 0; y < 5; y++) {
+                    for (int x = 0; x < 8; x++) {
+                        int red = 0, green = 0, blue = 0;
+                        for (int dy = -2; dy <= 2; dy++) {
+                            int row = Math.max(0, Math.min(4, y + dy)) * 8;
+                            for (int dx = -2; dx <= 2; dx++) {
+                                int color = px[row + Math.max(0, Math.min(7, x + dx))];
+                                int weight = kernel[dx + 2] * kernel[dy + 2];
+                                red += android.graphics.Color.red(color) * weight;
+                                green += android.graphics.Color.green(color) * weight;
+                                blue += android.graphics.Color.blue(color) * weight;
+                            }
                         }
+                        blurred[y * 8 + x] = android.graphics.Color.rgb(red / 256, green / 256, blue / 256);
                     }
-                    blurred[y * 8 + x] = android.graphics.Color.rgb(red / 256, green / 256, blue / 256);
                 }
+                int[] swap = px;
+                px = blurred;
+                blurred = swap;
             }
-            tiny.setPixels(blurred, 0, 8, 0, 0, 8, 5);
+            tiny.setPixels(px, 0, 8, 0, 0, 8, 5);
             Bitmap b = tiny;
             int[][] steps = {{24, 15}, {72, 45}, {256, 160}};
             for (int[] st : steps) {

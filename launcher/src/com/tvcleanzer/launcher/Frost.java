@@ -56,11 +56,11 @@ final class Frost extends Drawable {
     }
 
     /** [b] (a frame at screen/SCALE) blurred in place, as light as the photo's. */
-    static void blurInPlace(Bitmap b) {
+    static void blurInPlace(Bitmap b, int level) {
         int w = b.getWidth(), h = b.getHeight();
         int[] px = new int[w * h];
         b.getPixels(px, 0, w, 0, 0, w, h);
-        for (int i = 0; i < 2; i++) box(px, w, h, 1);
+        for (int i = 0; i < 2; i++) box(px, w, h, 1 + level);
         b.setPixels(px, 0, w, 0, 0, w, h);
     }
     // Only the area under the panel, once per opening on TVs without window blur.
@@ -81,7 +81,7 @@ final class Frost extends Drawable {
             home.draw(canvas);
             int[] pixels = new int[w * h];
             small.getPixels(pixels, 0, w, 0, 0, w, h);
-            int radius = Math.max(2, Ui.dp(panel.getContext(), 14) / SCALE);
+            int radius = Math.max(2, Ui.dp(panel.getContext(), 6 + 4 * new Prefs(panel.getContext()).glassBlur()) / SCALE);
             for (int i = 0; i < 3; i++) box(pixels, w, h, radius);
             small.setPixels(pixels, 0, w, 0, 0, w, h);
             return small;
@@ -92,12 +92,12 @@ final class Frost extends Drawable {
     }
 
     private static Bitmap cacheSrc, cacheOut;
-    private static int cacheW, cacheH;
+    private static int cacheW, cacheH, cacheBlur;
 
     /** The photo as the screen shows it (centre crop), small and blurred; cached per photo. */
-    static synchronized Bitmap blurred(Bitmap wall, int screenW, int screenH) {
+    static synchronized Bitmap blurred(Bitmap wall, int screenW, int screenH, int level) {
         if (wall == null || screenW <= 0 || screenH <= 0) return null;
-        if (wall == cacheSrc && screenW == cacheW && screenH == cacheH && cacheOut != null) return cacheOut;
+        if (wall == cacheSrc && level == cacheBlur && screenW == cacheW && screenH == cacheH && cacheOut != null) return cacheOut;
         try {
             int w = Math.max(1, screenW / SCALE), h = Math.max(1, screenH / SCALE);
             Bitmap small = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -109,10 +109,10 @@ final class Frost extends Drawable {
             c.drawBitmap(wall, m, new Paint(Paint.FILTER_BITMAP_FLAG));
             int[] px = new int[w * h];
             small.getPixels(px, 0, w, 0, 0, w, h);
-            // 1.56: a light blur — the photo still shows through (testers: «прозрачности почти нет»)
-            for (int i = 0; i < 2; i++) box(px, w, h, 1); // 1.57: lighter still
+            for (int i = 0; i < 2; i++) box(px, w, h, 1 + level);
             small.setPixels(px, 0, w, 0, 0, w, h);
             cacheSrc = wall;
+            cacheBlur = level;
             cacheW = screenW;
             cacheH = screenH;
             cacheOut = small;

@@ -564,7 +564,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           _sw(tr('Bluetooth на главном экране'),
               tr('Включён ли и что подключено; нажатие — включить, выключить или открыть настройки'), look.btPill,
               (v) => _setLook(look.copyWith(btPill: v)), need: 63),
-        _sw(tr('Только шестерёнка вверху'), tr('Без плашек сети и «Настройки ТВ»: шестерёнка открывает настройки ТВ, удержание — настройки лаунчера'),
+        _sw(tr('Только шестерёнка вверху'), null,
             look.cleanBar, (v) => _setLook(look.copyWith(cleanBar: v)), need: 49),
       ]),
       _group('clock', Icons.schedule_rounded, tr('Часы'),
@@ -617,10 +617,12 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             look.ambient ? tr('Живой фон') : tr('Без живого фона'),
             tr('Анимации: {0}', [animL[look.anim]]),
           ]), [
-        _pills('Liquid Glass', [tr('Светлое'), tr('Тёмное')], look.shelf == 0 ? 0 : 1,
+        _pills(tr('Тема'), appLanguage == 'ru' ? const ['Светлая', 'Тёмная'] : [tr('Светлое'), tr('Тёмное')], look.shelf == 0 ? 0 : 1,
             (v) => _setLook(look.copyWith(shelf: v == 0 ? 0 : 2))),
         _pills(tr('Прозрачность'), const ['0%', '20%', '40%', '60%', '80%'], look.glassTransparency,
             (v) => _setLook(look.copyWith(glassTransparency: v))),
+        _pills(appLanguage == 'ru' ? 'Размытие' : 'Blur', const ['20%', '40%', '60%', '80%', '100%'], look.glassBlur,
+            (v) => _setLook(look.copyWith(glassBlur: v))),
         _sw(tr('Живой фон'), tr('Свечение медленно плывёт по экрану'), look.ambient,
             (v) => _setLook(look.copyWith(ambient: v))),
         if (look.ambient)
@@ -1044,7 +1046,7 @@ class _SkinPreview extends StatelessWidget {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: look.shelf == 0
-            ? [Colors.white.withValues(alpha: .50 * opacity), Colors.white.withValues(alpha: .20 * opacity)]
+            ? [Colors.white.withValues(alpha: .16 + .74 * opacity), Colors.white.withValues(alpha: .16 + .68 * opacity)]
             : [const Color(0xFF2C2D34), const Color(0xFF090A10), const Color(0xFF1A1B24)]
                 .map((color) => color.withValues(alpha: .86 * opacity)).toList(),
       ),
@@ -1069,7 +1071,7 @@ class _SkinPreview extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: focused ? ring : Colors.transparent, width: 1.5),
           boxShadow: focused && look.ringGlow
-              ? const [BoxShadow(color: Color(0xD9ED00CD), blurRadius: 9)] : null,
+              ? [BoxShadow(color: const Color(0x55ED00CD), blurRadius: 4.0 + look.glassBlur * 2)] : null,
         ),
         child: Center(child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -1099,7 +1101,7 @@ class _SkinPreview extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       decoration: glass,
       child: IconTheme(
-        data: const IconThemeData(size: 10, color: Colors.white),
+        data: IconThemeData(size: 10, color: look.shelf == 0 ? Colors.black87 : Colors.white),
         child: Row(mainAxisSize: MainAxisSize.min, children: children),
       ),
     );
@@ -1167,10 +1169,7 @@ class _SkinPreview extends StatelessWidget {
                 ]),
                 const Gap(4),
               ],
-              group([
-                if (!look.cleanBar) ...[const Icon(Icons.tv_rounded), const Gap(5)],
-                const Icon(Icons.settings_outlined),
-              ]),
+              group([const Icon(Icons.settings_rounded)]),
             ]),
             const Spacer(),
             Transform.scale(

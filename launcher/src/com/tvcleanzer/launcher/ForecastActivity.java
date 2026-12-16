@@ -34,7 +34,7 @@ public class ForecastActivity extends Activity {
         super.onCreate(b);
         Prefs prefs = new Prefs(this);
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xE6080B12);
+        root.setBackgroundColor(GlassMenu.screen(this));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -43,12 +43,12 @@ public class ForecastActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText(prefs.weatherCity().isEmpty() ? T.t("Прогноз погоды") : T.t("Прогноз погоды") + " · " + prefs.weatherCity());
-        title.setTextColor(0xFFFFFFFF);
+        title.setTextColor(GlassMenu.ink(this));
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
         col.addView(title);
 
         note = new TextView(this);
-        note.setTextColor(0x99FFFFFF);
+        note.setTextColor(Ui.withAlpha(GlassMenu.ink(this), 0xBB));
         note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         note.setText(T.t("Загружаем прогноз…"));
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
@@ -96,9 +96,9 @@ public class ForecastActivity extends Activity {
             card.setOrientation(LinearLayout.VERTICAL);
             card.setGravity(Gravity.CENTER_HORIZONTAL);
             card.setPadding(Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16));
-            card.setBackground(Ui.round(i == 0 ? 0x26FFFFFF : 0x14FFFFFF, Ui.dp(this, 18)));
+            GlassMenu.style(card, false);
             card.setFocusable(true);
-            card.setOnFocusChangeListener((v, has) -> v.setBackground(Ui.round(has ? 0x40FFFFFF : 0x14FFFFFF, Ui.dp(this, 18))));
+
 
             Calendar c = Calendar.getInstance();
             c.setTimeInMillis(d.dayMs);
@@ -109,8 +109,8 @@ public class ForecastActivity extends Activity {
                 t.add(Calendar.DAY_OF_YEAR, 1);
                 name = sameDay(c, t) ? T.t("Завтра") : cap(dayName.format(c.getTime()));
             }
-            card.addView(text(name, 17, 0xFFFFFFFF, true));
-            card.addView(text(date.format(c.getTime()), 13, 0x99FFFFFF, false));
+            card.addView(text(name, 17, GlassMenu.ink(this), true));
+            card.addView(text(date.format(c.getTime()), 13, Ui.withAlpha(GlassMenu.ink(this), 0xBB), false));
 
             ImageView pic = new ImageView(this);
             pic.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -121,14 +121,24 @@ public class ForecastActivity extends Activity {
             pl.bottomMargin = Ui.dp(this, 10);
             card.addView(pic, pl);
 
-            card.addView(text(deg(d.max), 24, 0xFFFFFFFF, true));
-            card.addView(text(deg(d.min), 17, 0x99FFFFFF, false));
-            TextView sky = text(Weather.describe(d.code), 12, 0xB3FFFFFF, false);
+            card.addView(text(deg(d.max), 24, GlassMenu.ink(this), true));
+            card.addView(text(deg(d.min), 17, Ui.withAlpha(GlassMenu.ink(this), 0xBB), false));
+            TextView sky = text(Weather.describe(d.code), 12, GlassMenu.ink(this), false);
             sky.setMaxLines(2);
             sky.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2);
             sl.topMargin = Ui.dp(this, 6);
             card.addView(sky, sl);
+            pic.setColorFilter(GlassMenu.ink(this));
+            card.setOnFocusChangeListener((v, has) -> {
+                GlassMenu.style(v, has);
+                int ink = has ? 0xFF111827 : GlassMenu.ink(this);
+                pic.setColorFilter(ink);
+                for (int j = 0; j < card.getChildCount(); j++) {
+                    View child = card.getChildAt(j);
+                    if (child instanceof TextView) ((TextView) child).setTextColor(ink);
+                }
+            });
 
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(cardW, ViewGroup.LayoutParams.WRAP_CONTENT);
             cl.leftMargin = Ui.dp(this, 6);

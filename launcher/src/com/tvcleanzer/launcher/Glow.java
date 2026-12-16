@@ -31,8 +31,18 @@ final class Glow extends View {
         setAlpha(0f);
     }
 
+    private int intensity = 0xCC;
+
+    void setFavoriteBlur(int level) {
+        intensity = 0x55;
+        paint.setAlpha(intensity);
+        paint.setMaskFilter(new BlurMaskFilter(Math.max(1f, pad * (.24f + level * .09f)),
+                BlurMaskFilter.Blur.OUTER));
+        invalidate();
+    }
+
     void setColor(int c) {
-        paint.setColor((c & 0x00FFFFFF) | 0xCC000000);
+        paint.setColor((c & 0x00FFFFFF) | (intensity << 24));
         invalidate();
     }
 

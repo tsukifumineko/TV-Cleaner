@@ -9,6 +9,7 @@ final class LiquidGlass extends Drawable {
     private final BannerWash source;
     private final float radius, unit;
     private final int opacity;
+    private final boolean light;
     private final Paint lens = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint body = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -27,8 +28,7 @@ final class LiquidGlass extends Drawable {
 
     static LiquidGlass panel(View view, float radius) {
         android.content.Context context = view.getContext();
-        int transparency = Math.max(1, Math.min(3, new Prefs(context).glassTransparency()));
-        LiquidGlass glass = new LiquidGlass(null, radius, Math.max(1, Ui.dp(context, 1)), transparency);
+        LiquidGlass glass = new LiquidGlass(null, radius, Math.max(1, Ui.dp(context, 1)), new Prefs(context));
         view.setBackground(glass);
         return glass;
     }
@@ -52,7 +52,7 @@ final class LiquidGlass extends Drawable {
     void setBackdrop(Bitmap image) {
         backdrop = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         if (image == null) {
-            backdrop.setColor(0xF0101420);
+            backdrop.setColor(light ? 0xF0E3EAF4 : 0xF0101420);
         } else {
             backdrop.setShader(new BitmapShader(image, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
             panelImage = image;
@@ -79,13 +79,14 @@ final class LiquidGlass extends Drawable {
         return edgeMask;
     }
 
-    LiquidGlass(BannerWash source, float radius, float unit, int transparency) {
+    LiquidGlass(BannerWash source, float radius, float unit, Prefs prefs) {
         this.source = source;
         this.radius = radius;
         this.unit = unit;
-        opacity = 100 - transparency * 20;
+        light = prefs.lightGlass();
+        opacity = 100 - prefs.glassTransparency() * 20;
         ColorMatrix color = new ColorMatrix();
-        color.setSaturation(1.38f);
+        color.setSaturation(0.74f);
         lens.setColorFilter(new ColorMatrixColorFilter(color));
         rim.setStyle(Paint.Style.STROKE);
         rim.setStrokeWidth(unit * Ui.EDGE_DP);
@@ -97,7 +98,8 @@ final class LiquidGlass extends Drawable {
         edgeMask = null;
         body.setDither(true);
         body.setShader(new LinearGradient(0, b.top, 0, b.bottom,
-                new int[]{0xF32C2D34, 0xFB101118, 0xFF090A10, 0xFA1A1B24},
+                light ? new int[]{0xFFF9FBFF, 0xFFF0F4FA, 0xFFDBE3F0, 0xFFF4F8FF}
+                      : new int[]{0xF32C2D34, 0xFB101118, 0xFF090A10, 0xFA1A1B24},
                 new float[]{0f, .22f, .83f, 1f}, Shader.TileMode.CLAMP));
         float edge = Math.min(.25f, radius / b.height());
         rim.setDither(true);
@@ -155,13 +157,13 @@ final class LiquidGlass extends Drawable {
         transform.setScale(scale, scale);
         transform.postTranslate(dx, dy);
         lens.getShader().setLocalMatrix(transform);
-        lens.setAlpha(Math.round(source.getAlpha() * alpha));
+        lens.setAlpha(Math.round(source.getAlpha() * alpha * .50f));
         c.drawRoundRect(rect, r, r, lens);
         boolean rendered = false;
         if (useShader && c.isHardwareAccelerated()) {
             try {
                 if (effect == null) effect = new GlassShader(host.getContext(), unit);
-                effect.draw(c, rect, r, lens.getShader(), alpha * opacity / 100);
+                effect.draw(c, rect, r, lens.getShader(), alpha * opacity / 300);
                 rendered = true;
             } catch (RuntimeException unsupported) {
                 useShader = false;
@@ -173,13 +175,16 @@ final class LiquidGlass extends Drawable {
             transform.postScale(1 + bend * 2 / b.width(), 1 + bend * 2 / b.height(),
                     b.exactCenterX(), b.exactCenterY());
             lens.getShader().setLocalMatrix(transform);
-            lens.setAlpha((24 + opacity / 3) * alpha / 255);
+            lens.setAlpha((10 + opacity / 6) * alpha / 255);
             c.drawBitmap(edge(b, r), null, rect, lens);
         }
     }
 
     private void drawSurface(Canvas c, float r) {
-        body.setAlpha(220 * opacity * alpha / 25500);
+        // Keep enough contrast for text over bright artwork at maximum transparency.
+        int tint = source == null ? 92 + opacity * 158 / 100
+                : light ? 42 + opacity * 190 / 100 : 22 + opacity * 212 / 100;
+        body.setAlpha(tint * alpha / 255);
         c.drawRoundRect(rect, r, r, body);
         rect.inset(rim.getStrokeWidth() * .5f, rim.getStrokeWidth() * .5f);
         float inner = Math.max(0, r - rim.getStrokeWidth() * .5f);

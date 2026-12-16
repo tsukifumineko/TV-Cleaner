@@ -283,8 +283,6 @@ final class Prefs {
      *  asked for the cleanest look: no network pill, no «Настройки ТВ» pill. */
     boolean cleanBar()       { return sp.getBoolean("cleanBar", false); }
     /** 1.69: the launcher's gear in the «Плитки» top bar (Alexander: «только настройки ТВ»). */
-    boolean gearTop()        { return sp.getBoolean("gearTop", true); }
-    void setGearTop(boolean v) { sp.edit().putBoolean("gearTop", v).apply(); }
     void setCleanBar(boolean v) { sp.edit().putBoolean("cleanBar", v).apply(); }
     void setMemPill(boolean v) { sp.edit().putBoolean(MEM_PILL, v).apply(); }
     /** Bluetooth pill in the top bar (0.63). */
@@ -359,6 +357,9 @@ final class Prefs {
     void setShelf(int v)     { sp.edit().putInt(SHELF, clamp(v, 0, 3)).apply(); }
 
     boolean lightGlass() { return shelf() == SHELF_GLASS; }
+
+    int glassBlur() { return clamp(sp.getInt("glassBlur", 2), 0, 4); }
+    void setGlassBlur(int level) { sp.edit().putInt("glassBlur", clamp(level, 0, 4)).apply(); }
 
     int glassTransparency() {
         return clamp(sp.getInt("glassTransparency", shelf() == SHELF_CLEAR ? 4 : 2), 0, 4);

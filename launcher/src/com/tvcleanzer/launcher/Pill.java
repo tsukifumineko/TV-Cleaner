@@ -42,7 +42,7 @@ final class Pill extends TextView {
 
         setText(text);
         setTextSize(compact ? 14 : 16);
-        setTextColor(0xF2FFFFFF);
+        setTextColor(GlassMenu.ink(c));
         setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
         setGravity(Gravity.CENTER);
         setSingleLine(true);
@@ -62,10 +62,10 @@ final class Pill extends TextView {
         setOnFocusChangeListener((v, has) -> {
             if (accent != 0) {
                 setBackground(has ? focusedBackground() : restBackground());
-                setTextColor(0xF5FFFFFF);
+                setTextColor(has ? 0xF5FFFFFF : GlassMenu.ink(c));
             } else {
                 setBackground(has ? Ui.round(0xFFFFFFFF, radius) : restBackground());
-                setTextColor(has ? 0xFF111111 : 0xF2FFFFFF);
+                setTextColor(has ? 0xFF111111 : GlassMenu.ink(c));
             }
             int duration = anim == Prefs.ANIM_OFF ? 0 : anim == Prefs.ANIM_SOFT ? 240 : 160;
             float scale = !has || anim == Prefs.ANIM_OFF ? 1f
@@ -80,8 +80,7 @@ final class Pill extends TextView {
 
     private Drawable restBackground() {
         if (rest != null) return rest.get();
-        if (accent != 0) return Ui.themedGlass(Ui.glass(radius), accent, radius, stroke);
-        return Ui.glass(radius);
+        return Ui.round(GlassMenu.idle(getContext()), radius);
     }
 
     private Drawable focusedBackground() {

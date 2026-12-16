@@ -46,6 +46,13 @@ final class AppTile extends LinearLayout {
         CLEAR.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR));
     }
 
+    void onFavoriteShelf(int blur) {
+        hideLabel();
+        if (glow != null) {
+            glow.setFavoriteBlur(blur);
+        }
+    }
+
     /** Told when a tile gets the focus («Витрина» shows that app above the row). */
     interface Hook { void focused(AppTile t); }
     Hook hook;

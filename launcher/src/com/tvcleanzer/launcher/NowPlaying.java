@@ -91,11 +91,11 @@ final class NowPlaying extends LinearLayout {
         words.setOrientation(VERTICAL);
         words.setGravity(Gravity.CENTER_VERTICAL);
         words.setPadding(Ui.dp(c, 12), 0, Ui.dp(c, 8), 0);
-        title = Ui.text(c, 15, 0xFFFFFFFF, "sans-serif-medium");
+        title = Ui.text(c, 15, GlassMenu.ink(c), "sans-serif-medium");
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         title.setShadowLayer(Ui.dp(c, 4), 0, Ui.dp(c, 1), 0xAA000000);
-        sub = Ui.text(c, 13, 0xD9FFFFFF, "sans-serif");
+        sub = Ui.text(c, 13, Ui.withAlpha(GlassMenu.ink(c), 0xD9), "sans-serif");
         sub.setSingleLine(true);
         sub.setShadowLayer(Ui.dp(c, 3), 0, Ui.dp(c, 1), 0x88000000);
         sub.setEllipsize(TextUtils.TruncateAt.END);
@@ -150,10 +150,13 @@ final class NowPlaying extends LinearLayout {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Glyphs symbols = new Glyphs(getContext());
         private boolean playing;
+        private final int idle, ink;
 
         TransportButton(Context c, int action, int key, String description) {
             super(c);
             this.action = action;
+            idle = GlassMenu.idle(c);
+            ink = GlassMenu.ink(c);
             this.key = key;
             setFocusable(true);
             setClickable(true);
@@ -185,7 +188,7 @@ final class NowPlaying extends LinearLayout {
             boolean focused = isFocused();
 
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(focused ? 0xFFFFFFFF : 0x14FFFFFF);
+            paint.setColor(focused ? 0xFFFFFFFF : idle);
             canvas.drawCircle(cx, cy, radius, paint);
 
             paint.setStyle(Paint.Style.STROKE);
@@ -195,7 +198,7 @@ final class NowPlaying extends LinearLayout {
 
             int glyph = action == PREVIOUS ? Glyphs.PREVIOUS : action == NEXT ? Glyphs.NEXT
                     : playing ? Glyphs.PAUSE : Glyphs.PLAY;
-            symbols.draw(canvas, glyph, cx, cy, radius * .78f, focused ? 0xFF151820 : 0xF5FFFFFF);
+            symbols.draw(canvas, glyph, cx, cy, radius * .78f, focused ? 0xFF151820 : ink);
         }
     }
 

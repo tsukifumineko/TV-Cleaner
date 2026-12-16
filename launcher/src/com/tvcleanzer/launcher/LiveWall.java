@@ -146,7 +146,7 @@ final class LiveWall extends FrameLayout {
                     if (frostFlip) frostA = b; else frostB = b;
                 }
                 texture.getBitmap(b);
-                Frost.blurInPlace(b);
+                Frost.blurInPlace(b, new Prefs(getContext()).glassBlur());
                 frostFlip = !frostFlip;
                 Frost.liveFrame(b);
             } catch (Throwable t) {

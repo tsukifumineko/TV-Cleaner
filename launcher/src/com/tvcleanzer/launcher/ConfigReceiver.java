@@ -143,6 +143,9 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("appsBelow")) p.setAppsBelow(intent.getBooleanExtra("appsBelow", false));
         if (intent.hasExtra("favBottom")) p.setFavBottom(intent.getBooleanExtra("favBottom", false));
         if (intent.hasExtra("shelf")) p.setShelf(intent.getIntExtra("shelf", Prefs.SHELF_GLASS));
+        if (intent.hasExtra("glassBlur")) {
+            p.setGlassBlur(intent.getIntExtra("glassBlur", p.glassBlur()));
+        }
         if (intent.hasExtra("glassTransparency")) {
             p.setGlassTransparency(intent.getIntExtra("glassTransparency", p.glassTransparency()));
         }

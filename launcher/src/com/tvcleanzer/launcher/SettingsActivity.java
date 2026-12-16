@@ -119,7 +119,7 @@ public class SettingsActivity extends Activity {
         int margin = Ui.dp(this, 12);
         root.setPadding(0, margin, margin, margin);
         if (!blur) root.addView(new View(this), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.56f));
-        blurRadius(36);
+        blurRadius(12 + 12 * prefs.glassBlur());
 
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.VERTICAL);
@@ -142,10 +142,10 @@ public class SettingsActivity extends Activity {
                 ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.44f));
 
-        TextView crumb = Ui.text(this, 12, 0xB8FFFFFF, "sans-serif-medium");
+        TextView crumb = Ui.text(this, 12, Ui.withAlpha(GlassMenu.ink(this), 0xB8), "sans-serif-medium");
         crumb.setLetterSpacing(0.12f);
-        crumb.setText((section == null ? T.t("Лаунчер") : T.t("Настройки")).toUpperCase(java.util.Locale.getDefault()));
-        TextView title = Ui.text(this, 26, 0xFFFFFFFF, "sans-serif-medium");
+        crumb.setText((section == null ? "TV-Cleaner" : T.t("Настройки")).toUpperCase(java.util.Locale.getDefault()));
+        TextView title = Ui.text(this, 26, GlassMenu.ink(this), "sans-serif-medium");
         title.setText(section == null ? T.t("Настройки") : sectionName(section));
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -170,7 +170,7 @@ public class SettingsActivity extends Activity {
         svlp.topMargin = Ui.dp(this, 12);
         p.addView(sv, svlp);
 
-        TextView summary = Ui.text(this, 13, 0xE6FFFFFF, "sans-serif");
+        TextView summary = Ui.text(this, 13, Ui.withAlpha(GlassMenu.ink(this), 0xE6), "sans-serif");
         if (section == null) {
             for (int i = 0; i < SECTIONS.length; i += 2) {
                 LinearLayout pair = new LinearLayout(this);
@@ -191,7 +191,7 @@ public class SettingsActivity extends Activity {
         }
         pendingHint = null;
 
-        TextView foot = Ui.text(this, 12, 0xB8FFFFFF, "sans-serif");
+        TextView foot = Ui.text(this, 12, Ui.withAlpha(GlassMenu.ink(this), 0xB8), "sans-serif");
         foot.setSingleLine(false);
         foot.setText(section == null
                 ? T.t("ОК — открыть раздел · ◀ — показать экран целиком · Назад — закрыть")
@@ -226,10 +226,10 @@ public class SettingsActivity extends Activity {
         if (android.os.Build.VERSION.SDK_INT >= 26) row.setDefaultFocusHighlightEnabled(false);
         android.widget.ImageView icon = new android.widget.ImageView(this);
         icon.setImageResource(getResources().getIdentifier("set_" + id, "drawable", getPackageName()));
-        icon.setColorFilter(0xFFE1E9FF);
+        icon.setColorFilter(GlassMenu.ink(this));
         int size = Ui.dp(this, 25);
         row.addView(icon, size, size);
-        TextView name = Ui.text(this, 14, 0xFFFFFFFF, "sans-serif-medium");
+        TextView name = Ui.text(this, 14, GlassMenu.ink(this), "sans-serif-medium");
         name.setText(sectionName(id));
         name.setGravity(Gravity.CENTER);
         name.setPadding(0, Ui.dp(this, 4), 0, 0);
@@ -240,8 +240,8 @@ public class SettingsActivity extends Activity {
         pair.addView(row, cell);
         row.setOnFocusChangeListener((v, focused) -> {
             GlassMenu.style(v, focused);
-            icon.setColorFilter(focused ? 0xFF151820 : 0xFFE1E9FF);
-            name.setTextColor(focused ? 0xFF151820 : 0xFFFFFFFF);
+            icon.setColorFilter(focused ? 0xFF151820 : GlassMenu.ink(this));
+            name.setTextColor(focused ? 0xFF151820 : GlassMenu.ink(this));
             if (focused) summary.setText(detail);
         });
         row.setOnClickListener(v -> {
@@ -334,11 +334,16 @@ public class SettingsActivity extends Activity {
                     prefs.setRingOff(v == 2);
                     if (v < 2) prefs.setRingAccent(v == 1);
                 });
-        // Fork: boot indicator appearance. It shows real progress, without text or percentages.
-        addChoice(skin, "Liquid Glass", new String[]{T.t("Светлое"), T.t("Тёмное")},
+        boolean ru = T.lang().equals("ru");
+        addChoice(skin, T.t("Тема"), new String[]{ru ? "Светлая" : T.t("Светлое"), ru ? "Тёмная" : T.t("Тёмное")},
                 prefs.lightGlass() ? 0 : 1, i -> prefs.setShelf(i == 0 ? Prefs.SHELF_GLASS : Prefs.SHELF_DARK));
         addChoice(skin, T.t("Прозрачность"), new String[]{"0%", "20%", "40%", "60%", "80%"},
                 prefs.glassTransparency(), prefs::setGlassTransparency);
+        addChoice(skin, ru ? "Размытие" : "Blur", new String[]{"20%", "40%", "60%", "80%", "100%"},
+                prefs.glassBlur(), level -> {
+                    prefs.setGlassBlur(level);
+                    backdrop = null;
+                });
     }
 
     private void rowsHome(Skin skin) {
@@ -399,14 +404,7 @@ public class SettingsActivity extends Activity {
         }
         addToggle(skin, T.t("Шрифт даты"), prefs.dateBold(), T.t("Жирный"), T.t("Тонкий"), prefs::setDateBold);
         addToggle(skin, T.t("Стекло под часами"), prefs.clockGlass(), T.t("Включено"), T.t("Выключено"), prefs::setClockGlass);
-        pendingHint = T.t("Убирает значки сети и «Настройки ТВ», остаётся одна шестерёнка.");
         addToggle(skin, T.t("Только шестерёнка вверху"), prefs.cleanBar(), T.t("Включено"), T.t("Выключено"), prefs::setCleanBar);
-        // 1.69: the gear can go (Alexander: «только настройки ТВ»); the launcher's settings are
-        // then a hold of OK on «Настройки ТВ»
-        if (!prefs.cleanBar()) addToggle(skin, T.t("Шестерёнка лаунчера вверху"), prefs.gearTop(), T.t("Показывать"), T.t("Скрыто"), v -> {
-            prefs.setGearTop(v);
-            if (!v) Toast.makeText(this, T.t("Настройки лаунчера: удерживайте ОК на «Настройки ТВ»"), Toast.LENGTH_LONG).show();
-        });
         addToggle(skin, T.t("Память на главном экране"), prefs.memPill(), T.t("Показывать"), T.t("Скрыто"), prefs::setMemPill);
         if (prefs.memPill() && !prefs.cleanBar()) {
             addToggle(skin, T.t("Цифры памяти при наведении"), prefs.memLabel(), T.t("Показывать"), T.t("Скрыто"), prefs::setMemLabel);
@@ -759,12 +757,12 @@ public class SettingsActivity extends Activity {
         GlassMenu.style(row, false);
 
 
-        TextView n = Ui.text(this, 17, 0xFFFFFFFF, "sans-serif-medium");
+        TextView n = Ui.text(this, 17, GlassMenu.ink(this), "sans-serif-medium");
         n.setText(name);
         n.setSingleLine(false);
         n.setMaxLines(2);
         // 1.94: a line of explanation under the name (set in pendingHint just before the row)
-        final TextView hint = pendingHint == null ? null : Ui.text(this, 13, 0xB8FFFFFF, "sans-serif");
+        final TextView hint = pendingHint == null ? null : Ui.text(this, 13, Ui.withAlpha(GlassMenu.ink(this), 0xB8), "sans-serif");
         LinearLayout names = new LinearLayout(this);
         names.setOrientation(LinearLayout.VERTICAL);
         names.addView(n);
@@ -776,7 +774,7 @@ public class SettingsActivity extends Activity {
             names.addView(hint);
         }
         pendingHint = null;
-        TextView val = Ui.text(this, 15, 0x99FFFFFF, "sans-serif");
+        TextView val = Ui.text(this, 15, Ui.withAlpha(GlassMenu.ink(this), 0x99), "sans-serif");
         val.setText(value);
         // a long value no longer squeezes the name into «Заставка…» (seen on an owner's video)
         val.setSingleLine(true);
@@ -788,9 +786,9 @@ public class SettingsActivity extends Activity {
 
         row.setOnFocusChangeListener((v, has) -> {
             GlassMenu.style(v, has);
-            n.setTextColor(has ? 0xFF111111 : 0xFFFFFFFF);
-            val.setTextColor(has ? 0xFF333333 : 0x99FFFFFF);
-            if (hint != null) hint.setTextColor(has ? 0xFF444444 : 0xB8FFFFFF);
+            n.setTextColor(has ? 0xFF111111 : GlassMenu.ink(this));
+            val.setTextColor(has ? 0xFF333333 : Ui.withAlpha(GlassMenu.ink(this), 0x99));
+            if (hint != null) hint.setTextColor(has ? 0xFF444444 : Ui.withAlpha(GlassMenu.ink(this), 0xB8));
 
         });
         if (action != null) {

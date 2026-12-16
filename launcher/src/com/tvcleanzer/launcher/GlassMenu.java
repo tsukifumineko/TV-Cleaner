@@ -40,12 +40,29 @@ final class GlassMenu {
         dialog.setContentView(scroll);
     }
 
+    static int screen(Context c) {
+        Prefs prefs = new Prefs(c);
+        return Ui.withAlpha(prefs.lightGlass() ? 0xFFE7EDF6 : 0xFF080B12,
+                250 - prefs.glassTransparency() * 18);
+    }
+
+    static int ink(Context c) {
+        return new Prefs(c).lightGlass() ? 0xFF111827 : 0xFFFFFFFF;
+    }
+
+    static int idle(Context c) {
+        Prefs prefs = new Prefs(c);
+        return Ui.withAlpha(prefs.lightGlass() ? 0xFFFFFFFF : 0xFF090D14,
+                112 - 18 * prefs.glassTransparency());
+    }
+
     static void style(View card, boolean focused) {
-        card.setBackground(Ui.round(focused ? 0xFFFFFFFF : 0x80121A24, Ui.dp(card.getContext(), 13)));
+        Context c = card.getContext();
+        card.setBackground(Ui.round(focused ? 0xFFFFFFFF : idle(c), Ui.dp(c, 13)));
     }
 
     GlassMenu setTitle(String title) {
-        TextView heading = Ui.text(context, 17, 0xFFFFFFFF, "sans-serif-medium");
+        TextView heading = Ui.text(context, 17, ink(context), "sans-serif-medium");
         heading.setText(title);
         heading.setPadding(gap, gap, gap, gap);
         body.addView(heading);
@@ -91,7 +108,7 @@ final class GlassMenu {
             int size = Ui.dp(context, large ? 54 : 31);
             card.addView(symbol, size, size);
         }
-        TextView label = Ui.text(context, 14, 0xFFFFFFFF, "sans-serif-medium");
+        TextView label = Ui.text(context, 14, ink(context), "sans-serif-medium");
         label.setText(name);
         if (large) label.setGravity(Gravity.CENTER);
         else if (glyph >= 0) label.setPaddingRelative(gap, 0, 0, 0);
@@ -99,7 +116,7 @@ final class GlassMenu {
         style(card, false);
         card.setOnFocusChangeListener((v, focused) -> {
             style(v, focused);
-            int ink = focused ? 0xFF151B24 : 0xFFFFFFFF;
+            int ink = focused ? 0xFF151B24 : ink(context);
             label.setTextColor(ink);
             if (symbol != null) symbol.set(glyph, ink);
         });
@@ -128,6 +145,16 @@ final class GlassMenu {
         android.view.WindowManager.LayoutParams p = w.getAttributes();
         p.x = Ui.dp(context, 32);
         p.y = Ui.dp(context, 78);
+        if (context instanceof HomeActivity) {
+            View anchor = ((HomeActivity) context).getCurrentFocus();
+            if (anchor instanceof TopIcon || anchor instanceof Pill) {
+                int[] pos = new int[2];
+                anchor.getLocationInWindow(pos);
+                int below = pos[1] + anchor.getHeight() + gap * 3;
+                if (below + Ui.dp(context, 76) < context.getResources().getDisplayMetrics().heightPixels)
+                    p.y = below;
+            }
+        }
         p.width = Math.min(Ui.dp(context, 340), context.getResources().getDisplayMetrics().widthPixels - 2 * p.x);
         body.measure(View.MeasureSpec.makeMeasureSpec(p.width, View.MeasureSpec.EXACTLY), 0);
         p.height = Math.min(body.getMeasuredHeight(), context.getResources().getDisplayMetrics().heightPixels - p.y - gap * 3);

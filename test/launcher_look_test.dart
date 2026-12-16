@@ -7,6 +7,18 @@ import 'package:tvcleanzer/services/adb_package_manager.dart';
 import 'package:tvcleanzer/services/demo_tv.dart';
 
 void main() {
+  test('theme, transparency and blur are independent across TV updates', () {
+    final look = LauncherLook.fromMap({'shelf': '0', 'glassTransparency': '4'});
+    expect(look.glassBlur, 2);
+    final updated = look.copyWith(glassBlur: 3);
+    expect(updated.shelf, 0);
+    expect(updated.glassTransparency, 4);
+    expect(updated.toJson()['glassBlur'], 3);
+    expect(updated.extras, contains('--ei glassBlur 3'));
+    expect(LauncherLook.fromMap({'glassBlur': '9'}).glassBlur, 4);
+    expect(LauncherLook.fromMap({'glassBlur': '-1'}).glassBlur, 0);
+  });
+
   test('LauncherLook reads the launcher settings rows and clamps values', () {
     final l = LauncherLook.fromMap({
       'anim': '2', 'ringAccent': '1', 'tiles': '9', 'wallDim': '-5',

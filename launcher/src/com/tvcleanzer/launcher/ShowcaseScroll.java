@@ -63,6 +63,7 @@ final class ShowcaseScroll extends ScrollView {
 
     @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         super.onLayout(changed, left, top, right, bottom);
+        updateHeader();
         View focused = findFocus();
         if (focused instanceof AppTile && (changed || !positioned)) {
             positioned = true;
@@ -71,6 +72,21 @@ final class ShowcaseScroll extends ScrollView {
     }
 
     private boolean positioned;
+
+    // Pin the header until the shelf reaches it, then let the shelf push it offscreen.
+    private void updateHeader() {
+        if (header == null || favorites == null || front == null) return;
+        int room = front.getTop() + favorites.getTop() - header.getBottom();
+        int pinned = Math.min(getScrollY(), Math.max(0, room));
+        header.setTranslationY(pinned);
+        float visible = 1f - (getScrollY() - pinned) / (float) Math.max(1, header.getHeight());
+        header.setAlpha(Math.max(0f, Math.min(1f, 2f * visible - 1f)));
+    }
+
+    @Override protected void onScrollChanged(int x, int y, int oldX, int oldY) {
+        super.onScrollChanged(x, y, oldX, oldY);
+        updateHeader();
+    }
 
     @Override public void requestChildFocus(View child, View focused) {
         choosingFocus = focused instanceof AppTile;
@@ -98,7 +114,7 @@ final class ShowcaseScroll extends ScrollView {
         if (onShelf) target = 0;
         else if (inside(focused, firstAppsRow)) {
             target = favorites == null ? 0
-                    : Math.max(header.getBottom(), firstAppsRow.getBottom() + margin - getHeight());
+                    : Math.max(0, firstAppsRow.getBottom() + margin - getHeight());
         } else if (bounds.bottom + margin > target + getHeight()) {
             target = bounds.bottom + margin - getHeight();
         } else if (bounds.top < target) {

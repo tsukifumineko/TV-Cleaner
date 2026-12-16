@@ -57,6 +57,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final Map<String, Boolean> bannerCache = new HashMap<>();
     /** «Витрина»: the blurred colour wash behind the focused app, per package. */
     private final Map<String, android.graphics.Bitmap> heroCache = new HashMap<>();
+    private int heroBlur = -1;
     private BannerWash heroWash;
     private String heroPkg;
 
@@ -557,11 +558,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final java.util.Map<TextView, Object[]> inkWas = new java.util.WeakHashMap<>();
 
     private void focusInk(View v, boolean on) {
+        focusInk(v, on, true);
+    }
+
+    private void focusInk(View v, boolean on, boolean temporary) {
         if (v instanceof TextView) {
             TextView t = (TextView) v;
             if (on) {
                 // colour, shadow radius, dx, dy, shadow colour — as they were
-                if (!inkWas.containsKey(t)) inkWas.put(t, new Object[]{t.getCurrentTextColor(),
+                if (temporary && !inkWas.containsKey(t)) inkWas.put(t, new Object[]{t.getCurrentTextColor(),
                         t.getShadowRadius(), t.getShadowDx(), t.getShadowDy(), t.getShadowColor()});
                 t.setTextColor(INK);
                 t.setShadowLayer(0, 0, 0, 0);
@@ -578,7 +583,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             else ((android.widget.ImageView) v).clearColorFilter();
         } else if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
-            for (int i = 0; i < g.getChildCount(); i++) focusInk(g.getChildAt(i), on);
+            for (int i = 0; i < g.getChildCount(); i++) focusInk(g.getChildAt(i), on, temporary);
         } else if (v == weatherDiv) {
             v.setBackgroundColor(on ? 0x40000000 : 0x40FFFFFF);
         }
@@ -923,11 +928,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int tw = (screenW - 2 * padH) / perRow;
         final int th = tw * 9 / 16;
 
+        if (heroBlur != prefs.glassBlur()) {
+            heroBlur = prefs.glassBlur();
+            heroCache.clear();
+        }
         heroWash = new BannerWash(this, wallBitmap != null ? 0.35f : 0.85f);
         if (liveWall != null && liveWall.frames()) {
             Frost.watchVideo(heroWash);
         } else if (wallBitmap != null) {
-            heroWash.setWallpaper(Frost.blurred(wallBitmap, screenW, getResources().getDisplayMetrics().heightPixels));
+            heroWash.setWallpaper(Frost.blurred(wallBitmap, screenW, getResources().getDisplayMetrics().heightPixels, prefs.glassBlur()));
         }
         if (nowPlaying != null) nowPlaying.setBackground(showcaseGlass(skin, Ui.dp(this, 22), false));
         root.addView(heroWash, new FrameLayout.LayoutParams(-1, -1));
@@ -1007,7 +1016,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             LinearLayout strip = row();
             for (AppEntry app : favorites) {
                 AppTile tile = showcaseTile(app, tw, th, skin, captionSize, anim, ringColor);
-                tile.hideLabel();
+                tile.onFavoriteShelf(prefs.glassBlur());
                 strip.addView(tile);
                 tiles.add(tile);
             }
@@ -1118,6 +1127,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             updateWeatherView();
         }
         if (prefs.clockGlass() && prefs.showClock()) {
+            if (prefs.lightGlass()) focusInk(info, true, false);
             info.setBackground(showcaseGlass(skin, Ui.dp(this, 18), false));
             info.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
         }
@@ -1146,6 +1156,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void updateHero() {
         final String pkg = heroPkg;
         if (pkg == null || heroWash == null) return;
+        final int blur = prefs.glassBlur();
         android.graphics.Bitmap b = heroCache.get(pkg);
         if (b != null) { showHero(b); return; }
         AppEntry found = null;
@@ -1155,9 +1166,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         io.execute(() -> {
             Drawable d = app.loadBanner(pm);
             if (d == null) d = IconArt.icon(pm, app);
-            final android.graphics.Bitmap w = IconArt.wash(d);
+            final android.graphics.Bitmap w = IconArt.wash(d, blur);
             main.post(() -> {
-                if (w == null) return;
+                if (w == null || prefs.glassBlur() != blur) return;
                 if (heroCache.size() > 24) heroCache.clear();
                 heroCache.put(pkg, w);
                 if (pkg.equals(heroPkg)) showHero(w);
@@ -1194,7 +1205,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         int width = Math.min(Ui.dp(this, 292), root.getWidth() - 2 * inset);
         int[] location = new int[2];
         anchor.getLocationInWindow(location);
-        int y = location[1] + anchor.getHeight() + Ui.dp(this, 12);
+        int y = location[1] + anchor.getHeight() + Ui.dp(this, 16);
         int available = Math.max(height, root.getHeight() - y - Ui.dp(this, 16));
         ScrollView viewport = new ScrollView(this);
         int radius = Ui.dp(this, 22);
@@ -1232,7 +1243,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             icon.setClickable(false);
             icon.setFocusable(false);
             option.addView(icon, height * 3 / 4, height * 3 / 4);
-            TextView label = Ui.text(this, 15, 0xFFFFFFFF, "sans-serif-medium");
+            TextView label = Ui.text(this, 15, GlassMenu.ink(this), "sans-serif-medium");
             label.setSingleLine(true);
             label.setEllipsize(android.text.TextUtils.TruncateAt.END);
             label.setText(item.label);
@@ -1244,7 +1255,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     connected = manager.getInputState(item.id) == android.media.tv.TvInputManager.INPUT_STATE_CONNECTED;
                 } catch (IllegalArgumentException | SecurityException ignored) {}
             }
-            TextView state = Ui.text(this, 11, 0xFF49DB88, "sans-serif");
+            TextView state = Ui.text(this, 11, prefs.lightGlass() ? 0xFF14683E : 0xFF49DB88, "sans-serif");
             if (connected) {
                 state.setText("●  " + T.t("Подключено"));
                 option.addView(state);
@@ -1252,10 +1263,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             GlassMenu.style(option, false);
             option.setOnFocusChangeListener((view, focused) -> {
                 GlassMenu.style(view, focused);
-                int ink = focused ? 0xFF121624 : 0xFFFFFFFF;
+                int ink = focused ? 0xFF121624 : GlassMenu.ink(this);
                 label.setTextColor(ink);
                 icon.set(glyph, ink);
-                state.setTextColor(focused ? 0xFF14683E : 0xFF49DB88);
+                state.setTextColor(focused || prefs.lightGlass() ? 0xFF14683E : 0xFF49DB88);
             });
             option.setOnClickListener(v -> {
                 popup.dismiss();
@@ -2486,12 +2497,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             net.setOnLongClickListener(v -> { if (netState()[3] != 1) return false; Vpn.choose(this, null); return true; });
             int is = Ui.dp(this, 46);
             bar.addView(net, new LinearLayout.LayoutParams(is, is));
-            TopIcon tv = new TopIcon(this, TopIcon.TV, 0);
-            tv.setOnClickListener(v -> openSettings(Settings.ACTION_SETTINGS));
-            tv.setOnLongClickListener(v -> { startActivity(new Intent(this, SettingsActivity.class)); return true; });
-            LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(is, is);
-            tp.leftMargin = Ui.dp(this, 14);
-            bar.addView(tv, tp);
         } else if (!prefs.cleanBar()) {
             Pill net = actionPill(networkLabel(), skin, true);
             netPill = net;
@@ -2499,14 +2504,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             net.setOnLongClickListener(v -> { if (netState()[3] != 1) return false; Vpn.choose(this, null); return true; });
             bar.addView(net, pillLp());
             net.enter(pillIndex++);
-
-            Pill tvSettings = actionPill(T.t("Настройки ТВ"), skin, true);
-            tvSettings.setOnClickListener(v -> openSettings(Settings.ACTION_SETTINGS));
-            tvSettings.setOnLongClickListener(v -> { startActivity(new Intent(this, SettingsActivity.class)); return true; });
-            LinearLayout.LayoutParams pp = pillLp();
-            pp.leftMargin = Ui.dp(this, 14);
-            bar.addView(tvSettings, pp);
-            tvSettings.enter(pillIndex++);
         }
 
         if (prefs.powerIcon()) {
@@ -2528,32 +2525,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
         }
 
-        if (prefs.cleanBar() || prefs.gearTop()) {
-            if (prefs.barStyle() == Prefs.BAR_WORDS) {
-                Pill gear = actionPill(T.t(prefs.cleanBar() ? "Настройки" : "Лаунчер"), skin, true);
-                wireGear(gear);
-                LinearLayout.LayoutParams gp = pillLp();
-                gp.leftMargin = Ui.dp(this, 14);
-                bar.addView(gear, gp);
-                gear.enter(pillIndex++);
-            } else {
-                TopIcon gear = new TopIcon(this, TopIcon.GEAR, 0);
-                int gs = Ui.dp(this, 46);
-                LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(gs, gs);
-                gp.leftMargin = Ui.dp(this, 14);
-                wireGear(gear);
-                bar.addView(gear, gp);
-            }
+        if (prefs.barStyle() == Prefs.BAR_WORDS) {
+            Pill gear = actionPill(T.t("Настройки"), skin, true);
+            wireGear(gear);
+            LinearLayout.LayoutParams gp = pillLp();
+            gp.leftMargin = Ui.dp(this, 14);
+            bar.addView(gear, gp);
+            gear.enter(pillIndex++);
+        } else {
+            TopIcon gear = new TopIcon(this, TopIcon.GEAR, 0);
+            int gs = Ui.dp(this, 46);
+            LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(gs, gs);
+            gp.leftMargin = Ui.dp(this, 14);
+            wireGear(gear);
+            bar.addView(gear, gp);
         }
         return bar;
     }
 
-    /** The gear: launcher settings; with «Только шестерёнка вверху» the TV's own settings, and
-     *  holding OK on it opens the launcher's. */
-    /** Mini top bar (0.68, the default): small white symbols in the screen's top-right corner on
-     *  one shared glass panel (0.72, the project's icon pack: Wi-Fi, the VPN plate only while a
-     *  VPN is on, Bluetooth, the TV's settings, the gear), memory as a word first. Fixed: stays
-     *  when the page scrolls. The dock home has its own gear. */
     private void corner(Skin skin, boolean withGear) { corner(skin, withGear, false); }
 
     private static AppTile firstTile(View hs) {
@@ -2571,7 +2560,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      *  of the photo follows the page as it scrolls. */
     private android.graphics.drawable.Drawable glass(View host, float r) {
         if (!prefs.kids()) return showcaseGlass(prefs.skin(), r, false);
-        android.graphics.drawable.Drawable plain = Ui.shelf(r, prefs.shelf());
+        android.graphics.drawable.Drawable plain = showcaseGlass(prefs.skin(), r, false);
         if (prefs.shelf() != Prefs.SHELF_FROST || prefs.homePhotos()) return plain;
         if (liveWall != null) {
             // 1.67: over a video too (Sergey): its frames, read back now and then (TextureView only)
@@ -2582,7 +2571,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         if (wallBitmap == null) return plain;
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        android.graphics.Bitmap b = Frost.blurred(wallBitmap, dm.widthPixels, dm.heightPixels);
+        android.graphics.Bitmap b = Frost.blurred(wallBitmap, dm.widthPixels, dm.heightPixels, prefs.glassBlur());
         if (b == null) return plain;
         final Frost f = new Frost(host, b, r, Math.round(prefs.wallDim() * 2.55f), plain);
         // 1.57: a background keeps its first drawing until the drawable itself says it changed
@@ -2595,8 +2584,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private android.graphics.drawable.Drawable showcaseGlass(Skin skin, float radius, boolean focused) {
-        if (!focused && !prefs.lightGlass()) {
-            return new LiquidGlass(heroWash, radius, Math.max(1, Ui.dp(this, 1)), prefs.glassTransparency());
+        if (!focused) {
+            return new LiquidGlass(heroWash, radius, Math.max(1, Ui.dp(this, 1)), prefs);
         }
         return Ui.showcaseGlass(radius, skin.accent, prefs.lightGlass(), prefs.glassTransparency(),
                 Math.max(1, Ui.dp(this, 1)), focused);
@@ -2661,7 +2650,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (prefs.memPill() && !clean) {
             // memory as an icon like the others (0.74: the words «ОЗУ 1,1 / 1,7 ГБ» stood out in
             // the panel); its numbers show beside it while it is selected; OK frees memory
-            final TextView label = Ui.text(this, 14, 0xF2FFFFFF, "sans-serif-medium");
+            final TextView label = Ui.text(this, 14, GlassMenu.ink(this), "sans-serif-medium");
             label.setText(Memory.label(this));
             label.setSingleLine(true);
             label.setGravity(Gravity.CENTER_VERTICAL);
@@ -2705,12 +2694,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 items.add(bl);
             }
         }
-        if (!clean) {
-            TopIcon tv = new TopIcon(this, TopIcon.TV, 0, true);
-            tv.setOnClickListener(v -> openSettings(Settings.ACTION_SETTINGS));
-            tv.setOnLongClickListener(v -> { startActivity(new Intent(this, SettingsActivity.class)); return true; });
-            items.add(tv);
-        }
         if (prefs.powerIcon()) {
             // 1.42: the TV's own power menu (switch off, restart) through the Home-key service
             TopIcon pw = new TopIcon(this, TopIcon.POWER, 0, true);
@@ -2722,12 +2705,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             more.setOnClickListener(v -> { showGrid = true; build(); });
             items.add(more);
         }
-        // 1.70: «Шестерёнка лаунчера вверху» off — in «Мини в углу» too (Alexander)
-        if (withGear && (clean || prefs.gearTop())) {
-            TopIcon gear = new TopIcon(this, TopIcon.GEAR, 0, true);
-            wireGear(gear);
-            items.add(gear);
-        }
+        TopIcon gear = withGear ? new TopIcon(this, TopIcon.GEAR, 0, true) : null;
+        if (gear != null) wireGear(gear);
         if (header != null) {
             if (!inputs.isEmpty() && prefs.inputsPos() != Prefs.INPUTS_HIDDEN) {
                 TopIcon source = new TopIcon(this, Glyphs.INPUT, 0, true);
@@ -2736,20 +2715,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 sourceButton = source;
                 headerGroup(header, skin, java.util.Collections.singletonList(source), h, gap);
             }
-            List<View> connections = new ArrayList<>();
-            List<View> settings = new ArrayList<>();
-            for (View item : items) {
-                if (item == netMini || item == vpnMini || item == btIcon || item == btBatteryView) {
-                    connections.add(item);
-                } else {
-                    settings.add(item);
-                }
-            }
             if (netMini != null) miniNet(netMini);
-            headerGroup(header, skin, connections, h, gap);
-            headerGroup(header, skin, settings, h, gap);
+            headerGroup(header, skin, items, h, gap);
+            if (gear != null) headerGroup(header, skin, java.util.Collections.singletonList(gear), h, gap);
             return;
         }
+        if (gear != null) items.add(gear);
         if (items.isEmpty()) return;
         for (int i = 0; i < items.size(); i++) {
             View v = items.get(i);
@@ -2851,20 +2822,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void wireGear(View gear) {
-        if (prefs.cleanBar()) {
-            // OK asks which settings: holding OK was the only way into the launcher's own ones,
-            // and nobody knew it (a Yandex TV owner: «пропала шестерёнка», the gear always
-            // opened the TV panel); long press stays as a shortcut
-            gear.setOnClickListener(v -> new GlassMenu(this)
-                    .setItems(new String[]{T.t("Настройки ТВ"), T.t("Настройки лаунчера")}, (d, which) -> {
-                        if (which == 0) openSettings(Settings.ACTION_SETTINGS);
-                        else startActivity(new Intent(this, SettingsActivity.class));
-                    })
-                    .show());
-            gear.setOnLongClickListener(v -> { startActivity(new Intent(this, SettingsActivity.class)); return true; });
-        } else {
-            gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        }
+        gear.setContentDescription(T.t("Настройки"));
+        gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
     }
 
     private View kidsBar() {
@@ -2966,6 +2925,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
     private WeatherFx weatherFx;
     private NowPlaying nowPlaying;
+    private int mediaTint;
 
     /** «80%» beside the Bluetooth icon, orange at 20 % and below; hidden when nothing tells. */
     private void showBattery() {
@@ -2977,20 +2937,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         v.setVisibility(l < 0 ? View.GONE : View.VISIBLE);
         if (l >= 0) {
             v.setText(l + "%");
-            v.setTextColor(l <= 20 ? 0xFFFB923C : 0xF2FFFFFF);
+            v.setTextColor(l <= 20 ? 0xFFFB923C : GlassMenu.ink(this));
         }
     }
 
     /** The «Сейчас играет» card in the top right corner, under the icons; above every layout. */
     private void placeNowPlaying() {
         boolean want = prefs.nowPlaying() && !prefs.kids();
-        if (!want) {
+        int tint = GlassMenu.idle(this);
+        if (!want || tint != mediaTint) {
+            mediaTint = tint;
             if (nowPlaying != null) {
                 nowPlaying.pause();
                 frame.removeView(nowPlaying);
                 nowPlaying = null;
             }
-            return;
+            if (!want) return;
         }
         if (nowPlaying == null) {
             nowPlaying = new NowPlaying(this);
