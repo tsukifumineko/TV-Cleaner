@@ -1,6 +1,14 @@
-## О проекте: [на английском](https://github.com/tsukifumineko/TV-Cleaner/blob/main/README.md) / [на русском](https://github.com/tsukifumineko/TV-Cleaner/blob/main/README-ru.md)
+<h1 align="center">TV-Cleaner</h1>
 
-TV-Cleaner — личный проект лаунчера для Android TV с настраиваемым домашним экраном и приложением-компаньоном для Windows, которое подключается к телевизору через ADB. Проект пока проходит бета-тестирование. Настройка лаунчера с телефона Android запланирована для будущей версии.
+<p align="center"><strong>Приложение-компаньон для Windows и настраиваемый лаунчер для Android TV.</strong></p>
+
+<p align="center"><a href="https://github.com/tsukifumineko/TV-Cleaner/releases">Скачать</a> · <a href="#сборка-из-исходников">Сборка из исходников</a> · <a href="https://github.com/tsukifumineko/TV-Cleaner/issues">Сообщить об ошибке</a></p>
+
+<p align="center"><a href="README.md">English</a> · <a href="README-ru.md">Русский</a></p>
+
+> **Бета-версия.** Интерфейс проверяется на разных телевизорах; особое внимание уделяется ошибкам, фокусу при управлении с пульта и совместимости с прошивками. Сообщайте о проблемах через [GitHub Issues](https://github.com/tsukifumineko/TV-Cleaner/issues), указывая модель телевизора, версию Android/прошивки и шаги для воспроизведения.
+
+TV-Cleaner — личный проект лаунчера для Android TV с настраиваемым домашним экраном и приложением-компаньоном для Windows, которое подключается к телевизору через ADB. Настройка лаунчера с телефона Android запланирована для будущей версии.
 
 ## Что входит в проект
 
@@ -8,11 +16,9 @@ TV-Cleaner — личный проект лаунчера для Android TV с �
 - **TV-Cleaner Launcher для Android TV** — домашний экран с полупрозрачной полкой избранного и сеткой приложений. Фон меняется при выборе баннера. В верхней панели собраны источники сигнала, индикаторы подключения, часы, дата и погода. Возможности вроде заставки, часов и фоторамки зависят от модели телевизора и прошивки. На Android 13 и новее эффект преломления тёмного стекла использует MIT-шейдер из проекта [AndroidLiquidGlassView от QmDeve](https://github.com/QmDeve/AndroidLiquidGlassView).
 - **Исходный код и инструменты сборки** — приложение для Windows написано на Flutter, лаунчер для Android TV собирается из Java-исходников в `launcher/`.
 
-Проект ещё находится в бете. Он проверяется на разных телевизорах; особое внимание уделяется ошибкам интерфейса, фокусу при управлении с пульта и совместимости с прошивками. Сообщайте о проблемах через [GitHub Issues](https://github.com/tsukifumineko/TV-Cleaner/issues), указывая модель телевизора, версию Android/прошивки и шаги для воспроизведения.
-
 ## Скачать и установить
 
-[Скачать TV-Cleaner](https://github.com/tsukifumineko/TV-Cleaner/releases). Стабильные выпуски имеют формат `vX.Y.Z`, а тестовые — `vX.Y.Z-beta.N` с пометкой Pre-release.
+Стабильные выпуски имеют формат `vX.Y.Z`, а тестовые — `vX.Y.Z-beta.N` с пометкой Pre-release. Скачать TV-Cleaner можно на странице [GitHub Releases](https://github.com/tsukifumineko/TV-Cleaner/releases).
 
 ### Windows
 
