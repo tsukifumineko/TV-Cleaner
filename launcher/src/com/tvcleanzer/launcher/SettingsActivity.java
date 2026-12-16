@@ -124,7 +124,7 @@ public class SettingsActivity extends Activity {
         p.setClipChildren(false);
         p.setClipToPadding(false);
         p.setPadding(Ui.dp(this, 20), Ui.dp(this, 26), Ui.dp(this, 20), Ui.dp(this, 18));
-        p.setBackgroundColor(0x85080C16);
+        p.setBackground(GlassMenu.surface(this));
         panel = p;
         root.addView(p, blur
                 ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -696,8 +696,7 @@ public class SettingsActivity extends Activity {
         row.setFocusable(true);
         if (android.os.Build.VERSION.SDK_INT >= 26) row.setDefaultFocusHighlightEnabled(false);
         row.setClickable(true);
-        float radius = Ui.dp(this, 14);
-        row.setBackground(Ui.round(0x14FFFFFF, radius));
+        GlassMenu.style(row, false);
         // 1.94: the section's sign (res/drawable/set_<id>.xml, white lines tinted here)
         final android.widget.ImageView icon = pendingIcon == 0 ? null : new android.widget.ImageView(this);
         final int accent = skin.accent;
@@ -738,7 +737,7 @@ public class SettingsActivity extends Activity {
         row.addView(val);
 
         row.setOnFocusChangeListener((v, has) -> {
-            v.setBackground(Ui.round(has ? 0xFFFFFFFF : 0x14FFFFFF, radius));
+            GlassMenu.style(v, has);
             n.setTextColor(has ? 0xFF111111 : 0xFFFFFFFF);
             val.setTextColor(has ? 0xFF333333 : 0x99FFFFFF);
             if (hint != null) hint.setTextColor(has ? 0xFF444444 : 0xB8FFFFFF);
@@ -924,7 +923,7 @@ public class SettingsActivity extends Activity {
                 } else {
                     String[] names = new String[found.size()];
                     for (int i = 0; i < names.length; i++) names[i] = found.get(i).label;
-                    new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                    new GlassMenu(this)
                             .setTitle(T.t("Какой город?"))
                             .setItems(names, (d, which) -> {
                                 Weather.Place pl = found.get(which);
@@ -935,7 +934,7 @@ public class SettingsActivity extends Activity {
                                     runOnUiThread(() -> { if (!isFinishing()) build(); });
                                 }).start();
                             })
-                            .setNegativeButton(T.t("Отмена"), null)
+                            .cancelButton()
                             .show();
                 }
             });

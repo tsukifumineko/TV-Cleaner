@@ -18,7 +18,7 @@ final class Glyphs {
     private Glyphs() {}
 
     static final int WIFI = 0, ETHERNET = 1, VPN = 2, OFFLINE = 3, TV = 4, BT = 5, BT_OFF = 6,
-            GEAR = 7, MORE = 8, INPUT = 9, VPN_PLATE = 10, MEM = 11, POWER = 12, LIVE = 13, AV = 14;
+            GEAR = 7, MORE = 8, INPUT = 9, VPN_PLATE = 10, MEM = 11, POWER = 12, LIVE = 13, AV = 14, CONTROLS = 15;
 
     private static final android.graphics.Bitmap[] PACK = new android.graphics.Bitmap[12];
     private static boolean loaded;
@@ -58,6 +58,15 @@ final class Glyphs {
      * [w] is the stroke basis (the button's width for round buttons).
      */
     static void draw(Canvas c, int glyph, float cx, float cy, float s, float w, int col, Paint ink, Paint fill) {
+        render(c, glyph, cx, cy, s, w, col, ink, fill, false);
+    }
+
+    static void drawHeader(Canvas c, int glyph, float cx, float cy, float s, int col, Paint ink, Paint fill) {
+        render(c, glyph, cx, cy, s, s * 2.85f, col, ink, fill, true);
+    }
+
+    private static void render(Canvas c, int glyph, float cx, float cy, float s, float w,
+                               int col, Paint ink, Paint fill, boolean header) {
         ink.setColor(col);
         ink.setStyle(Paint.Style.STROKE);
         ink.setStrokeCap(Paint.Cap.ROUND);
@@ -65,11 +74,19 @@ final class Glyphs {
         ink.setStrokeWidth(w * 0.065f);
         fill.setStyle(Paint.Style.FILL);
         fill.setColor(col);
-        if (pack(c, glyph, cx, cy, s, col)) {
+        if ((!header || glyph == MEM || glyph == VPN_PLATE) && pack(c, glyph, cx, cy, s, col)) {
             if (glyph == OFFLINE || glyph == BT_OFF) c.drawLine(cx - s, cy - s, cx + s, cy + s, ink);
             return;
         }
         switch (glyph) {
+            case CONTROLS: {
+                for (int i = -1; i <= 1; i += 2) {
+                    float y = cy + s * .49f * i;
+                    c.drawRoundRect(cx - s, y - .35f*s, cx + s, y + .35f*s, .35f*s, .35f*s, ink);
+                    c.drawCircle(cx + i*.59f*s, y, .18f*s, fill);
+                }
+                break;
+            }
             case WIFI:
             case OFFLINE: {
                 float by = cy + s * 0.75f;
@@ -122,7 +139,16 @@ final class Glyphs {
             }
             case GEAR: {
                 // a solid gear with a hole (the old one, eight strokes round a ring, read as a sun)
-                c.drawPath(gear(cx, cy, s), fill);
+                if (header) {
+                    c.drawCircle(cx, cy, s * .67f, ink);
+                    c.drawCircle(cx, cy, s * .26f, ink);
+                    ink.setStrokeWidth(s * .26f);
+                    for (int i = 0; i < 8; i++) {
+                        double a = i * Math.PI / 4;
+                        float dx = (float) Math.cos(a)*s, dy = (float) Math.sin(a)*s;
+                        c.drawLine(cx + .67f*dx, cy + .67f*dy, cx + .86f*dx, cy + .86f*dy, ink);
+                    }
+                } else c.drawPath(gear(cx, cy, s), fill);
                 break;
             }
             case MORE: {

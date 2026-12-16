@@ -8,7 +8,7 @@ import android.view.View;
 /**
  * Top-bar button with a glyph (Glyphs: the icon pack and canvas glyphs), the compact twin of
  * a Pill: network in a status colour, the VPN plate, Bluetooth, the TV's settings or the gear.
- * Both sizes use dark ink on a white disc for focus. Status colours return on blur.
+ * Both sizes use white ink on a translucent capsule for focus. Status colours return on blur.
  */
 final class TopIcon extends View {
     static final int WIFI = Glyphs.WIFI, ETHERNET = Glyphs.ETHERNET, VPN = Glyphs.VPN, OFFLINE = Glyphs.OFFLINE,
@@ -41,11 +41,16 @@ final class TopIcon extends View {
         if (android.os.Build.VERSION.SDK_INT >= 26) setDefaultFocusHighlightEnabled(false);
         setClickable(true);
         setOnFocusChangeListener((v, has) -> {
-            float s = has ? (mini ? 1.06f : 1.15f) : 1f;
-            animate().scaleX(s).scaleY(s).setDuration(160).start();
+            if (getParent() instanceof HeaderStrip) ((HeaderStrip) getParent()).invalidate();
             invalidate();
             if (hook != null) hook.focused(has);
         });
+    }
+
+    @Override public void setSelected(boolean selected) {
+        super.setSelected(selected);
+        if (getParent() instanceof HeaderStrip) ((HeaderStrip) getParent()).invalidate();
+        invalidate();
     }
 
     void set(int glyph, int status) {
@@ -62,14 +67,14 @@ final class TopIcon extends View {
     protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h / 2f;
         boolean active = isFocused() || isSelected();
-        if (active || !mini) {
+        if (!(getParent() instanceof HeaderStrip) && (active || !mini)) {
             fill.setStyle(Paint.Style.FILL);
-            fill.setColor(active ? 0xFFFFFFFF : 0x26FFFFFF);
+            fill.setColor(active ? HeaderStrip.HIGHLIGHT : 0x18FFFFFF);
             c.drawCircle(cx, cy, Math.min(w, h) / 2f, fill);
         }
         int col = status != 0 ? status : (mini ? 0xF2FFFFFF : 0xE6FFFFFF);
         if (mini && status == IDLE) col = 0x99FFFFFF;
-        float s = (mini ? h : w) * 0.30f;
-        Glyphs.draw(c, glyph, cx, cy, s, mini ? s * 2.6f : w, active ? 0xFF151820 : col, ink, fill);
+        float s = Math.min(h, w) * 0.29f;
+        Glyphs.drawHeader(c, glyph, cx, cy, s, active ? 0xFFFFFFFF : col, ink, fill);
     }
 }

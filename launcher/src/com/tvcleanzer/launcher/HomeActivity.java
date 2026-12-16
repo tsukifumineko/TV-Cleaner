@@ -525,12 +525,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             } else {
                 x.animate().scaleX(grow).scaleY(grow).setDuration(160).start();
             }
-            // 1.69: the plate with the tiles' white outline (Sergey: «единого стиля нет»)
-            android.graphics.drawable.GradientDrawable plate = new android.graphics.drawable.GradientDrawable();
-            // 1.70: white with dark letters, as every picked pill and chip (Alexander: «просто белым,
-            // как у всего остального»)
-            plate.setColor(0xF2FFFFFF);
-            plate.setCornerRadius(rr);
+            android.graphics.drawable.GradientDrawable plate = Ui.round(0xBF4D586C, rr);
+
             focusInk(x, has);
             x.setBackground(has ? new android.graphics.drawable.InsetDrawable(plate,
                     lr[0] - hp, it, lr[1] - hp, ib) {
@@ -557,8 +553,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
-    /** 1.70: the picked weather dark on its white plate — text, picture, divider; back when left. */
-    private static final int INK = 0xFF1C2028;
+    private static final int INK = 0xFFFFFFFF;
     private final java.util.Map<TextView, Object[]> inkWas = new java.util.WeakHashMap<>();
 
     private void focusInk(View v, boolean on) {
@@ -1182,19 +1177,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
-    private void addHeaderGroup(LinearLayout header, Skin skin, List<View> items, int size, int gap) {
-        if (items.isEmpty()) return;
-        LinearLayout group = row();
-        group.setGravity(Gravity.CENTER_VERTICAL);
-        group.setBackground(showcaseGlass(skin, size, false));
-        group.setPadding(gap, gap, gap, gap);
-        for (View item : items) {
-            group.addView(item, new LinearLayout.LayoutParams(item instanceof TopIcon ? size : -2, size));
-        }
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, -2);
-        params.setMarginStart(Ui.dp(this, 10));
-        header.addView(group, params);
-    }
+
 
     private void showInputMenu(View anchor, Skin skin) {
         if (inputs.isEmpty() || inputMenu != null) return;
@@ -1206,10 +1189,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         int y = location[1] + anchor.getHeight() + Ui.dp(this, 12);
         int available = Math.max(height, root.getHeight() - y - Ui.dp(this, 16));
         ScrollView viewport = new ScrollView(this);
-        int radius = Ui.dp(this, 18);
+        int radius = Ui.dp(this, 22);
         viewport.setBackground(new android.graphics.drawable.LayerDrawable(new Drawable[]{
-                Ui.round(0xE00D1019, radius), showcaseGlass(skin, radius, false)
+                showcaseGlass(skin, radius, false), GlassMenu.surface(this)
         }));
+        viewport.setClipToOutline(true);
         viewport.setPadding(inset, inset, inset, inset);
         LinearLayout list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -1259,8 +1243,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 state.setText("●  " + T.t("Подключено"));
                 option.addView(state);
             }
+            GlassMenu.style(option, false);
             option.setOnFocusChangeListener((view, focused) -> {
-                view.setBackground(focused ? Ui.round(0xF5FFFFFF, Ui.dp(this, 12)) : null);
+                GlassMenu.style(view, focused);
                 int ink = focused ? 0xFF121624 : 0xFFFFFFFF;
                 label.setTextColor(ink);
                 icon.set(glyph, ink);
@@ -1275,7 +1260,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 chooseTvApp();
                 return true;
             });
-            list.addView(option, new LinearLayout.LayoutParams(-1, height));
+            LinearLayout.LayoutParams cell = new LinearLayout.LayoutParams(-1, height - inset);
+            cell.topMargin = inset / 2;
+            cell.bottomMargin = inset - cell.topMargin;
+            list.addView(option, cell);
         }
         popup.setHeight(Math.min(available, height * choices.size() + 2 * inset
                 + list.getChildCount() - choices.size()));
@@ -1304,7 +1292,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (inputs.size() == 1) { openInput(inputs.get(0)); return; }
         String[] names = new String[inputs.size()];
         for (int i = 0; i < names.length; i++) names[i] = inputs.get(i).label;
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new GlassMenu(this)
                 .setTitle(T.t("Источник"))
                 .setItems(names, (d, which) -> openInput(inputs.get(which)))
                 .show();
@@ -1325,7 +1313,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             } catch (Throwable ignored) {}
             names[i + 1] = (p.equals(own) ? "✓ " : "") + (l.equals(p) ? p : l + "  ·  " + p);
         }
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new GlassMenu(this)
                 .setTitle(T.t("Что открывать по «ТВ»"))
                 .setItems(names, (d, w) -> {
                     prefs.setTvApp(w == 0 ? "" : pk.get(w - 1));
@@ -2535,7 +2523,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 bar.addView(gear, gp);
                 gear.enter(pillIndex++);
             } else {
-                GearButton gear = new GearButton(this, skin.accent);
+                TopIcon gear = new TopIcon(this, TopIcon.GEAR, 0);
                 int gs = Ui.dp(this, 46);
                 LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(gs, gs);
                 gp.leftMargin = Ui.dp(this, 14);
@@ -2630,7 +2618,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void corner(Skin skin, boolean withGear, boolean withMore, LinearLayout header) {
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        LinearLayout row = new LinearLayout(this);
+        LinearLayout row = new HeaderStrip(this, prefs.anim() != Prefs.ANIM_OFF);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setClipChildren(false);
@@ -2718,17 +2706,23 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 source.setContentDescription(T.t("Источники"));
                 source.setOnClickListener(v -> showInputMenu(v, skin));
                 sourceButton = source;
-                addHeaderGroup(header, skin, java.util.Collections.singletonList(source), h, gap);
+                items.add(0, source);
             }
-            List<View> connection = new ArrayList<>();
-            List<View> controls = new ArrayList<>();
+            if (!clean && !prefs.kids()) {
+                TopIcon controls = new TopIcon(this, Glyphs.CONTROLS, 0, true);
+                controls.setContentDescription(T.t("Настройки"));
+                controls.setOnClickListener(v -> controlCenter());
+                items.add(controls);
+            }
+            if (items.isEmpty()) return;
+            row.setBackground(showcaseGlass(skin, h, false));
+            row.setPadding(gap, gap, gap, gap);
             for (View item : items) {
-                if (item == netMini || item == btIcon || item == btBatteryView) connection.add(item);
-                else controls.add(item);
+                int width = item instanceof TopIcon ? h + Ui.dp(this, 12) : ViewGroup.LayoutParams.WRAP_CONTENT;
+                row.addView(item, new LinearLayout.LayoutParams(width, h));
             }
             if (netMini != null) miniNet(netMini);
-            addHeaderGroup(header, skin, connection, h, gap);
-            addHeaderGroup(header, skin, controls, h, gap);
+            header.addView(row, new LinearLayout.LayoutParams(-2, -2));
             return;
         }
         if (items.isEmpty()) return;
@@ -2852,7 +2846,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // OK asks which settings: holding OK was the only way into the launcher's own ones,
             // and nobody knew it (a Yandex TV owner: «пропала шестерёнка», the gear always
             // opened the TV panel); long press stays as a shortcut
-            gear.setOnClickListener(v -> new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            gear.setOnClickListener(v -> new GlassMenu(this)
                     .setItems(new String[]{T.t("Настройки ТВ"), T.t("Настройки лаунчера")}, (d, which) -> {
                         if (which == 0) openSettings(Settings.ACTION_SETTINGS);
                         else startActivity(new Intent(this, SettingsActivity.class));
@@ -3043,11 +3037,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** OK on the pill: switch it, or open the TV's Bluetooth settings (pair a device). */
+    private void controlCenter() {
+        GlassMenu panel = new GlassMenu(this);
+        int[] net = netState();
+        String name = net[3] == 1 ? "VPN" : net[2] == NET_OFF ? T.t("Нет сети") : net[4] == 2 ? "Ethernet" : "Wi-Fi";
+        panel.controls(this::powerMenu, net[0], name, this::netClick, this::bluetoothMenu);
+        if (sourceButton != null && !inputs.isEmpty()) panel.action(Glyphs.INPUT, T.t("Источники"), this::chooseInput);
+        panel.action(Glyphs.TV, T.t("Настройки ТВ"), () -> openSettings(Settings.ACTION_SETTINGS));
+        panel.action(Glyphs.GEAR, T.t("Настройки лаунчера"), () -> startActivity(new Intent(this, SettingsActivity.class)));
+        panel.show();
+    }
+
     private void bluetoothMenu() {
         final boolean on = Bt.state(this) != Bt.OFF;
         java.util.List<String> names = Bt.withBattery(this); // 1.46: «Пульт · 80%» where it tells
         String title = names.isEmpty() ? "Bluetooth" : "Bluetooth: " + android.text.TextUtils.join(", ", names);
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new GlassMenu(this)
                 .setTitle(title)
                 .setItems(new String[]{on ? T.t("Выключить Bluetooth") : T.t("Включить Bluetooth"),
                         T.t("Настройки Bluetooth")}, (d, which) -> {
@@ -3628,7 +3633,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         items.add(T.t("Скрыть с главного экрана"));
         items.add(T.t("О приложении"));
 
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new GlassMenu(this)
                 .setTitle(a.label)
                 .setItems(items.toArray(new String[0]), (d, which) -> {
                     String choice = acts.get(which);
@@ -3663,7 +3668,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                             break;
                     }
                 })
-                .setCancelable(true)
                 // Back always closes it, whatever the firmware's dialog does with the key (#15)
                 .setOnKeyListener((d, code, ev) -> {
                     // 1.79: the OK that opened the menu is still down — its repeats and release are not presses

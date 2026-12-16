@@ -1150,24 +1150,21 @@ class _SkinPreview extends StatelessWidget {
                   ]),
                 ),
               )),
-              if (look.inputs != 2) ...[
-                group([const Icon(Icons.settings_input_hdmi_rounded)]),
-                const Gap(4),
-              ],
-              if (!look.cleanBar) ...[
-                group([
+              group([
+                if (look.inputs != 2) ...[const Icon(Icons.settings_input_hdmi_rounded), const Gap(7)],
+                if (!look.cleanBar) ...[
                   const Icon(Icons.wifi_rounded),
                   if (look.btPill) ...[
-                    const Gap(4),
+                    const Gap(7),
                     const Icon(Icons.bluetooth_rounded),
                     if (look.btBattery) const Text('85%', style: TextStyle(fontSize: 8)),
                   ],
-                ]),
-                const Gap(4),
-              ],
-              group([
-                if (!look.cleanBar) ...[const Icon(Icons.tune_rounded), const Gap(4)],
-                const Icon(Icons.settings_rounded),
+                  const Gap(7),
+                  const Icon(Icons.tv_rounded),
+                  const Gap(7),
+                ],
+                const Icon(Icons.settings_outlined),
+                if (!look.cleanBar) ...[const Gap(7), const Icon(Icons.tune_rounded)],
               ]),
             ]),
             const Spacer(),

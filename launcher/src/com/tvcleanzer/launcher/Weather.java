@@ -61,7 +61,7 @@ final class Weather {
             c.setConnectTimeout(8000);
             c.setReadTimeout(8000);
             // api.met.no asks every client to name itself
-            c.setRequestProperty("User-Agent", "TV-Cleaner-Launcher/0.2.0-beta.6");
+            c.setRequestProperty("User-Agent", "TV-Cleaner-Launcher/0.2.0-beta.7");
             int code = c.getResponseCode();
             if (code != 200) throw new java.io.IOException("HTTP " + code);
             InputStream in = c.getInputStream();

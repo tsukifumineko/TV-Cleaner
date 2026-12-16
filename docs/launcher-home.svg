@@ -27,15 +27,16 @@
     <text x="32" y="17" font-size="20">−19°, пасмурно · −15° / −24° · Дзержинск</text>
   </g>
 </g>
-<g transform="translate(916 64) scale(.82 .9)" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<g transform="translate(902 64) scale(.76 .9)" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
   <g fill="#080914" fill-opacity=".53" stroke-opacity=".45" stroke-width="1.2">
-    <rect width="56" height="52" rx="26"/><rect x="68" width="166" height="52" rx="26"/><rect x="246" width="116" height="52" rx="26"/>
+    <rect width="412" height="52" rx="26"/>
   </g>
   <path d="M22 22V15H34V22M25 19V22M28 19V22M31 19V22"/><path fill="white" stroke="none" d="M19 21H37V28L32 35V39H24V35L19 28Z"/>
   <path stroke="#74e4ff" d="M88 22Q100 11 112 22M92 27Q100 20 108 27M96 32Q100 28 104 32M100 36h.1"/>
   <path stroke="#87cbff" d="M135 19L151 33L143 40V12L151 19L135 33"/>
   <text x="163" y="33" stroke="none" fill="white" font-size="19" font-weight="600">100%</text>
   <path d="M263 16H291V34H263ZM271 39H283M268 22H286M268 28H286M281 20V24M274 26V30"/>
+  <g transform="translate(372 13)"><rect width="27" height="10" rx="5"/><rect y="16" width="27" height="10" rx="5"/><circle cx="6" cy="5" r="2" fill="white"/><circle cx="21" cy="21" r="2" fill="white"/></g>
   <g transform="translate(332 26)"><circle r="9" stroke-width="4"/><circle r="3" fill="white" stroke="none"/><circle r="11" stroke-width="5" stroke-dasharray="2.1 6.54" stroke-linecap="butt"/></g>
 </g>
 <g transform="translate(76 456)">
