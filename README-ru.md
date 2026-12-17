@@ -18,15 +18,15 @@ TV-Cleaner — личный проект лаунчера для Android TV с �
 
 ## Лаунчер для Android TV
 
-[![Главный экран с выбранным Okko — Тёмная тема](docs/launcher/home.png)](docs/launcher/home.png)
+[![Главный экран с выбранным Okko — Тёмная тема](docs/launcher/home-tv.png)](docs/launcher/home.png)
 
-[![Первый ряд приложений с выбранным PREMIER — Тёмная тема](docs/launcher/first-row.png)](docs/launcher/first-row.png)
+[![Первый ряд приложений с выбранным PREMIER — Тёмная тема](docs/launcher/first-row-tv.png)](docs/launcher/first-row.png)
 
-[![Сетка приложений с выбранным Prime Video — Тёмная тема](docs/launcher/app-grid.png)](docs/launcher/app-grid.png)
+[![Сетка приложений с выбранным Prime Video — Тёмная тема](docs/launcher/app-grid-tv.png)](docs/launcher/app-grid.png)
 
-[![Настройки — Тёмная тема](docs/launcher/settings.png)](docs/launcher/settings.png)
+[![Настройки — Тёмная тема](docs/launcher/settings-tv.png)](docs/launcher/settings.png)
 
-[![Внешний вид — Тёмная тема](docs/launcher/appearance.png)](docs/launcher/appearance.png)
+[![Внешний вид — Тёмная тема](docs/launcher/appearance-tv.png)](docs/launcher/appearance.png)
 
 ## Скачать и установить
 

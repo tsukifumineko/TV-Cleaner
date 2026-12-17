@@ -18,15 +18,15 @@ TV-Cleaner is a personal Android TV launcher project focused on a customizable h
 
 ## Android TV launcher
 
-[![Home screen with Okko selected — Dark theme](docs/launcher/home.png)](docs/launcher/home.png)
+[![Home screen with Okko selected — Dark theme](docs/launcher/home-tv.png)](docs/launcher/home.png)
 
-[![First app row with PREMIER selected — Dark theme](docs/launcher/first-row.png)](docs/launcher/first-row.png)
+[![First app row with PREMIER selected — Dark theme](docs/launcher/first-row-tv.png)](docs/launcher/first-row.png)
 
-[![App grid with Prime Video selected — Dark theme](docs/launcher/app-grid.png)](docs/launcher/app-grid.png)
+[![App grid with Prime Video selected — Dark theme](docs/launcher/app-grid-tv.png)](docs/launcher/app-grid.png)
 
-[![Settings — Dark theme](docs/launcher/settings.png)](docs/launcher/settings.png)
+[![Settings — Dark theme](docs/launcher/settings-tv.png)](docs/launcher/settings.png)
 
-[![Appearance — Dark theme](docs/launcher/appearance.png)](docs/launcher/appearance.png)
+[![Appearance — Dark theme](docs/launcher/appearance-tv.png)](docs/launcher/appearance.png)
 
 ## Download and install
 
