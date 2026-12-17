@@ -23,7 +23,6 @@ TV-Cleaner — личный проект лаунчера для Android TV с �
 | [![Главный экран с выбранным Okko — Тёмная тема](docs/launcher/home.png)](docs/launcher/home.png) | [![Главный экран с выбранным Okko — Светлая тема](docs/launcher/home-light.png)](docs/launcher/home-light.png) |
 | [![Первый ряд приложений с выбранным PREMIER — Тёмная тема](docs/launcher/first-row.png)](docs/launcher/first-row.png) | [![Первый ряд приложений с выбранным PREMIER — Светлая тема](docs/launcher/first-row-light.png)](docs/launcher/first-row-light.png) |
 | [![Сетка приложений с выбранным Prime Video — Тёмная тема](docs/launcher/app-grid.png)](docs/launcher/app-grid.png) | [![Сетка приложений с выбранным Prime Video — Светлая тема](docs/launcher/app-grid-light.png)](docs/launcher/app-grid-light.png) |
-| [![Меню источников с выбранным HDMI 1 — Тёмная тема](docs/launcher/sources.png)](docs/launcher/sources.png) | [![Меню источников с выбранным HDMI 1 — Светлая тема](docs/launcher/sources-light.png)](docs/launcher/sources-light.png) |
 | [![Настройки — Тёмная тема](docs/launcher/settings.png)](docs/launcher/settings.png) | [![Настройки — Светлая тема](docs/launcher/settings-light.png)](docs/launcher/settings-light.png) |
 | [![Внешний вид — Тёмная тема](docs/launcher/appearance.png)](docs/launcher/appearance.png) | [![Внешний вид — Светлая тема](docs/launcher/appearance-light.png)](docs/launcher/appearance-light.png) |
 
