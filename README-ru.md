@@ -1,5 +1,3 @@
-<p align="center"><img src="assets/icon/icon.png" width="128" height="128" alt=""></p>
-
 <h1 align="center">TV-Cleaner</h1>
 
 <p align="center"><strong>Приложение-компаньон для Windows и настраиваемый лаунчер для Android TV.</strong></p>
