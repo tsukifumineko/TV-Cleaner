@@ -24,6 +24,8 @@ TV-Cleaner — личный проект лаунчера для Android TV с �
 
 [![Сетка приложений с выбранным Prime Video — Тёмная тема](docs/launcher/app-grid-tv.png)](docs/launcher/app-grid.png)
 
+[![Меню источников с выбранным HDMI 1 — Тёмная тема](docs/launcher/sources-tv.png)](docs/launcher/sources.png)
+
 [![Настройки — Тёмная тема](docs/launcher/settings-tv.png)](docs/launcher/settings.png)
 
 [![Внешний вид — Тёмная тема](docs/launcher/appearance-tv.png)](docs/launcher/appearance.png)

@@ -24,6 +24,8 @@ TV-Cleaner is a personal Android TV launcher project focused on a customizable h
 
 [![App grid with Prime Video selected — Dark theme](docs/launcher/app-grid-tv.png)](docs/launcher/app-grid.png)
 
+[![Input menu with HDMI 1 selected — Dark theme](docs/launcher/sources-tv.png)](docs/launcher/sources.png)
+
 [![Settings — Dark theme](docs/launcher/settings-tv.png)](docs/launcher/settings.png)
 
 [![Appearance — Dark theme](docs/launcher/appearance-tv.png)](docs/launcher/appearance.png)
