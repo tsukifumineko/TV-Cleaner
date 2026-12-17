@@ -16,21 +16,15 @@ TV-Cleaner — личный проект лаунчера для Android TV с �
 - **TV-Cleaner Launcher для Android TV** — домашний экран с полупрозрачной полкой избранного и сеткой приложений. Фон меняется при выборе баннера. В верхней панели собраны источники сигнала, индикаторы подключения, часы, дата и погода. Возможности вроде заставки, часов и фоторамки зависят от модели телевизора и прошивки. На Android 13 и новее эффект преломления тёмного стекла использует MIT-шейдер из проекта [AndroidLiquidGlassView от QmDeve](https://github.com/QmDeve/AndroidLiquidGlassView).
 - **Исходный код и инструменты сборки** — приложение для Windows написано на Flutter, лаунчер для Android TV собирается из Java-исходников в `launcher/`.
 
-## Лаунчер в тёмной теме
+## Лаунчер для Android TV
 
-[![Главный экран с выбранным Okko в избранном](docs/launcher/home.png)](docs/launcher/home.png)
-
-При переходе на первый ряд приложений верхняя панель остаётся на экране. Если прокрутить ниже, она скрывается.
-
-| Первый ряд приложений | Прокрутка вниз |
+| Тёмная тема | Светлая тема |
 | :---: | :---: |
-| [![Выбран PREMIER, часы и погода остаются видны](docs/launcher/first-row.png)](docs/launcher/first-row.png) | [![Выбран Prime Video, верхняя панель скрыта](docs/launcher/app-grid.png)](docs/launcher/app-grid.png) |
-
-Откройте **Настройки → Внешний вид**, чтобы выбрать тему и настроить прозрачность и размытие.
-
-| Настройки | Внешний вид |
-| :---: | :---: |
-| [![В настройках выбран раздел «Внешний вид»](docs/launcher/settings.png)](docs/launcher/settings.png) | [![Раздел «Внешний вид» с выбранной тёмной темой](docs/launcher/appearance.png)](docs/launcher/appearance.png) |
+| [![Главный экран с выбранным Okko — Тёмная тема](docs/launcher/home.png)](docs/launcher/home.png) | [![Главный экран с выбранным Okko — Светлая тема](docs/launcher/home-light.png)](docs/launcher/home-light.png) |
+| [![Первый ряд приложений с выбранным PREMIER — Тёмная тема](docs/launcher/first-row.png)](docs/launcher/first-row.png) | [![Первый ряд приложений с выбранным PREMIER — Светлая тема](docs/launcher/first-row-light.png)](docs/launcher/first-row-light.png) |
+| [![Сетка приложений с выбранным Prime Video — Тёмная тема](docs/launcher/app-grid.png)](docs/launcher/app-grid.png) | [![Сетка приложений с выбранным Prime Video — Светлая тема](docs/launcher/app-grid-light.png)](docs/launcher/app-grid-light.png) |
+| [![Настройки — Тёмная тема](docs/launcher/settings.png)](docs/launcher/settings.png) | [![Настройки — Светлая тема](docs/launcher/settings-light.png)](docs/launcher/settings-light.png) |
+| [![Внешний вид — Тёмная тема](docs/launcher/appearance.png)](docs/launcher/appearance.png) | [![Внешний вид — Светлая тема](docs/launcher/appearance-light.png)](docs/launcher/appearance-light.png) |
 
 ## Скачать и установить
 
