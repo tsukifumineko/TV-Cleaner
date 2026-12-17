@@ -16,6 +16,22 @@ TV-Cleaner is a personal Android TV launcher project focused on a customizable h
 - **TV-Cleaner Launcher for Android TV** — a home screen with a glass favorites shelf, a scrolling app grid, and a background that follows the selected banner. The top bar groups TV inputs, connection status, time, date, and local weather. Features such as the screensaver, clock, and photo frame depend on the TV model and firmware. On Android 13 and later, the dark-glass refraction effect uses the MIT shader from [AndroidLiquidGlassView by QmDeve](https://github.com/QmDeve/AndroidLiquidGlassView).
 - **Source code and build tools** — the Windows app is built with Flutter; the Android TV launcher is built from Java sources in `launcher/`.
 
+## Launcher in dark mode
+
+[![Home screen with Okko selected in Favorites](docs/launcher/home.png)](docs/launcher/home.png)
+
+The top bar stays visible on the first row of apps and slides out of view as you scroll further.
+
+| First row of apps | Scrolling down |
+| :---: | :---: |
+| [![PREMIER selected with the clock and weather still visible](docs/launcher/first-row.png)](docs/launcher/first-row.png) | [![Prime Video selected with the top bar hidden](docs/launcher/app-grid.png)](docs/launcher/app-grid.png) |
+
+Open **Settings → Appearance** to choose a theme and adjust transparency and blur.
+
+| Settings | Appearance |
+| :---: | :---: |
+| [![Settings with Appearance highlighted](docs/launcher/settings.png)](docs/launcher/settings.png) | [![Appearance with the dark theme selected](docs/launcher/appearance.png)](docs/launcher/appearance.png) |
+
 ## Download and install
 
 Stable releases use `vX.Y.Z`. Test builds use `vX.Y.Z-beta.N` and carry the Pre-release label. Download TV-Cleaner from the [GitHub Releases page](https://github.com/tsukifumineko/TV-Cleaner/releases).
