@@ -23,7 +23,6 @@ TV-Cleaner is a personal Android TV launcher project focused on a customizable h
 | [![Home screen with Okko selected — Dark theme](docs/launcher/home.png)](docs/launcher/home.png) | [![Home screen with Okko selected — Light theme](docs/launcher/home-light.png)](docs/launcher/home-light.png) |
 | [![First app row with PREMIER selected — Dark theme](docs/launcher/first-row.png)](docs/launcher/first-row.png) | [![First app row with PREMIER selected — Light theme](docs/launcher/first-row-light.png)](docs/launcher/first-row-light.png) |
 | [![App grid with Prime Video selected — Dark theme](docs/launcher/app-grid.png)](docs/launcher/app-grid.png) | [![App grid with Prime Video selected — Light theme](docs/launcher/app-grid-light.png)](docs/launcher/app-grid-light.png) |
-| [![Input menu with HDMI 1 selected — Dark theme](docs/launcher/sources.png)](docs/launcher/sources.png) | [![Input menu with HDMI 1 selected — Light theme](docs/launcher/sources-light.png)](docs/launcher/sources-light.png) |
 | [![Settings — Dark theme](docs/launcher/settings.png)](docs/launcher/settings.png) | [![Settings — Light theme](docs/launcher/settings-light.png)](docs/launcher/settings-light.png) |
 | [![Appearance — Dark theme](docs/launcher/appearance.png)](docs/launcher/appearance.png) | [![Appearance — Light theme](docs/launcher/appearance-light.png)](docs/launcher/appearance-light.png) |
 
