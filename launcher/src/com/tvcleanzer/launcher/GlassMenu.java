@@ -42,17 +42,18 @@ final class GlassMenu {
 
     static int screen(Context c) {
         Prefs prefs = new Prefs(c);
-        return Ui.withAlpha(prefs.lightGlass() ? 0xFFE7EDF6 : 0xFF080B12,
+        return Ui.withAlpha(prefs.lightGlass() ? 0xFF383735 : 0xFF080B12,
                 250 - prefs.glassTransparency() * 18);
     }
 
     static int ink(Context c) {
-        return new Prefs(c).lightGlass() ? 0xFF111827 : 0xFFFFFFFF;
+        return 0xFFFFFFFF;
     }
 
     static int idle(Context c) {
         Prefs prefs = new Prefs(c);
-        return Ui.withAlpha(prefs.lightGlass() ? 0xFFFFFFFF : 0xFF090D14,
+        if (prefs.lightGlass()) return Ui.withAlpha(0xFFFFFFFF, 36 - 5 * prefs.glassTransparency());
+        return Ui.withAlpha(0xFF090D14,
                 112 - 18 * prefs.glassTransparency());
     }
 

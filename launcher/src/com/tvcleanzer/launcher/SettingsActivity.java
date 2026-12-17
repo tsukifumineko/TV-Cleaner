@@ -119,7 +119,7 @@ public class SettingsActivity extends Activity {
         int margin = Ui.dp(this, 12);
         root.setPadding(0, margin, margin, margin);
         if (!blur) root.addView(new View(this), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.56f));
-        blurRadius(12 + 12 * prefs.glassBlur());
+        blurRadius(8 + 2 * Frost.panelRadiusDp(prefs.glassBlur()));
 
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.VERTICAL);

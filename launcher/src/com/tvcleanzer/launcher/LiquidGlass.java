@@ -52,7 +52,7 @@ final class LiquidGlass extends Drawable {
     void setBackdrop(Bitmap image) {
         backdrop = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         if (image == null) {
-            backdrop.setColor(light ? 0xF0E3EAF4 : 0xF0101420);
+            backdrop.setColor(light ? 0xF0333231 : 0xF0101420);
         } else {
             backdrop.setShader(new BitmapShader(image, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
             panelImage = image;
@@ -86,10 +86,10 @@ final class LiquidGlass extends Drawable {
         light = prefs.lightGlass();
         opacity = 100 - prefs.glassTransparency() * 20;
         ColorMatrix color = new ColorMatrix();
-        color.setSaturation(0.74f);
+        color.setSaturation(light ? .48f : .74f);
         lens.setColorFilter(new ColorMatrixColorFilter(color));
         rim.setStyle(Paint.Style.STROKE);
-        rim.setStrokeWidth(unit * Ui.EDGE_DP);
+        rim.setStrokeWidth(unit * (light ? .9f : Ui.EDGE_DP));
         if (source != null) source.track(this);
     }
 
@@ -98,13 +98,16 @@ final class LiquidGlass extends Drawable {
         edgeMask = null;
         body.setDither(true);
         body.setShader(new LinearGradient(0, b.top, 0, b.bottom,
-                light ? new int[]{0xFFF9FBFF, 0xFFF0F4FA, 0xFFDBE3F0, 0xFFF4F8FF}
+                light ? new int[]{0xFF666360, 0xFF494846, 0xFF41403E, 0xFF605F5D}
                       : new int[]{0xF32C2D34, 0xFB101118, 0xFF090A10, 0xFA1A1B24},
-                new float[]{0f, .22f, .83f, 1f}, Shader.TileMode.CLAMP));
+                light ? new float[]{0f, Math.min(.17f, 10 * unit / b.height()),
+                        1 - Math.min(.17f, 10 * unit / b.height()), 1f}
+                      : new float[]{0f, .22f, .83f, 1f}, Shader.TileMode.CLAMP));
         float edge = Math.min(.25f, radius / b.height());
         rim.setDither(true);
         rim.setShader(new LinearGradient(0, b.top, 0, b.bottom,
-                new int[]{0x36C7CFDB, 0x12677484, 0x32090D16, 0x32090D16, 0x16586478, 0x30B8C2D3},
+                light ? new int[]{0x75FFFFFF, 0x28FFFFFF, 0x66101010, 0x66101010, 0x28FFFFFF, 0x80FFFFFF}
+                      : new int[]{0x36C7CFDB, 0x12677484, 0x32090D16, 0x32090D16, 0x16586478, 0x30B8C2D3},
                 new float[]{0f, edge * .45f, edge, 1 - edge, 1 - edge * .45f, 1f}, Shader.TileMode.CLAMP));
     }
 
@@ -182,8 +185,8 @@ final class LiquidGlass extends Drawable {
 
     private void drawSurface(Canvas c, float r) {
         // Keep enough contrast for text over bright artwork at maximum transparency.
-        int tint = source == null ? 92 + opacity * 158 / 100
-                : light ? 42 + opacity * 190 / 100 : 22 + opacity * 212 / 100;
+        int tint = light ? 98 + opacity * 157 / 100 : source == null ? 92 + opacity * 158 / 100
+                : 22 + opacity * 212 / 100;
         body.setAlpha(tint * alpha / 255);
         c.drawRoundRect(rect, r, r, body);
         rect.inset(rim.getStrokeWidth() * .5f, rim.getStrokeWidth() * .5f);

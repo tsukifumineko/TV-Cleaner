@@ -1127,7 +1127,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             updateWeatherView();
         }
         if (prefs.clockGlass() && prefs.showClock()) {
-            if (prefs.lightGlass()) focusInk(info, true, false);
             info.setBackground(showcaseGlass(skin, Ui.dp(this, 18), false));
             info.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
         }
@@ -1255,7 +1254,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     connected = manager.getInputState(item.id) == android.media.tv.TvInputManager.INPUT_STATE_CONNECTED;
                 } catch (IllegalArgumentException | SecurityException ignored) {}
             }
-            TextView state = Ui.text(this, 11, prefs.lightGlass() ? 0xFF14683E : 0xFF49DB88, "sans-serif");
+            TextView state = Ui.text(this, 11, 0xFF49DB88, "sans-serif");
             if (connected) {
                 state.setText("●  " + T.t("Подключено"));
                 option.addView(state);
@@ -1266,7 +1265,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 int ink = focused ? 0xFF121624 : GlassMenu.ink(this);
                 label.setTextColor(ink);
                 icon.set(glyph, ink);
-                state.setTextColor(focused || prefs.lightGlass() ? 0xFF14683E : 0xFF49DB88);
+                state.setTextColor(focused ? 0xFF14683E : 0xFF49DB88);
             });
             option.setOnClickListener(v -> {
                 popup.dismiss();

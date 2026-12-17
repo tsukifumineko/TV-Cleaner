@@ -93,8 +93,8 @@ final class Ui {
     static GradientDrawable showcaseGlass(float radius, int accent, boolean light,
                                           int transparency, int stroke, boolean focused) {
         int opacity = 100 - transparency * 20;
-        int tint = blend(light ? 0xFFE5EDFF : 0xFF080C18, accent, light ? 12 : 16);
-        int highlight = light ? 0xFFF9FCFF : blend(tint, 0xFFDAE8FF, 20);
+        int tint = blend(light ? 0xFF42413F : 0xFF080C18, accent, light ? 12 : 16);
+        int highlight = light ? 0xFF666360 : blend(tint, 0xFFDAE8FF, 20);
         GradientDrawable surface = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{withAlpha(highlight, (light ? 150 : 220) * opacity / 100),
                         withAlpha(tint, (light ? 102 : 191) * opacity / 100),

@@ -60,7 +60,7 @@ final class Frost extends Drawable {
         int w = b.getWidth(), h = b.getHeight();
         int[] px = new int[w * h];
         b.getPixels(px, 0, w, 0, 0, w, h);
-        for (int i = 0; i < 2; i++) box(px, w, h, 1 + level);
+        for (int i = 0; i < 2; i++) box(px, w, h, 1 + level + Math.max(0, level - 2) * 2);
         b.setPixels(px, 0, w, 0, 0, w, h);
     }
     // Only the area under the panel, once per opening on TVs without window blur.
@@ -81,7 +81,8 @@ final class Frost extends Drawable {
             home.draw(canvas);
             int[] pixels = new int[w * h];
             small.getPixels(pixels, 0, w, 0, 0, w, h);
-            int radius = Math.max(2, Ui.dp(panel.getContext(), 6 + 4 * new Prefs(panel.getContext()).glassBlur()) / SCALE);
+            int level = new Prefs(panel.getContext()).glassBlur();
+            int radius = Math.max(level + 1, Ui.dp(panel.getContext(), panelRadiusDp(level)) / SCALE);
             for (int i = 0; i < 3; i++) box(pixels, w, h, radius);
             small.setPixels(pixels, 0, w, 0, 0, w, h);
             return small;
@@ -89,6 +90,13 @@ final class Frost extends Drawable {
             // Software Canvas cannot read hardware-only artwork on some TVs.
             return null;
         }
+    }
+
+    // Keep distinct steps even on mdpi TVs after downsampling by SCALE.
+    private static final int[] PANEL_DP = {3, 8, 14, 23, 36};
+
+    static int panelRadiusDp(int level) {
+        return PANEL_DP[level];
     }
 
     private static Bitmap cacheSrc, cacheOut;
@@ -109,7 +117,7 @@ final class Frost extends Drawable {
             c.drawBitmap(wall, m, new Paint(Paint.FILTER_BITMAP_FLAG));
             int[] px = new int[w * h];
             small.getPixels(px, 0, w, 0, 0, w, h);
-            for (int i = 0; i < 2; i++) box(px, w, h, 1 + level);
+            for (int i = 0; i < 2; i++) box(px, w, h, 1 + level + Math.max(0, level - 2) * 2);
             small.setPixels(px, 0, w, 0, 0, w, h);
             cacheSrc = wall;
             cacheBlur = level;

@@ -1046,7 +1046,8 @@ class _SkinPreview extends StatelessWidget {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: look.shelf == 0
-            ? [Colors.white.withValues(alpha: .16 + .74 * opacity), Colors.white.withValues(alpha: .16 + .68 * opacity)]
+            ? [const Color(0xFF666360), const Color(0xFF41403E), const Color(0xFF605F5D)]
+                .map((color) => color.withValues(alpha: .384 + .616 * opacity)).toList()
             : [const Color(0xFF2C2D34), const Color(0xFF090A10), const Color(0xFF1A1B24)]
                 .map((color) => color.withValues(alpha: .86 * opacity)).toList(),
       ),
@@ -1101,7 +1102,7 @@ class _SkinPreview extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       decoration: glass,
       child: IconTheme(
-        data: IconThemeData(size: 10, color: look.shelf == 0 ? Colors.black87 : Colors.white),
+        data: const IconThemeData(size: 10, color: Colors.white),
         child: Row(mainAxisSize: MainAxisSize.min, children: children),
       ),
     );
